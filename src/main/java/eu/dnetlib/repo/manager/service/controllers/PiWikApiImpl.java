@@ -4,6 +4,7 @@ import eu.dnetlib.domain.data.PiwikInfo;
 import eu.dnetlib.utils.md5.MD5;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
@@ -43,7 +44,11 @@ public class PiWikApiImpl implements PiWikApi{
 
     @Override
     public PiwikInfo getPiwikSiteForRepo(@PathVariable("repositoryId") String repositoryId) {
-        return new JdbcTemplate(dataSource).queryForObject(GET_PIWIK_SITE, new String[]{repositoryId}, new int[]{Types.VARCHAR}, piwikRowMapper);
+        try{
+            return new JdbcTemplate(dataSource).queryForObject(GET_PIWIK_SITE, new String[]{repositoryId}, new int[]{Types.VARCHAR}, piwikRowMapper);
+        }catch (EmptyResultDataAccessException e){
+            return null;
+        }
     }
 
     @Override
@@ -58,7 +63,12 @@ public class PiWikApiImpl implements PiWikApi{
     @Override
     public List<PiwikInfo> getPiwikSitesForRepos() {
         LOGGER.debug("Getting piwik sites for repos! ");
-        return new JdbcTemplate(dataSource).query(GET_PIWIK_SITES, piwikRowMapper);
+        try{
+            return new JdbcTemplate(dataSource).query(GET_PIWIK_SITES, piwikRowMapper);
+        }catch (EmptyResultDataAccessException e){
+            return null;
+        }
+
     }
 
     @Override

@@ -31,7 +31,7 @@ public interface RepositoryApi {
     @RequestMapping(value = "/getRepositoriesByCountry/{country}/{mode}", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    List<Repository> getRepositoriesByCountry(String country,String mode) throws JSONException;
+    List<Repository> getRepositoriesByCountry(String country, String mode, Boolean managed) throws JSONException;
 
     @RequestMapping(value = "/getRepositoriesOfUser/{userEmail}/{page}/{size}",method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -67,7 +67,7 @@ public interface RepositoryApi {
     @RequestMapping(value = "/addRepository", method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    void addRepository( String datatype,Repository repository) throws Exception;
+    void addRepository(String datatype, Repository repository) throws Exception;
 
 
     @RequestMapping(value = "/deleteInterface", method = RequestMethod.DELETE)

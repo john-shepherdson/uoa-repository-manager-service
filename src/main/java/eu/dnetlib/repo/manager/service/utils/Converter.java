@@ -1,17 +1,13 @@
 package eu.dnetlib.repo.manager.service.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
-import eu.dnetlib.repo.manager.service.controllers.RepositoryApi;
 import eu.dnetlib.repo.manager.shared.*;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.*;
 import java.text.ParseException;
@@ -26,11 +22,13 @@ public class Converter {
 
         Repository repository = new Repository();
 
-        if( repositoryObject.get("datasource").equals(null))
+
+        LOGGER.debug("datasource response -> " + repositoryObject);
+        JSONObject datasource = repositoryObject.getJSONObject("datasource");
+
+        if( datasource.equals(null))
             return null;
-
-        JSONObject datasource = (JSONObject) repositoryObject.get("datasource");
-
+        
         repository.setActivationId(datasource.get("activationId").toString());
         repository.setAggregator(datasource.get("aggregator").toString());
         repository.setCertificates(datasource.get("certificates").toString());
@@ -83,6 +81,10 @@ public class Converter {
         repository.setProvenanceActionClass( datasource.get("provenanceaction").toString());
         repository.setQualityManagementKind(datasource.get("qualitymanagementkind").toString());
         repository.setRegisteredBy(datasource.get("registeredby").toString());
+
+        if(repository.getRegisteredBy() != null)
+            repository.setRegistered(true);
+
         repository.setReleaseEndDate(convertStringToDate(datasource.get("releaseenddate").toString()));
         repository.setReleaseStartDate(convertStringToDate(datasource.get("releasestartdate").toString()));
         repository.setServiceProvider(Boolean.valueOf(datasource.get("serviceprovider").toString()));
@@ -149,9 +151,10 @@ public class Converter {
             return Double.valueOf(number);
     }
 
-    public static List<Repository> jsonToRepositoryList(JSONArray rs) throws JSONException {
+    public static List<Repository> jsonToRepositoryList(JSONObject json) throws JSONException {
 
         List<Repository> resultSet = new ArrayList<>();
+        JSONArray rs = json.getJSONArray("datasourceInfo");
         for(int i=0;i<rs.length();i++)
             resultSet.add(jsonToRepositoryObject( rs.getJSONObject(i)) );
         return resultSet;

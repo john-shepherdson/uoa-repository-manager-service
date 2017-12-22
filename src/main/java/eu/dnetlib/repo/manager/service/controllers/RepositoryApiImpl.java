@@ -29,9 +29,7 @@ import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.annotation.PostConstruct;
-import javax.ws.rs.Path;
 import javax.ws.rs.QueryParam;
-import java.io.IOException;
 import java.sql.Timestamp;
 import java.text.Normalizer;
 import java.util.*;
@@ -53,6 +51,9 @@ public class RepositoryApiImpl implements RepositoryApi {
 
     @Autowired
     private VocabularyLoader vocabularyLoader;
+
+    @Autowired
+    private PiWikApi piWikApi;
 
     private Map<String, Vocabulary> vocabularyMap = new ConcurrentHashMap<String, Vocabulary>();
 
@@ -137,7 +138,8 @@ public class RepositoryApiImpl implements RepositoryApi {
 
     @Override
     public List<Repository> getRepositoriesByCountry(@PathVariable("country") String country,
-                                                     @PathVariable("mode") String mode) throws JSONException {
+                                                     @PathVariable("mode") String mode,
+                                                     @RequestParam(value = "managed",required=false) Boolean managed) throws JSONException {
 
         LOGGER.debug("Getting repositories by country!");
         int page = 0;
@@ -159,12 +161,15 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .fromHttpUrl(baseAddress + "/ds/search/country/")
                 .path("/{page}/{size}/")
                 .queryParam("country", countryCode)
+                .queryParam("managed", managed)
                 .build().expand(page, size).encode();
 
         String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
+        JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
+
         List<Repository> resultSet = new ArrayList<>();
-        while (!rs.equals("[]")) {
-            List<Repository> rep = Converter.jsonToRepositoryList(new JSONArray(rs));
+        while (jsonArray.length() > 0 ) {
+            List<Repository> rep = Converter.jsonToRepositoryList(new JSONObject(rs));
 
             Collection<Repository> repos = this.getRepositoriesByMode(filterKey, rep);
             resultSet.addAll(repos);
@@ -174,15 +179,21 @@ public class RepositoryApiImpl implements RepositoryApi {
                     .fromHttpUrl(baseAddress + "/ds/search/country/")
                     .path("/{page}/{size}/")
                     .queryParam("country", countryCode)
+                    .queryParam("managed", managed)
                     .build().expand(page, size).encode();
             rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
+            jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
         }
-        for (Repository r : resultSet){
-            r.setInterfaces(this.getRepositoryInterface(r.getId()));
-            r.setCountryName(getCountryName(r.getCountryCode()));
-        }
+        for (Repository r : resultSet)
+            this.getRepositoryInfo(r);
 
         return resultSet;
+    }
+
+    private void getRepositoryInfo(Repository r) throws JSONException {
+        r.setInterfaces(this.getRepositoryInterface(r.getId()));
+        r.setPiwikInfo(piWikApi.getPiwikSiteForRepo(r.getId()));
+        r.setCountryName(getCountryName(r.getCountryCode()));
     }
 
 
@@ -209,11 +220,9 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .build().expand(page, size).encode();
 
         String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-        List<Repository> repos = Converter.jsonToRepositoryList(new JSONArray(rs));
-        for (Repository r : repos){
-            r.setInterfaces(this.getRepositoryInterface(r.getId()));
-            r.setCountryName(getCountryName(r.getCountryCode()));
-        }
+        List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
+        for (Repository r : repos)
+            this.getRepositoryInfo(r);
 
         return repos;
     }
@@ -228,10 +237,8 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
         Repository repo = Converter.jsonToRepositoryObject(new JSONObject(rs));
-        if (repo != null) {
-            repo.setCountryName(getCountryName(repo.getCountryCode()));
-            repo.setInterfaces(this.getRepositoryInterface(repo.getId()));
-        }
+        if (repo != null)
+            getRepositoryInfo(repo);
         return repo;
     }
 
@@ -272,11 +279,9 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .build().expand(page, size).encode();
 
         String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-        List<Repository> repos = Converter.jsonToRepositoryList(new JSONArray(rs));
-        for (Repository r : repos){
-           // r.setInterfaces(this.getRepositoryInterface(r.getId()));
-            r.setCountryName(getCountryName(r.getCountryCode()));
-        }
+        List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
+        for (Repository r : repos)
+            getRepositoryInfo(r);
         return repos;
     }
 

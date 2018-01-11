@@ -82,7 +82,7 @@ public class Converter {
         repository.setQualityManagementKind(datasource.get("qualitymanagementkind").toString());
         repository.setRegisteredBy(datasource.get("registeredby").toString());
 
-        if(repository.getRegisteredBy() != null)
+        if(Objects.equals(repository.getRegisteredBy(),"null"))
             repository.setRegistered(true);
 
         repository.setReleaseEndDate(convertStringToDate(datasource.get("releaseenddate").toString()));

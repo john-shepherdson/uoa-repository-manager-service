@@ -164,4 +164,16 @@ public class ValidatorApiImpl implements ValidatorApi{
         }
     }
 
+    @Override
+    public List<StoredJob> getStoredJobsNew(String user, String jobType, Integer offset, Integer limit, String dateFrom,
+                                            String dateTo, String validationStatus) throws ValidatorServiceException {
+        return getValidationService().getStoredJobsNew(user, jobType, offset, limit, dateFrom, dateTo, validationStatus);
+    }
+
+    @Override
+    public int getStoredJobsTotalNumberNew(String user, String jobType, String validationStatus) throws  ValidatorServiceException {
+        return getValidationService().getStoredJobsTotalNumberNew(user, jobType, validationStatus);
+    }
+
+
 }

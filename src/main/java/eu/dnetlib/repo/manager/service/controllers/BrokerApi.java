@@ -1,6 +1,7 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
 import eu.dnetlib.repo.manager.shared.BrokerException;
+import eu.dnetlib.repo.manager.shared.Term;
 import eu.dnetlib.repo.manager.shared.broker.*;
 import io.swagger.annotations.*;
 import org.json.JSONException;
@@ -43,4 +44,9 @@ public interface BrokerApi {
     @RequestMapping(value = "/getSubscription/{subscriptionId}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     Subscription getSubscription(@PathVariable("subscriptionId") String subscriptionId) throws BrokerException;
+
+
+    @RequestMapping(value = "/getDnetTopics" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    Map<String, Term> getDnetTopics() throws BrokerException;
 }

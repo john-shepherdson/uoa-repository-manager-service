@@ -1,8 +1,10 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.repo.manager.shared.BrokerException;
+import eu.dnetlib.repo.manager.shared.Term;
 import eu.dnetlib.repo.manager.shared.Tuple;
 import eu.dnetlib.repo.manager.shared.broker.*;
 import org.json.JSONException;
@@ -21,14 +23,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
-import sun.reflect.generics.reflectiveObjects.LazyReflectiveObjectGenerator;
 
+import javax.annotation.PostConstruct;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
 import java.util.*;
 
 @Component
 public class BrokerApiImpl implements BrokerApi {
-
 
     @Autowired
     private RepositoryApiImpl repoAPI;
@@ -36,9 +39,36 @@ public class BrokerApiImpl implements BrokerApi {
     private String openairePath;
     @Value("${services.broker.url}:${services.broker.port}/${services.broker.api}")
     private String apiPath;
+    @Value("${topic_types.url}")
+    private String topicsURL;
 
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger
             .getLogger(BrokerApiImpl.class);
+
+
+    private HashMap<String,Term> topics = new HashMap<String, Term>();
+
+    @PostConstruct
+    private void initDnetTopicsMap() {
+
+        LOGGER.debug("Init dnet topics!");
+        InputStream is = null;
+        try {
+            is = new URL(topicsURL).openStream();
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(is);
+            for (JsonNode term : root.path("terms") )
+                topics.put(term.path("code").textValue(), parseTerm(term));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private Term parseTerm(JsonNode term) {
+        return new Term(term.path("englishName").textValue(),term.path("nativeName").textValue(),
+                term.path("encoding").textValue(),term.path("code").textValue());
+    }
+
 
     @Override
     public DatasourcesBroker getDatasourcesOfUser(String params) throws JSONException {
@@ -326,6 +356,10 @@ public class BrokerApiImpl implements BrokerApi {
         return resp.getBody();
     }
 
+    @Override
+    public Map<String, Term> getDnetTopics() throws BrokerException {
+        return topics;
+    }
 
 
 }

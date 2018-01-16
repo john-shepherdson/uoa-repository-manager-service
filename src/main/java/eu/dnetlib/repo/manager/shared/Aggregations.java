@@ -1,9 +1,11 @@
 package eu.dnetlib.repo.manager.shared;
 
+import com.google.gwt.user.client.rpc.IsSerializable;
+
 import java.util.ArrayList;
 import java.util.List;
 
-public class Aggregations {
+public class Aggregations implements IsSerializable{
 
     private List<AggregationDetails> aggregationHistory = new ArrayList<>();
     private AggregationDetails lastCollection;

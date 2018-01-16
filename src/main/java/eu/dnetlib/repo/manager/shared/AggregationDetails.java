@@ -1,8 +1,10 @@
 package eu.dnetlib.repo.manager.shared;
 
+import com.google.gwt.user.client.rpc.IsSerializable;
+
 import java.util.Date;
 
-public class AggregationDetails {
+public class AggregationDetails implements IsSerializable{
 
 
     private String aggregationStage;

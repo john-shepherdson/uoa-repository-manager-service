@@ -12,7 +12,7 @@
     <groupId>eu.dnetlib</groupId>
     <artifactId>uoa-repository-manager-service</artifactId>
     <version>1.0.0-SNAPSHOT</version>
-    <packaging>war</packaging>
+    <packaging>jar</packaging>
 
 
     <build>
@@ -218,11 +218,11 @@
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/cz.habarta.typescript-generator/typescript-generator-maven-plugin -->
-        <dependency>
+        <!--<dependency>
             <groupId>cz.habarta.typescript-generator</groupId>
             <artifactId>typescript-generator-maven-plugin</artifactId>
             <version>1.29.366</version>
-        </dependency>
+        </dependency>-->
         <!-- https://mvnrepository.com/artifact/postgresql/postgresql -->
         <dependency>
             <groupId>postgresql</groupId>

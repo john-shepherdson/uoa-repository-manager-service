@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
@@ -22,6 +23,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.annotation.PostConstruct;
@@ -45,11 +47,20 @@ public class BrokerApiImpl implements BrokerApi {
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger
             .getLogger(BrokerApiImpl.class);
 
+    private RestTemplate restTemplate = null;
+
+    private HttpHeaders httpHeaders;
 
     private HashMap<String,Term> topics = new HashMap<String, Term>();
 
     @PostConstruct
     private void initDnetTopicsMap() {
+
+        restTemplate = new RestTemplate();
+        restTemplate.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
+
+        httpHeaders = new HttpHeaders();
+        httpHeaders.set("Content-Type", "application/json");
 
         LOGGER.debug("Init dnet topics!");
         InputStream is = null;
@@ -104,11 +115,9 @@ public class BrokerApiImpl implements BrokerApi {
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service)
                 .queryParam("ds", datasourceName);
 
-        RestTemplate template = new RestTemplate();
-        template.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
         ResponseEntity<List<BrowseEntry>> resp;
         try {
-            resp = template.exchange(
+            resp = restTemplate.exchange(
                     builder.build().encode().toUri(),
                     HttpMethod.GET,
                     null,
@@ -147,11 +156,9 @@ public class BrokerApiImpl implements BrokerApi {
 
         HttpEntity<AdvQueryObject> entity = new HttpEntity<>(advQueryObject, headers);
 
-        RestTemplate template = new RestTemplate();
-        template.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
         ResponseEntity<EventsPage> resp;
         try {
-            resp = template.exchange(
+            resp = restTemplate.exchange(
                     builder.buildAndExpand(uriParams).encode().toUri(),
                     HttpMethod.POST,
                     entity,
@@ -231,13 +238,10 @@ public class BrokerApiImpl implements BrokerApi {
                 .queryParam("topic", topic)
                 .queryParam("page", page);
 
-        //create new template engine
-        RestTemplate template = new RestTemplate();
-        template.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
         ResponseEntity<EventsPage> resp;
         try {
             //communicate with endpoint
-            resp = template.exchange(
+            resp = restTemplate.exchange(
                     builder.build().encode().toUri(),
                     HttpMethod.GET,
                     null,
@@ -259,12 +263,10 @@ public class BrokerApiImpl implements BrokerApi {
                 .queryParam("email", userEmail);
 
         //create new template engine
-        RestTemplate template = new RestTemplate();
-        template.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
         ResponseEntity<Map<String, List<SimpleSubscriptionDesc>>> resp;
         try {
             //communicate with endpoint
-            resp = template.exchange(
+            resp = restTemplate.exchange(
                     builder.build().encode().toUri(),
                     HttpMethod.GET,
                     null,
@@ -284,10 +286,7 @@ public class BrokerApiImpl implements BrokerApi {
         //build the uri params
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service);
 
-        //Header info
-        MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
-        headers.add("Content-Type", "application/json");
-        HttpEntity<OpenaireSubscription> entity = new HttpEntity<>(obj, headers);
+        HttpEntity<OpenaireSubscription> entity = new HttpEntity<>(obj, httpHeaders);
 
         //create new template engine
         RestTemplate template = new RestTemplate();
@@ -295,7 +294,7 @@ public class BrokerApiImpl implements BrokerApi {
         ResponseEntity<Subscription> resp;
         try {
             //communicate with endpoint
-            resp = template.exchange(
+            resp = restTemplate.exchange(
                     builder.build().encode().toUri(),
                     HttpMethod.POST,
                     entity,
@@ -315,12 +314,9 @@ public class BrokerApiImpl implements BrokerApi {
         //build the uri params
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(apiPath + service);
 
-        //create new template engine
-        RestTemplate template = new RestTemplate();
-        template.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
         try {
             //communicate with endpoint
-            template.exchange(
+            restTemplate.exchange(
                     builder.build().encode().toUri(),
                     HttpMethod.DELETE,
                     null,
@@ -338,13 +334,10 @@ public class BrokerApiImpl implements BrokerApi {
         //build the uri params
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(apiPath + service);
 
-        //create new template engine
-        RestTemplate template = new RestTemplate();
-        template.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
         ResponseEntity<Subscription> resp;
         try {
             //communicate with endpoint
-            resp = template.exchange(
+            resp = restTemplate.exchange(
                     builder.build().encode().toUri(),
                     HttpMethod.GET,
                     null,
@@ -359,6 +352,31 @@ public class BrokerApiImpl implements BrokerApi {
     @Override
     public Map<String, Term> getDnetTopics() throws BrokerException {
         return topics;
+    }
+
+    @Override
+    public EventsPage getNotificationsBySubscriptionId(@PathVariable("subscriptionId") String subscriptionId,
+                                                       @PathVariable("page") String page,
+                                                       @PathVariable("size") String size
+                                                       ) throws BrokerException {
+
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(apiPath + "/openaireBroker/notifications/")
+                .path("/{id}/{page}/{size}/")
+                .build().expand(subscriptionId,page, size).encode();
+
+        ResponseEntity<EventsPage> resp;
+        try {
+            resp = restTemplate.exchange(
+                    uriComponents.toUri(),
+                    HttpMethod.GET,
+                    null,
+                    new ParameterizedTypeReference<EventsPage>() {
+                    });
+        } catch (RestClientException e) {
+            throw new BrokerException(e);
+        }
+        return resp.getBody();
     }
 
 

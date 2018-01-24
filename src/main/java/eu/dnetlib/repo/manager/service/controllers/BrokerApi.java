@@ -49,4 +49,9 @@ public interface BrokerApi {
     @RequestMapping(value = "/getDnetTopics" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     Map<String, Term> getDnetTopics() throws BrokerException;
+
+    @RequestMapping(value = "/getNotificationsBySubscriptionId/{subscriptionId}/{page}/{size}" , method = RequestMethod.GET
+            ,produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    EventsPage getNotificationsBySubscriptionId(String subscriptionId,String page,String size) throws BrokerException;
 }

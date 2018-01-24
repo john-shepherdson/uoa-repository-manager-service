@@ -3,7 +3,7 @@ package eu.dnetlib.repo.manager.service.controllers;
 import eu.dnetlib.repo.manager.shared.BrokerException;
 import eu.dnetlib.repo.manager.shared.Term;
 import eu.dnetlib.repo.manager.shared.broker.*;
-import io.swagger.annotations.*;
+import io.swagger.annotations.Api;
 import org.json.JSONException;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;

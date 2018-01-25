@@ -254,7 +254,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public Map<String, List<SimpleSubscriptionDesc>> getSubscriptionsOfUser(@PathVariable("userEmail") String userEmail) throws BrokerException {
+    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser(@PathVariable("userEmail") String userEmail) throws BrokerException {
 
         final String service = "/subscriptions";
 
@@ -377,6 +377,25 @@ public class BrokerApiImpl implements BrokerApi {
             throw new BrokerException(e);
         }
         return resp.getBody();
+    }
+
+    @Override
+    public Map<String, List<Subscription>> getSubscriptionsOfUser(@PathVariable("userEmail") String userEmail)
+            throws BrokerException {
+
+        Map<String, List<SimpleSubscriptionDesc>> simpleSubs = getSimpleSubscriptionsOfUser(userEmail);
+        Map<String,List<Subscription>> subs = new HashMap<>();
+        List<Subscription> subscriptions = null;
+
+        for(String s:simpleSubs.keySet()){
+            List<SimpleSubscriptionDesc> simpleSubscriptionDescs = simpleSubs.get(s);
+            for(SimpleSubscriptionDesc simpleSubscriptionDesc : simpleSubscriptionDescs) {
+                subscriptions = new ArrayList<>();
+                subscriptions.add(getSubscription(simpleSubscriptionDesc.getId()));
+            }
+            subs.put(s,subscriptions);
+        }
+        return subs;
     }
 
 

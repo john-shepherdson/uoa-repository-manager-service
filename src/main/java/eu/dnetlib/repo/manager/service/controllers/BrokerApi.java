@@ -29,9 +29,9 @@ public interface BrokerApi {
     @RequestMapping(value = "/showEvents" , method = RequestMethod.POST,produces = MediaType.APPLICATION_JSON_VALUE)
     EventsPage showEvents(@RequestBody String params) throws BrokerException, JSONException;
 
-    @RequestMapping(value = "/getSubscriptionsOfUser/{userEmail}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = "/getSimpleSubscriptionsOfUser/{userEmail}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    Map<String, List<SimpleSubscriptionDesc>> getSubscriptionsOfUser(String userEmail) throws BrokerException;
+    Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser(String userEmail) throws BrokerException;
 
     @RequestMapping(value = "/subscribe" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -54,4 +54,9 @@ public interface BrokerApi {
             ,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     EventsPage getNotificationsBySubscriptionId(String subscriptionId,String page,String size) throws BrokerException;
+
+    @RequestMapping(value = "/getSubscriptionsOfUser/{userEmail}" , method = RequestMethod.GET
+            ,produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    Map<String, List<Subscription>> getSubscriptionsOfUser(String userEmail) throws BrokerException;
 }

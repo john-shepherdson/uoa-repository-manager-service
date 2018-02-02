@@ -3,6 +3,8 @@ package eu.dnetlib.repo.manager.service.controllers;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
 import eu.dnetlib.repo.manager.service.utils.OaiTools;
+import eu.dnetlib.repo.manager.shared.InterfaceInformation;
+import eu.dnetlib.repo.manager.shared.ValidationServiceException;
 import gr.uoa.di.driver.util.ServiceLocator;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.domain.functionality.validator.RuleSet;
@@ -122,7 +124,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public List<String> getSetsOfRepository(String url) {
+    public List<String> getSetsOfRepository(@PathVariable("url") String url) {
         LOGGER.debug("Getting sets of repository with url : " + url);
         try {
             return OaiTools.getSetsOfRepo(url);
@@ -133,7 +135,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public boolean identifyRepo(String url) {
+    public boolean identifyRepo(@PathVariable("url") String url) {
         LOGGER.debug("Identify repository with url : " + url);
         try {
             return OaiTools.identifyRepository(url);
@@ -144,7 +146,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public RuleSet getRuleSet(String acronym) {
+    public RuleSet getRuleSet(@PathVariable("acronym") String acronym) {
         LOGGER.debug("Getting ruleset with acronym : " + acronym);
         RuleSet ruleSet = null;
         try {
@@ -171,6 +173,23 @@ public class ValidatorApiImpl implements ValidatorApi{
     @Override
     public int getStoredJobsTotalNumberNew(String user, String jobType, String validationStatus) throws  ValidatorServiceException {
         return getValidationService().getStoredJobsTotalNumberNew(user, jobType, validationStatus);
+    }
+
+    @Override
+    public InterfaceInformation getInterfaceInformation(@PathVariable("baseUrl") String baseUrl) throws ValidationServiceException {
+        try {
+            LOGGER.debug("Getting interface information with url: " + baseUrl);
+            InterfaceInformation interfaceInformation = new InterfaceInformation();
+            interfaceInformation.setIdentified(this.identifyRepo(baseUrl));
+            if (interfaceInformation.isIdentified())
+                interfaceInformation.setSets(this.getSetsOfRepository(baseUrl));
+
+            return interfaceInformation;
+        } catch (Exception e) {
+            LOGGER.error("Error getting interface information with url: " + baseUrl, e);
+//            emailUtils.reportException(e);
+            throw new ValidationServiceException("login.generalError", ValidationServiceException.ErrorCode.GENERAL_ERROR);
+        }
     }
 
 

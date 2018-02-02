@@ -6,6 +6,7 @@ import eu.dnetlib.domain.functionality.validator.StoredJob;
 import eu.dnetlib.repo.manager.shared.JobsOfUser;
 import eu.dnetlib.repo.manager.shared.Constants;
 import gr.uoa.di.driver.util.ServiceLocator;
+import io.swagger.annotations.ApiParam;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
 import org.springframework.stereotype.Component;
@@ -34,16 +35,17 @@ public class MonitorApiImpl implements MonitorApi {
             .getLogger(MonitorApiImpl.class);
 
     @Override
-    public JobsOfUser getJobsOfUser(String user,
-                                         String jobType,
-                                         String offset,
-                                         String limit,
-                                         String dateFrom,
-                                         String dateTo,
-                                         String validationStatus,
-                                         String includeJobsTotal) throws JSONException, ValidatorServiceException {
+    public JobsOfUser getJobsOfUser(@ApiParam(value = "User email", required = true) String user,
+                                    @ApiParam(value = "Equals to filter job type on validation history page", required = true) String jobType,
+                                    @ApiParam(value = "Page number", required = true) String offset,
+                                    @ApiParam(value = "Null value", required = true) String limit,
+                                    @ApiParam(value = "Null value", required = true) String dateFrom,
+                                    @ApiParam(value = "Null value", required = true) String dateTo,
+                                    @ApiParam(value = "Equals to filter validation jobs", required = true) String validationStatus,
+                                    @ApiParam(value = "Always true", required = true) String includeJobsTotal) throws JSONException, ValidatorServiceException {
 
         LOGGER.debug("Getting jobs of user : " + user);
+        LOGGER.debug(user + "/" + jobType + "/" + offset + "/" + dateFrom + "/" + dateTo + "/" + validationStatus + "/" + includeJobsTotal);
         JobsOfUser retJobs = new JobsOfUser();
         retJobs.setJobs(getValidationService().getStoredJobsNew(user, jobType, Integer.parseInt(offset),
                 Integer.parseInt(limit), dateFrom, dateTo, validationStatus));

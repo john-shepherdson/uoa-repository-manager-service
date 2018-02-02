@@ -2,9 +2,7 @@ package eu.dnetlib.repo.manager.service.controllers;
 
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
-import eu.dnetlib.repo.manager.shared.Aggregations;
-import eu.dnetlib.repo.manager.shared.Country;
-import eu.dnetlib.repo.manager.shared.Timezone;
+import eu.dnetlib.repo.manager.shared.*;
 import io.swagger.annotations.Api;
 import org.json.JSONException;
 import org.springframework.http.MediaType;
@@ -166,4 +164,9 @@ public interface RepositoryApi {
 
 
     String getCountryName(String countryCode);
+
+    @RequestMapping(value = "/getMetricsInfoForRepository/{repoId}",method = RequestMethod.GET,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    MetricsInfo getMetricsInfoForRepository(String repoId) throws RepositoryServiceException;
 }

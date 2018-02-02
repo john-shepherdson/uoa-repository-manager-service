@@ -71,6 +71,7 @@ public class BrokerApiImpl implements BrokerApi {
             for (JsonNode term : root.path("terms") )
                 topics.put(term.path("code").textValue(), parseTerm(term));
         } catch (IOException e) {
+            LOGGER.debug(e);
             e.printStackTrace();
         }
     }
@@ -361,7 +362,7 @@ public class BrokerApiImpl implements BrokerApi {
                                                        ) throws BrokerException {
 
         UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(apiPath + "/openaireBroker/notifications/")
+                .fromHttpUrl(openairePath + "/notifications/")
                 .path("/{id}/{page}/{size}/")
                 .build().expand(subscriptionId,page, size).encode();
 

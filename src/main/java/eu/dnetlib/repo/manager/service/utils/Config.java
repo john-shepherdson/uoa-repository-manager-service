@@ -1,3 +1,4 @@
+/*
 package eu.dnetlib.repo.manager.service.utils;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -52,3 +53,4 @@ public class Config {
     }
 
 }
+*/

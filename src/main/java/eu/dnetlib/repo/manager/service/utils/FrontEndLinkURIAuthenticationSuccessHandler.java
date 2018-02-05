@@ -1,3 +1,4 @@
+/*
 package eu.dnetlib.repo.manager.service.utils;
 
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
@@ -34,3 +35,4 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
     }
 }
 
+*/

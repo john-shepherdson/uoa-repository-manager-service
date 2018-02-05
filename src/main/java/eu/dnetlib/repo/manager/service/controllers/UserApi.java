@@ -1,3 +1,4 @@
+/*
 package eu.dnetlib.repo.manager.service.controllers;
 
 import io.swagger.annotations.Api;
@@ -19,3 +20,4 @@ public interface UserApi {
 
 
 }
+*/

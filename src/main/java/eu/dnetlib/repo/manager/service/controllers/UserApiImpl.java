@@ -1,3 +1,4 @@
+/*
 package eu.dnetlib.repo.manager.service.controllers;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -23,3 +24,4 @@ public class UserApiImpl implements UserApi {
         resp.setHeader("Location", oidc_issuer);
     }
 }
+*/

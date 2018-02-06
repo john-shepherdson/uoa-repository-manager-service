@@ -230,6 +230,14 @@
             <version>9.1-901.jdbc3</version>
         </dependency>
 
+        <!-- https://mvnrepository.com/artifact/org.apache.tomcat/tomcat-catalina -->
+        <dependency>
+            <groupId>org.apache.tomcat</groupId>
+            <artifactId>tomcat-catalina</artifactId>
+            <version>LATEST</version>
+        </dependency>
+
+
         <!--<dependency>
             <groupId>org.mitre</groupId>
             <artifactId>openid-connect-client</artifactId>

@@ -1,11 +1,13 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.enabling.Vocabulary;
 import eu.dnetlib.repo.manager.service.utils.Converter;
+import eu.dnetlib.repo.manager.service.utils.RequestFilter;
 import eu.dnetlib.repo.manager.shared.*;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -16,10 +18,7 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,7 +30,6 @@ import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.annotation.PostConstruct;
-import javax.ws.rs.QueryParam;
 import java.sql.Timestamp;
 import java.text.Normalizer;
 import java.util.*;
@@ -222,12 +220,17 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         LOGGER.debug("Retreiving repositories of user : " + userEmail );
         UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/search/registeredby/")
+                .fromHttpUrl(baseAddress + "/ds/search/")
                 .path("/{page}/{size}/")
-                .queryParam("registeredBy", userEmail)
+                .queryParam("requestSortBy","id")
+                .queryParam("order","ASCENDING")
                 .build().expand(page, size).encode();
 
-        String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
+        RequestFilter requestFilter = new RequestFilter();
+        requestFilter.setRegisteredby(userEmail);
+
+        String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+
         List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
         for (Repository r : repos)
             this.getRepositoryInfo(r);
@@ -362,7 +365,7 @@ public class RepositoryApiImpl implements RepositoryApi {
 
     private void updateRepository(Repository repository) {
         this.updateRegisteredByValue(repository.getId(),repository.getRegisteredBy());
-        this.updateEnglishName(repository.getId(),repository.getEnglishName());
+        this.updateEnglishName(repository.getId(),repository.getOfficialName(),repository.getEnglishName());
         this.updateLogoUrl(repository.getId(),repository.getLogoUrl());
         this.updateTimezone(repository.getId(), String.valueOf(repository.getTimezone()));
         //TODO update datasource type
@@ -575,11 +578,13 @@ public class RepositoryApiImpl implements RepositoryApi {
 
     @Override
     public String updateEnglishName(@RequestParam(value = "id")   String id,
+                                    @RequestParam(value = "officialName")   String officialName,
                                     @RequestParam(value = "englishname")  String englishName) {
 
         UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/englishname/")
+                .fromHttpUrl(baseAddress + "/ds/name/")
                 .queryParam("dsId",id)
+                .queryParam("officialname",officialName)
                 .queryParam("englishname",englishName)
                 .build().encode();
         return restTemplate.postForObject(uriComponents.toUri(), null,String.class);
@@ -667,15 +672,18 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    public List<String> getUrlsOfUserRepos(@PathVariable("user_email") String user_email,
+    public List<String> getUrlsOfUserRepos(@PathVariable("user_email") String userEmail,
                                            @PathVariable("page") String page,
                                            @PathVariable("size") String size) throws JSONException {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/api/baseurl/")
                 .path("/{page}/{size}")
-                .queryParam("userEmail",user_email)
                 .build().expand(page,size).encode();
-        return Arrays.asList(restTemplate.getForObject(uriComponents.toUri(), String[].class));
+
+
+        RequestFilter requestFilter = new RequestFilter();
+        requestFilter.setRegisteredby(userEmail);
+        return Arrays.asList(restTemplate.postForObject(uriComponents.toUri(),requestFilter, String[].class));
     }
 
     @Override

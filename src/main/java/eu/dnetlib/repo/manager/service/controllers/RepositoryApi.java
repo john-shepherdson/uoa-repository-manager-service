@@ -102,7 +102,7 @@ public interface RepositoryApi {
     @RequestMapping(value = "/updateEnglishName", method = RequestMethod.POST,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    String updateEnglishName(String id, String englishName);
+    String updateEnglishName(String id,String officialName, String englishName);
 
     @RequestMapping(value = "/updateLatitude", method = RequestMethod.POST,
             produces = MediaType.APPLICATION_JSON_VALUE)

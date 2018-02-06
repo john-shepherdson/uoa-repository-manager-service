@@ -132,31 +132,27 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public EventsPage advancedShowEvents(String params) throws BrokerException, JSONException ,IOException {
-        JSONObject json_params = new JSONObject(params);
+    public EventsPage advancedShowEvents(String page,String size,AdvQueryObject advQueryObject) throws BrokerException, JSONException ,IOException {
+        /*JSONObject json_params = new JSONObject(params);
 
         String page = json_params.getString("page");
         String pagesize = json_params.getString("pagesize");
         String json_advQueryObject = json_params.getString("advQueryObject");
 
         ObjectMapper mapper = new ObjectMapper();
-        AdvQueryObject advQueryObject = mapper.readValue(json_advQueryObject, AdvQueryObject.class);
+        AdvQueryObject advQueryObject = mapper.readValue(json_advQueryObject, AdvQueryObject.class);*/
 
         final String service = "/events/{page}/{pageSize}";
 
         Map<String, Long> uriParams = new HashMap<>();
         uriParams.put("page", Long.parseLong(page));
-        uriParams.put("pageSize", Long.parseLong(pagesize));
+        uriParams.put("pageSize", Long.parseLong(size));
 
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service);
 
         MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
-        headers.add("Content-Type", "application/json");
-
         advQueryObject.setPage(Long.parseLong(page));
-
-        HttpEntity<AdvQueryObject> entity = new HttpEntity<>(advQueryObject, headers);
-
+        HttpEntity<AdvQueryObject> entity = new HttpEntity<>(advQueryObject, httpHeaders);
         ResponseEntity<EventsPage> resp;
         try {
             resp = restTemplate.exchange(
@@ -223,13 +219,13 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public EventsPage showEvents(String params) throws BrokerException, JSONException {
+    public EventsPage showEvents(String datasourceName,String topic,String page) throws BrokerException, JSONException {
 
-        JSONObject json_params = new JSONObject(params);
+        /*JSONObject json_params = new JSONObject(params);
 
         String datasourceName = json_params.getString("datasourceName");
         String topic = json_params.getString("topic");
-        String page = json_params.getString("page");
+        String page = json_params.getString("page");*/
 
         final String service = "/showEvents";
 

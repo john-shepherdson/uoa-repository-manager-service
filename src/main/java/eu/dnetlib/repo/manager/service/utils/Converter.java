@@ -31,18 +31,18 @@ public class Converter {
         
         repository.setActivationId(datasource.get("activationId").toString());
         repository.setAggregator(datasource.get("aggregator").toString());
-        repository.setCertificates(datasource.get("certificates").toString());
-        repository.setCitationGuidelineUrl(datasource.get("citationguidelineurl").toString());
-        repository.setCollectedFrom( datasource.get("collectedfrom").toString());
+//        repository.setCertificates(datasource.get("certificates").toString());
+//        repository.setCitationGuidelineUrl(datasource.get("citationguidelineurl").toString());
+//        repository.setCollectedFrom( datasource.get("collectedfrom").toString());
 
         repository.setContactEmail(datasource.get("contactemail").toString());
         if(repository.getContactEmail().equals("null"))
             repository.setContactEmail("");
 
-        repository.setDatabaseAccessRestriction(datasource.get("databaseaccessrestriction").toString());
-        repository.setDatabaseAccessType(datasource.get("databaseaccesstype").toString());
-        repository.setDataUploadRestriction(datasource.get("datauploadrestriction").toString());
-        repository.setDataUploadType(datasource.get("datauploadtype").toString());
+//        repository.setDatabaseAccessRestriction(datasource.get("databaseaccessrestriction").toString());
+//        repository.setDatabaseAccessType(datasource.get("databaseaccesstype").toString());
+//        repository.setDataUploadRestriction(datasource.get("datauploadrestriction").toString());
+//        repository.setDataUploadType(datasource.get("datauploadtype").toString());
         repository.setDateOfCollection(convertStringToDate( datasource.get("dateofcollection").toString()));
         repository.setDateOfValidation(convertStringToDate( datasource.get("dateofvalidation").toString()));
 
@@ -69,30 +69,30 @@ public class Converter {
 
         repository.setLongitude(toDouble(datasource.get("longitude").toString()));
         //datasource.get("managed");
-        repository.setMissionStatementUrl(datasource.get("missionstatementurl").toString());
+//        repository.setMissionStatementUrl(datasource.get("missionstatementurl").toString());
         repository.setNamespacePrefix(datasource.get("namespaceprefix").toString());
-        repository.setOdContentTypes(datasource.get("od_contenttypes").toString());
+//        repository.setOdContentTypes(datasource.get("od_contenttypes").toString());
         repository.setOfficialName(datasource.get("officialname").toString());
         if(repository.getOfficialName().equals("null"))
             repository.setOfficialName("");
 
-        repository.setPidSystems(datasource.get("pidsystems").toString());
+//        repository.setPidSystems(datasource.get("pidsystems").toString());
         //datasource.get("platform");
-        repository.setProvenanceActionClass( datasource.get("provenanceaction").toString());
-        repository.setQualityManagementKind(datasource.get("qualitymanagementkind").toString());
+//        repository.setProvenanceActionClass( datasource.get("provenanceaction").toString());
+//        repository.setQualityManagementKind(datasource.get("qualitymanagementkind").toString());
         repository.setRegisteredBy(datasource.get("registeredby").toString());
 
         if(Objects.equals(repository.getRegisteredBy(),"null"))
             repository.setRegistered(true);
 
-        repository.setReleaseEndDate(convertStringToDate(datasource.get("releaseenddate").toString()));
-        repository.setReleaseStartDate(convertStringToDate(datasource.get("releasestartdate").toString()));
-        repository.setServiceProvider(Boolean.valueOf(datasource.get("serviceprovider").toString()));
+//        repository.setReleaseEndDate(convertStringToDate(datasource.get("releaseenddate").toString()));
+//        repository.setReleaseStartDate(convertStringToDate(datasource.get("releasestartdate").toString()));
+//        repository.setServiceProvider(Boolean.valueOf(datasource.get("serviceprovider").toString()));
         //datasource.get("subjects");
         Double timezone = toDouble(datasource.get("timezone").toString());
         repository.setTimezone(timezone!=null?timezone:0.0);
         repository.setTypology(datasource.get("platform").toString());
-        repository.setVersioning(Boolean.valueOf(datasource.get("versioning").toString()));
+//        repository.setVersioning(Boolean.valueOf(datasource.get("versioning").toString()));
         repository.setWebsiteUrl(datasource.get("websiteurl").toString());
         repository.setDatasourceClass(datasource.get("typology").toString());
 
@@ -102,7 +102,7 @@ public class Converter {
         repository.setCountryCode(countryCode);
 
 
-        String collectedFrom = datasource.get("collectedfrom").toString();
+       /* String collectedFrom = datasource.get("collectedfrom").toString();
         //TODO check data consistency
         String type = "UNKNOWN";
         if (collectedFrom.equalsIgnoreCase("openaire____::opendoar")) {
@@ -111,9 +111,9 @@ public class Converter {
             type = "re3data";
         } else if (collectedFrom.equalsIgnoreCase("infrastruct_::openaire")) {
             type = "journal";
-        }
+        }*/
 
-        repository.setDatasourceType(type);
+//        repository.setDatasourceType(type);
 
 
         return repository;

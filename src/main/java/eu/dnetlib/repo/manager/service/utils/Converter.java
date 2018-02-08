@@ -33,7 +33,7 @@ public class Converter {
         repository.setAggregator(datasource.get("aggregator").toString());
 //        repository.setCertificates(datasource.get("certificates").toString());
 //        repository.setCitationGuidelineUrl(datasource.get("citationguidelineurl").toString());
-//        repository.setCollectedFrom( datasource.get("collectedfrom").toString());
+        repository.setCollectedFrom( datasource.get("collectedfrom").toString());
 
         repository.setContactEmail(datasource.get("contactemail").toString());
         if(repository.getContactEmail().equals("null"))
@@ -102,7 +102,7 @@ public class Converter {
         repository.setCountryCode(countryCode);
 
 
-       /* String collectedFrom = datasource.get("collectedfrom").toString();
+        String collectedFrom = datasource.get("collectedfrom").toString();
         //TODO check data consistency
         String type = "UNKNOWN";
         if (collectedFrom.equalsIgnoreCase("openaire____::opendoar")) {
@@ -111,11 +111,8 @@ public class Converter {
             type = "re3data";
         } else if (collectedFrom.equalsIgnoreCase("infrastruct_::openaire")) {
             type = "journal";
-        }*/
-
-//        repository.setDatasourceType(type);
-
-
+        }
+        repository.setDatasourceType(type);
         return repository;
     }
 
@@ -160,9 +157,10 @@ public class Converter {
         return resultSet;
     }
 
-    public static List<RepositoryInterface> jsonToRepositoryInterfaceList(JSONArray rs) throws JSONException {
+    public static List<RepositoryInterface> jsonToRepositoryInterfaceList(JSONObject json) throws JSONException {
 
         List<RepositoryInterface> resultSet = new ArrayList<>();
+        JSONArray rs = json.getJSONArray("api");
         for(int i=0;i<rs.length();i++)
             resultSet.add(jsonToRepositoryInterfaceObject( rs.getJSONObject(i)) );
         return resultSet;
@@ -175,11 +173,11 @@ public class Converter {
         repositoryInterface.setBaseUrl(repositoryInterfaceObject.get("baseurl").toString());
         repositoryInterface.setContentDescription(repositoryInterfaceObject.get("contentdescription").toString());
         repositoryInterface.setId(repositoryInterfaceObject.get("id").toString());
-        repositoryInterface.setMetadataIdentifierPath(repositoryInterfaceObject.get("metadataIdentifierPath").toString());
+       // repositoryInterface.setMetadataIdentifierPath(repositoryInterfaceObject.get("metadataIdentifierPath").toString());
         repositoryInterface.setAccessProtocol(repositoryInterfaceObject.get("protocol").toString());
         repositoryInterface.setTypology(repositoryInterfaceObject.get("typology").toString());
         repositoryInterface.setDesiredCompatibilityLevel(repositoryInterfaceObject.get("compatibility").toString());
-        repositoryInterface.setActive(Boolean.parseBoolean(repositoryInterfaceObject.get("active").toString()));
+        //repositoryInterface.setActive(Boolean.parseBoolean(repositoryInterfaceObject.get("active").toString()));
         repositoryInterface.setRemovable(Boolean.parseBoolean(repositoryInterfaceObject.get("removable").toString()));
         repositoryInterface.setCompliance(repositoryInterfaceObject.get("compatibility").toString());
 
@@ -187,7 +185,7 @@ public class Converter {
         Map<String, String> extraFields = new HashMap<>();
 
         ObjectMapper mapper = new ObjectMapper();
-        JSONArray apiparams = repositoryInterfaceObject.getJSONArray("apiparam");
+        JSONArray apiparams = repositoryInterfaceObject.getJSONArray("apiParams");
 
         for(int i=0;i<apiparams.length();i++)
             accessParams.put(apiparams.getJSONObject(i).getString("param"),apiparams.getJSONObject(i).getString("value"));

@@ -10,7 +10,11 @@ import io.swagger.annotations.ApiParam;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import javax.annotation.Resource;
+import java.util.Date;
 
 @Component
 public class MonitorApiImpl implements MonitorApi {
@@ -35,14 +39,14 @@ public class MonitorApiImpl implements MonitorApi {
             .getLogger(MonitorApiImpl.class);
 
     @Override
-    public JobsOfUser getJobsOfUser(@ApiParam(value = "User email", required = true) String user,
-                                    @ApiParam(value = "Equals to filter job type on validation history page", required = true) String jobType,
-                                    @ApiParam(value = "Page number", required = true) String offset,
-                                    @ApiParam(value = "Null value", required = true) String limit,
-                                    @ApiParam(value = "Null value", required = true) String dateFrom,
-                                    @ApiParam(value = "Null value", required = true) String dateTo,
-                                    @ApiParam(value = "Equals to filter validation jobs", required = true) String validationStatus,
-                                    @ApiParam(value = "Always true", required = true) String includeJobsTotal) throws JSONException, ValidatorServiceException {
+    public JobsOfUser getJobsOfUser(@RequestParam("user") @ApiParam(value = "User email", required = true) String user,
+                                    @RequestParam("jobType") @ApiParam(value = "Equals to filter job type on validation history page", required = true) String jobType,
+                                    @RequestParam("offset") @ApiParam(value = "Page number", required = true) String offset,
+                                    @RequestParam(value = "limit", required = false, defaultValue = "10") @ApiParam(value = "Null value") String limit,
+                                    @RequestParam(value = "dateFrom", required = false, defaultValue = "2018-02-08") @ApiParam(value = "Null value") String dateFrom,
+                                    @RequestParam(value = "dateTo", required = false, defaultValue = "2018-02-08") @ApiParam(value = "Null value") String dateTo,
+                                    @RequestParam("validationStatus") @ApiParam(value = "Equals to filter validation jobs", required = true) String validationStatus,
+                                    @RequestParam("includeJobsTotal") @ApiParam(value = "Always true", required = true) String includeJobsTotal) throws JSONException, ValidatorServiceException {
 
         LOGGER.debug("Getting jobs of user : " + user);
         LOGGER.debug(user + "/" + jobType + "/" + offset + "/" + dateFrom + "/" + dateTo + "/" + validationStatus + "/" + includeJobsTotal);

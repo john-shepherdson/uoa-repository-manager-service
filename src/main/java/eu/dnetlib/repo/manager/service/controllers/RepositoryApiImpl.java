@@ -150,6 +150,7 @@ public class RepositoryApiImpl implements RepositoryApi {
         LOGGER.debug("Getting repositories by country!");
         int page = 0;
         int size = 100;
+        List<Repository> resultSet = new ArrayList<>();
 
         String countryCode = countriesMap.get(country);
         String filterKey = "UNKNOWN";
@@ -163,17 +164,12 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         LOGGER.debug("Country code equals : " + countryCode);
         LOGGER.debug("Filter mode equals : " + filterKey);
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/search/country/")
-                .path("/{page}/{size}/")
-                .queryParam("country", countryCode)
-                .queryParam("managed", managed)
-                .build().expand(page, size).encode();
+        UriComponents uriComponents = searchDatasource(String.valueOf(page),String.valueOf(size));
+        RequestFilter requestFilter = new RequestFilter();
+        requestFilter.setCountry(countryCode);
 
-        String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
+        String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
         JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
-
-        List<Repository> resultSet = new ArrayList<>();
         while (jsonArray.length() > 0 ) {
             List<Repository> rep = Converter.jsonToRepositoryList(new JSONObject(rs));
 
@@ -181,13 +177,9 @@ public class RepositoryApiImpl implements RepositoryApi {
             resultSet.addAll(repos);
 
             page += 1;
-            uriComponents = UriComponentsBuilder
-                    .fromHttpUrl(baseAddress + "/ds/search/country/")
-                    .path("/{page}/{size}/")
-                    .queryParam("country", countryCode)
-                    .queryParam("managed", managed)
-                    .build().expand(page, size).encode();
-            rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
+            uriComponents = searchDatasource(String.valueOf(page),String.valueOf(size));
+            
+            rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
             jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
         }
         for (Repository r : resultSet)
@@ -207,7 +199,8 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         List<Repository> reps = new ArrayList<>();
         for (Repository r : rs) {
-            if (r.getCollectedFrom().equals(mode))
+            LOGGER.debug(r.getCollectedFrom());
+            if (r.getCollectedFrom() != null && r.getCollectedFrom().equals(mode))
                 reps.add(r);
         }
         return reps;
@@ -219,18 +212,11 @@ public class RepositoryApiImpl implements RepositoryApi {
                                                   @PathVariable("size") String size) throws JSONException {
 
         LOGGER.debug("Retreiving repositories of user : " + userEmail );
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/search/")
-                .path("/{page}/{size}/")
-                .queryParam("requestSortBy","id")
-                .queryParam("order","ASCENDING")
-                .build().expand(page, size).encode();
-
+        UriComponents uriComponents = searchDatasource(page,size);
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setRegisteredby(userEmail);
-
         String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
-
+        LOGGER.debug(rs);
         List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
         for (Repository r : repos)
             this.getRepositoryInfo(r);
@@ -305,7 +291,7 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .build().expand(id).encode();
 
         String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-        return Converter.jsonToRepositoryInterfaceList(new JSONArray(rs));
+        return Converter.jsonToRepositoryInterfaceList(new JSONObject(rs));
     }
 
     @Override
@@ -826,6 +812,16 @@ public class RepositoryApiImpl implements RepositoryApi {
         }
 
         return null;
+    }
+
+    private UriComponents searchDatasource(String page,String size){
+
+        return UriComponentsBuilder
+                .fromHttpUrl(baseAddress + "/ds/search/")
+                .path("/{page}/{size}/")
+                .queryParam("requestSortBy","id")
+                .queryParam("order","ASCENDING")
+                .build().expand(page, size).encode();
     }
 
 

@@ -5,6 +5,7 @@ public class RequestFilter{
 
     private String registeredby = "";
     private String typology = "";
+    private String country = "";
 
 
     public RequestFilter() {
@@ -25,5 +26,13 @@ public class RequestFilter{
 
     public void setRegisteredby(String registeredby) {
         this.registeredby = registeredby;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
     }
 }

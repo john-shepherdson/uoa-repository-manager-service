@@ -13,17 +13,17 @@ import org.springframework.web.bind.annotation.*;
 @Api(description = "Monitor API",  tags = {"monitor"})
 public interface MonitorApi {
 
-    @RequestMapping(value = "/getJobsOfUser" , method = RequestMethod.GET,consumes = MediaType.APPLICATION_JSON_VALUE,
+    @RequestMapping(value = "/getJobsOfUser" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    JobsOfUser getJobsOfUser(@RequestBody String user,
-                             @RequestBody String jobType,
-                             @RequestBody String offset,
-                             @RequestBody String limit,
-                             @RequestBody String dateFrom,
-                             @RequestBody String dateTo,
-                             @RequestBody String validationStatus,
-                             @RequestBody String includeJobsTotal) throws JSONException, ValidatorServiceException;
+    JobsOfUser getJobsOfUser(@RequestParam String user,
+                             @RequestParam String jobType,
+                             @RequestParam String offset,
+                             @RequestParam String limit,
+                             @RequestParam String dateFrom,
+                             @RequestParam String dateTo,
+                             @RequestParam String validationStatus,
+                             @RequestParam String includeJobsTotal) throws JSONException, ValidatorServiceException;
 
     @RequestMapping(value = "/getJobsOfUserPerValidationStatus" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody

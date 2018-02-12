@@ -7,6 +7,7 @@ import eu.dnetlib.repo.manager.shared.BrokerException;
 import eu.dnetlib.repo.manager.shared.Term;
 import eu.dnetlib.repo.manager.shared.Tuple;
 import eu.dnetlib.repo.manager.shared.broker.*;
+import io.swagger.annotations.ApiParam;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
@@ -83,24 +85,22 @@ public class BrokerApiImpl implements BrokerApi {
 
 
     @Override
-    public DatasourcesBroker getDatasourcesOfUser(String params) throws JSONException {
-        JSONObject json_params = new JSONObject(params);
+    public DatasourcesBroker getDatasourcesOfUser(@RequestParam("user") @ApiParam(value = "User email", required = true) String user,
+                                                  @RequestParam("includeShared")
+                                                  @ApiParam(value = "Include shared datasources", required = true) String includeShared,
+                                                  @RequestParam("includeByOthers") @ApiParam(value = "Include datasources of other", required = true) String includeByOthers) throws JSONException {
+
         DatasourcesBroker ret = new DatasourcesBroker();
-
-        String userEmail = json_params.getString("userEmail");
-        boolean includeShared = Boolean.parseBoolean( json_params.getString("includeShared") );
-        boolean includeByOthers = Boolean.parseBoolean( json_params.getString("includeByOthers") );
-
         try {
-            ret.setDatasourcesOfUser(getDatasourcesOfUserType(getRepositoriesOfUser(userEmail)));
-            if (includeShared) {
+            ret.setDatasourcesOfUser(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
+            if (Boolean.parseBoolean(includeShared)) {
                 //TODO whatever nikonas was saying
                 List<String> sharedDatasourceIds = new ArrayList<String>();
                 ret.setSharedDatasources(getDatasourcesOfUserType(getRepositoriesByIds(sharedDatasourceIds)));
             }
 
-            if (includeByOthers) {
-                ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(userEmail)));
+            if (Boolean.parseBoolean(includeByOthers)) {
+                ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
             }
         } catch (BrokerException e) {
             e.printStackTrace();
@@ -251,18 +251,17 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser(@PathVariable("userEmail") String userEmail) throws BrokerException {
+    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser( String userEmail)
+            throws BrokerException {
 
         final String service = "/subscriptions";
 
-        //build the uri params
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service)
                 .queryParam("email", userEmail);
 
-        //create new template engine
+        LOGGER.debug(builder.build().encode().toUri());
         ResponseEntity<Map<String, List<SimpleSubscriptionDesc>>> resp;
         try {
-            //communicate with endpoint
             resp = restTemplate.exchange(
                     builder.build().encode().toUri(),
                     HttpMethod.GET,

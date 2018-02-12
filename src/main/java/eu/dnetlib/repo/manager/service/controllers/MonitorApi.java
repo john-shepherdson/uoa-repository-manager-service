@@ -16,14 +16,14 @@ public interface MonitorApi {
     @RequestMapping(value = "/getJobsOfUser" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    JobsOfUser getJobsOfUser(@RequestParam String user,
-                             @RequestParam String jobType,
-                             @RequestParam String offset,
-                             @RequestParam String limit,
-                             @RequestParam String dateFrom,
-                             @RequestParam String dateTo,
-                             @RequestParam String validationStatus,
-                             @RequestParam String includeJobsTotal) throws JSONException, ValidatorServiceException;
+    JobsOfUser getJobsOfUser(String user,
+                             String jobType,
+                             String offset,
+                             String limit,
+                             String dateFrom,
+                             String dateTo,
+                             String validationStatus,
+                             String includeJobsTotal) throws JSONException, ValidatorServiceException;
 
     @RequestMapping(value = "/getJobsOfUserPerValidationStatus" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody

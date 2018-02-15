@@ -22,6 +22,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -132,15 +133,9 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public EventsPage advancedShowEvents(String page,String size,AdvQueryObject advQueryObject) throws BrokerException, JSONException ,IOException {
-        /*JSONObject json_params = new JSONObject(params);
-
-        String page = json_params.getString("page");
-        String pagesize = json_params.getString("pagesize");
-        String json_advQueryObject = json_params.getString("advQueryObject");
-
-        ObjectMapper mapper = new ObjectMapper();
-        AdvQueryObject advQueryObject = mapper.readValue(json_advQueryObject, AdvQueryObject.class);*/
+    public EventsPage advancedShowEvents(@PathVariable("page") String page,
+                                         @PathVariable("size") String size,
+                                         @RequestBody AdvQueryObject advQueryObject) throws BrokerException, JSONException ,IOException {
 
         final String service = "/events/{page}/{pageSize}";
 
@@ -219,7 +214,9 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public EventsPage showEvents(String datasourceName,String topic,String page) throws BrokerException, JSONException {
+    public EventsPage showEvents(@PathVariable("datasourceName") String datasourceName,
+                                 @PathVariable("topic") String topic,
+                                 @PathVariable("page") String page) throws BrokerException, JSONException {
 
         /*JSONObject json_params = new JSONObject(params);
 
@@ -251,7 +248,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser( String userEmail)
+    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser(@PathVariable("userEmail")  String userEmail)
             throws BrokerException {
 
         final String service = "/subscriptions";
@@ -276,7 +273,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public Subscription subscribe(OpenaireSubscription obj) throws BrokerException {
+    public Subscription subscribe(@RequestBody  OpenaireSubscription obj) throws BrokerException {
         final String service = "/subscribe";
 
         //build the uri params

@@ -1,5 +1,6 @@
 package eu.dnetlib.repo.manager.service.utils;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
@@ -21,9 +22,7 @@ public class Converter {
     public static Repository jsonToRepositoryObject(JSONObject repositoryObject) throws JSONException {
 
         Repository repository = new Repository();
-
-
-        LOGGER.debug("datasource response -> " + repositoryObject);
+        
         JSONObject datasource = repositoryObject.getJSONObject("datasource");
 
         if( datasource.equals(null))
@@ -97,11 +96,14 @@ public class Converter {
         repository.setDatasourceClass(datasource.get("typology").toString());
 
         //TODO change organization to list
-        repository.setOrganization( ((JSONArray)datasource.get("organizations")).getJSONObject(0).get("legalname").toString());
-        String countryCode = ((JSONArray)datasource.get("organizations")).getJSONObject(0).get("country").toString();
-        repository.setCountryCode(countryCode);
+        JSONArray organizations = ((JSONArray)datasource.get("organizations"));
+        if(organizations.length() != 0) {
+            repository.setOrganization(((JSONArray) datasource.get("organizations")).getJSONObject(0).get("legalname").toString());
+            String countryCode = ((JSONArray) datasource.get("organizations")).getJSONObject(0).get("country").toString();
+            repository.setCountryCode(countryCode);
+        }
 
-
+        
         String collectedFrom = datasource.get("collectedfrom").toString();
         //TODO check data consistency
         String type = "UNKNOWN";
@@ -300,19 +302,13 @@ public class Converter {
         return list;
     }
 
-    public static List<AggregationDetails> getAggregationHistoryFromJson(JSONObject repositoryObject) throws JSONException {
+    public static List<AggregationDetails> getAggregationHistoryFromJson(JSONObject datasourceInfo) throws JSONException {
 
-       /* if( repositoryObject.get("aggregationHistory").toString().equals("[]") ||
-                repositoryObject.get("aggregationHistory")!= null)
-            return null;*/
-       if(repositoryObject.get("aggregationHistory").toString().equals("[]"))
+
+       if(datasourceInfo.get("aggregationHistory").toString().equals("[]"))
            return null;
 
-
-        JSONArray rs = new JSONArray(repositoryObject.get("aggregationHistory").toString());
-
-        LOGGER.debug(rs.length());
-
+        JSONArray rs = new JSONArray(datasourceInfo.get("aggregationHistory").toString());
         List<AggregationDetails> aggregationDetailsList = new ArrayList<>();
         for(int i=0;i<rs.length();i++)
             aggregationDetailsList.add(jsonToAggregationDetails(rs.getJSONObject(i)));
@@ -331,20 +327,20 @@ public class Converter {
         return aggregationDetails;
     }
 
-    public static AggregationDetails getLastCollectionFromJson(JSONObject repositoryObject) throws JSONException {
+    public static AggregationDetails getLastCollectionFromJson(JSONObject datasourceInfo) throws JSONException {
 
-        if( repositoryObject.get("lastCollection").equals(null))
+        if( datasourceInfo.get("lastCollection").equals(null))
             return null;
 
-        return jsonToAggregationDetails(repositoryObject.getJSONObject("lastCollection"));
+        return jsonToAggregationDetails(datasourceInfo.getJSONObject("lastCollection"));
     }
 
-    public static AggregationDetails getLastTransformationFromJson(JSONObject repositoryObject) throws JSONException {
+    public static AggregationDetails getLastTransformationFromJson(JSONObject datasourceInfo) throws JSONException {
 
-        if( repositoryObject.get("lastTransformation").equals(null))
+        if( datasourceInfo.get("lastTransformation").equals(null))
             return null;
 
-        return jsonToAggregationDetails(repositoryObject.getJSONObject("lastTransformation"));
+        return jsonToAggregationDetails(datasourceInfo.getJSONObject("lastTransformation"));
     }
 
     public static List<Timezone> toTimezones(List<String> timezones) {

@@ -31,9 +31,9 @@ public interface ValidatorApi {
     @ResponseBody
     List<RuleSet> getRuleSets(String mode);
 
-    @RequestMapping(value = "/getSetsOfRepository" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = "/getSetsOfRepository/{url}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    List<String> getSetsOfRepository(@RequestBody String url);
+    List<String> getSetsOfRepository(String url);
 
     @RequestMapping(value = "/identifyRepository/{url}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody

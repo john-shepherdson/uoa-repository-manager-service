@@ -77,14 +77,16 @@ public class PiWikApiImpl implements PiWikApi{
     }
 
     @Override
-    public String getOpenaireId(@PathVariable("repositoryId") String repositoryid) {
+    public String getOpenaireId(@PathVariable("repositoryId") String repositoryId) {
+        LOGGER.debug("Getting openaire id for repository: " + repositoryId);
         try {
-            if (repositoryid != null && repositoryid.contains("::"))
-                return repositoryid.split("::")[0] + "::" + MD5.encrypt2Hex(repositoryid.split("::")[1]);
+            if (repositoryId != null && repositoryId.contains("::")) {
+                return repositoryId.split("::")[0] + "::" + MD5.encrypt2Hex(repositoryId.split("::")[1]);
+            }
             else
                 return null;
         } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
+            LOGGER.debug(e);
         }
         return null;
     }

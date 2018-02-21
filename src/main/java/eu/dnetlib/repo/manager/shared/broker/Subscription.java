@@ -95,4 +95,6 @@ public class Subscription implements IsSerializable {
     public void setConditionsAsList(List<MapConditions> conditionsAsList) {
         this.conditionsAsList = conditionsAsList;
     }
+
+
 }

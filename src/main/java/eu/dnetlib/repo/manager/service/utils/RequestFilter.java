@@ -1,11 +1,15 @@
 package eu.dnetlib.repo.manager.service.utils;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class RequestFilter{
 
-    private String registeredby = "";
-    private String typology = "";
-    private String country = "";
+    private String registeredby = null;
+    private String typology = null;
+    private String country = null;
+    private String id = null;
+    private String officialname = null;
 
 
     public RequestFilter() {
@@ -34,5 +38,21 @@ public class RequestFilter{
 
     public void setCountry(String country) {
         this.country = country;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getOfficialname() {
+        return officialname;
+    }
+
+    public void setOfficialname(String officialname) {
+        this.officialname = officialname;
     }
 }

@@ -21,21 +21,21 @@ public interface ValidatorApi {
 
     @RequestMapping(value = "/submitJobForValidation",method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE )
     @ResponseBody
-    void submitJobForValidation(@RequestBody JobForValidation jobForValidation);
+    void submitJobForValidation(JobForValidation jobForValidation);
 
-    @RequestMapping(value = "/reSubmitJobForValidation/",method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE )
+    @RequestMapping(value = "/reSubmitJobForValidation/{jobId}",method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE )
     @ResponseBody
-    void reSubmitJobForValidation(@RequestBody String jobId) throws JSONException;
+    void reSubmitJobForValidation(String jobId) throws JSONException;
 
     @RequestMapping(value = "/getRuleSets/{mode}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     List<RuleSet> getRuleSets(String mode);
 
-    @RequestMapping(value = "/getSetsOfRepository/{url}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = "/getSetsOfRepository" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     List<String> getSetsOfRepository(String url);
 
-    @RequestMapping(value = "/identifyRepository/{url}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = "/identifyRepository" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     boolean identifyRepo(String url);
 
@@ -58,7 +58,7 @@ public interface ValidatorApi {
     @ResponseBody
     int getStoredJobsTotalNumberNew(String user, String jobType, String validationStatus) throws ValidatorServiceException;
 
-    @RequestMapping(value = "/getInterfaceInformation/{baseUrl}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = "/getInterfaceInformation/" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     InterfaceInformation getInterfaceInformation(String baseUrl) throws ValidationServiceException;
 }

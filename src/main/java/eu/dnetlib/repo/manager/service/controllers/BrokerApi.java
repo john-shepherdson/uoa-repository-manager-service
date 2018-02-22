@@ -40,7 +40,8 @@ public interface BrokerApi {
     @ResponseBody
     EventsPage showEvents(String datasourceName,
                           String topic,
-                          String page) throws BrokerException, JSONException;
+                          String page,
+                          String size) throws BrokerException, JSONException;
 
     @RequestMapping(value = "/getSimpleSubscriptionsOfUser/{userEmail}" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)

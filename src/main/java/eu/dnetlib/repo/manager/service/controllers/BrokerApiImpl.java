@@ -86,16 +86,18 @@ public class BrokerApiImpl implements BrokerApi {
 
 
     @Override
-    public DatasourcesBroker getDatasourcesOfUser(@RequestParam("user") @ApiParam(value = "User email", required = true) String user,
+    public DatasourcesBroker getDatasourcesOfUser(@RequestParam("user")
+                                                    @ApiParam(value = "User email", required = true) String user,
                                                   @RequestParam("includeShared")
-                                                  @ApiParam(value = "Include shared datasources", required = true) String includeShared,
-                                                  @RequestParam("includeByOthers") @ApiParam(value = "Include datasources of other", required = true) String includeByOthers) throws JSONException {
+                                                    @ApiParam(value = "Include shared datasources", required = true , defaultValue = "false") String includeShared,
+                                                  @RequestParam("includeByOthers")
+                                                    @ApiParam(value = "Include datasources of other", required = true,defaultValue = "false") String includeByOthers) throws JSONException {
 
         DatasourcesBroker ret = new DatasourcesBroker();
         try {
             ret.setDatasourcesOfUser(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
+            //TODO fix bug when values are true
             if (Boolean.parseBoolean(includeShared)) {
-                //TODO whatever nikonas was saying
                 List<String> sharedDatasourceIds = new ArrayList<String>();
                 ret.setSharedDatasources(getDatasourcesOfUserType(getRepositoriesByIds(sharedDatasourceIds)));
             }
@@ -214,29 +216,22 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public EventsPage showEvents(@PathVariable("datasourceName") String datasourceName,
-                                 @PathVariable("topic") String topic,
-                                 @PathVariable("page") String page) throws BrokerException, JSONException {
+    public EventsPage showEvents(@RequestParam("datasourceName") String datasourceName,
+                                 @RequestParam("topic") String topic,
+                                 @RequestParam("page") String page,
+                                 @RequestParam("size") String size) throws BrokerException, JSONException {
 
-        /*JSONObject json_params = new JSONObject(params);
+        final String service = "/events";
 
-        String datasourceName = json_params.getString("datasourceName");
-        String topic = json_params.getString("topic");
-        String page = json_params.getString("page");*/
-
-        final String service = "/showEvents";
-
-        //build the uri params
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service)
                 .queryParam("ds", datasourceName)
                 .queryParam("topic", topic)
-                .queryParam("page", page);
+                .path("/{page}/{size}/");
 
         ResponseEntity<EventsPage> resp;
         try {
-            //communicate with endpoint
             resp = restTemplate.exchange(
-                    builder.build().encode().toUri(),
+                    builder.build().expand(page, size).encode().toUri(),
                     HttpMethod.GET,
                     null,
                     new ParameterizedTypeReference<EventsPage>() {

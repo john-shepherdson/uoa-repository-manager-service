@@ -19,6 +19,7 @@ import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.annotation.PostConstruct;
@@ -81,7 +82,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public void submitJobForValidation(JobForValidation jobForValidation) {
+    public void submitJobForValidation(@RequestBody JobForValidation jobForValidation) {
         LOGGER.debug("Submit job for validation with id : " + jobForValidation.getDatasourceId());
         try {
             this.getValidationService().submitValidationJob(jobForValidation);
@@ -91,7 +92,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public void reSubmitJobForValidation(String jobId) throws JSONException {
+    public void reSubmitJobForValidation(@PathVariable("jobId") String jobId) throws JSONException {
         LOGGER.debug("Resubmit validation job with id : " + jobId);
         StoredJob job = monitorApi.getJobSummary(jobId,"all");
         Set<Integer> contentRules = new HashSet<Integer>();

@@ -19,7 +19,7 @@ public interface PiWikApi {
     PiwikInfo getPiwikSiteForRepo(String repositoryId);
 
     @RequestMapping(value = "/savePiwikInfo" , method = RequestMethod.POST,produces = MediaType.APPLICATION_JSON_VALUE)
-    PiwikInfo savePiwikInfo(@RequestBody PiwikInfo piwikInfo);
+    PiwikInfo savePiwikInfo( PiwikInfo piwikInfo);
 
     @RequestMapping(value = "/getPiwikSitesForRepos" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     List<PiwikInfo> getPiwikSitesForRepos();

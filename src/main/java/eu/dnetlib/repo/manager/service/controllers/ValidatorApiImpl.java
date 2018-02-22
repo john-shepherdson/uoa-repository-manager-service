@@ -13,14 +13,11 @@ import eu.dnetlib.repo.manager.shared.Constants;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import eu.dnetlib.api.functionality.ValidatorService;
-import io.swagger.annotations.ApiParam;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -82,7 +79,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public void submitJobForValidation(@RequestBody JobForValidation jobForValidation) {
+    public void submitJobForValidation(JobForValidation jobForValidation) {
         LOGGER.debug("Submit job for validation with id : " + jobForValidation.getDatasourceId());
         try {
             this.getValidationService().submitValidationJob(jobForValidation);
@@ -92,7 +89,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public void reSubmitJobForValidation(@PathVariable("jobId") String jobId) throws JSONException {
+    public void reSubmitJobForValidation(String jobId) throws JSONException {
         LOGGER.debug("Resubmit validation job with id : " + jobId);
         StoredJob job = monitorApi.getJobSummary(jobId,"all");
         Set<Integer> contentRules = new HashSet<Integer>();
@@ -127,7 +124,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public List<String> getSetsOfRepository(@RequestParam(value = "url", required = true) String url) {
+    public List<String> getSetsOfRepository(@PathVariable("url") String url) {
         LOGGER.debug("Getting sets of repository with url : " + url);
         try {
             return OaiTools.getSetsOfRepo(url);
@@ -138,7 +135,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public boolean identifyRepo(@RequestParam(value = "url", required = true) String url) {
+    public boolean identifyRepo(@PathVariable("url") String url) {
         LOGGER.debug("Identify repository with url : " + url);
         try {
             return OaiTools.identifyRepository(url);
@@ -168,16 +165,9 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public List<StoredJob> getStoredJobsNew(@RequestParam("user") @ApiParam(value = "User email", required = true) String user,
-                                            @RequestParam(value = "jobType", required = false)
-                                            @ApiParam(value = "Equals to filter job type on validation history page") String jobType,
-                                            @RequestParam("offset") @ApiParam(value = "Page number", required = true) String offset,
-                                            @RequestParam(value = "limit", required = false,defaultValue = "10") @ApiParam(value = "Null value") String limit,
-                                            @RequestParam(value = "dateFrom", required = false) @ApiParam(value = "Null value") String dateFrom,
-                                            @RequestParam(value = "dateTo", required = false) @ApiParam(value = "Null value") String dateTo,
-                                            @RequestParam("validationStatus") @ApiParam(value = "Equals to filter validation jobs", required = true) String validationStatus
-                                            ) throws ValidatorServiceException {
-        return getValidationService().getStoredJobsNew(user, jobType, Integer.parseInt(offset), Integer.parseInt(limit), dateFrom, dateTo, validationStatus);
+    public List<StoredJob> getStoredJobsNew(String user, String jobType, Integer offset, Integer limit, String dateFrom,
+                                            String dateTo, String validationStatus) throws ValidatorServiceException {
+        return getValidationService().getStoredJobsNew(user, jobType, offset, limit, dateFrom, dateTo, validationStatus);
     }
 
     @Override
@@ -186,7 +176,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    public InterfaceInformation getInterfaceInformation(@RequestParam(value = "baseUrl", required = true) String baseUrl) throws ValidationServiceException {
+    public InterfaceInformation getInterfaceInformation(@PathVariable("baseUrl") String baseUrl) throws ValidationServiceException {
         try {
             LOGGER.debug("Getting interface information with url: " + baseUrl);
             InterfaceInformation interfaceInformation = new InterfaceInformation();

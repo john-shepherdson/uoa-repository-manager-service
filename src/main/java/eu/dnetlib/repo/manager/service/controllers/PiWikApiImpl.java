@@ -9,7 +9,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import javax.annotation.PostConstruct;
 import javax.sql.DataSource;
@@ -53,7 +52,7 @@ public class PiWikApiImpl implements PiWikApi{
     }
 
     @Override
-    public PiwikInfo savePiwikInfo(@RequestBody PiwikInfo piwikInfo) {
+    public PiwikInfo savePiwikInfo(PiwikInfo piwikInfo) {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         jdbcTemplate.update(INSERT_PIWIK_INFO, new Object[]{piwikInfo.getRepositoryId(), piwikInfo.getSiteId(), piwikInfo.getRequestorName(),
                         piwikInfo.getRequestorEmail(), piwikInfo.isValidated(), piwikInfo.getRepositoryName(), piwikInfo.getCountry(), piwikInfo.getAuthenticationToken()},
@@ -78,16 +77,14 @@ public class PiWikApiImpl implements PiWikApi{
     }
 
     @Override
-    public String getOpenaireId(@PathVariable("repositoryId") String repositoryId) {
-        LOGGER.debug("Getting openaire id for repository: " + repositoryId);
+    public String getOpenaireId(@PathVariable("repositoryId") String repositoryid) {
         try {
-            if (repositoryId != null && repositoryId.contains("::")) {
-                return repositoryId.split("::")[0] + "::" + MD5.encrypt2Hex(repositoryId.split("::")[1]);
-            }
+            if (repositoryid != null && repositoryid.contains("::"))
+                return repositoryid.split("::")[0] + "::" + MD5.encrypt2Hex(repositoryid.split("::")[1]);
             else
                 return null;
         } catch (NoSuchAlgorithmException e) {
-            LOGGER.debug(e);
+            e.printStackTrace();
         }
         return null;
     }

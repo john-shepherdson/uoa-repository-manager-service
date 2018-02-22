@@ -21,11 +21,11 @@ public interface ValidatorApi {
 
     @RequestMapping(value = "/submitJobForValidation",method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE )
     @ResponseBody
-    void submitJobForValidation(JobForValidation jobForValidation);
+    void submitJobForValidation(@RequestBody JobForValidation jobForValidation);
 
-    @RequestMapping(value = "/reSubmitJobForValidation/{jobId}",method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE )
+    @RequestMapping(value = "/reSubmitJobForValidation/",method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE )
     @ResponseBody
-    void reSubmitJobForValidation(String jobId) throws JSONException;
+    void reSubmitJobForValidation(@RequestBody String jobId) throws JSONException;
 
     @RequestMapping(value = "/getRuleSets/{mode}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -33,9 +33,9 @@ public interface ValidatorApi {
 
     @RequestMapping(value = "/getSetsOfRepository" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    List<String> getSetsOfRepository(String url);
+    List<String> getSetsOfRepository(@RequestBody String url);
 
-    @RequestMapping(value = "/identifyRepository" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = "/identifyRepository/{url}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     boolean identifyRepo(String url);
 
@@ -45,20 +45,15 @@ public interface ValidatorApi {
 
     @RequestMapping(value = "/getStoredJobsNew" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    List<StoredJob> getStoredJobsNew(String user,
-                                     String jobType,
-                                     String offset,
-                                     String limit,
-                                     String dateFrom,
-                                     String dateTo,
-                                     String validationStatus) throws ValidatorServiceException;
+    List<StoredJob> getStoredJobsNew(String user, String jobType, Integer offset, Integer limit, String dateFrom,
+                                     String dateTo, String validationStatus) throws ValidatorServiceException;
 
 
     @RequestMapping(value = "/getStoredJobsTotalNumberNew" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     int getStoredJobsTotalNumberNew(String user, String jobType, String validationStatus) throws ValidatorServiceException;
 
-    @RequestMapping(value = "/getInterfaceInformation/" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = "/getInterfaceInformation/{baseUrl}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     InterfaceInformation getInterfaceInformation(String baseUrl) throws ValidationServiceException;
 }

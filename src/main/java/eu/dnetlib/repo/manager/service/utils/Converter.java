@@ -1,6 +1,5 @@
 package eu.dnetlib.repo.manager.service.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
@@ -22,7 +21,9 @@ public class Converter {
     public static Repository jsonToRepositoryObject(JSONObject repositoryObject) throws JSONException {
 
         Repository repository = new Repository();
-        
+
+
+        LOGGER.debug("datasource response -> " + repositoryObject);
         JSONObject datasource = repositoryObject.getJSONObject("datasource");
 
         if( datasource.equals(null))
@@ -30,18 +31,18 @@ public class Converter {
         
         repository.setActivationId(datasource.get("activationId").toString());
         repository.setAggregator(datasource.get("aggregator").toString());
-//        repository.setCertificates(datasource.get("certificates").toString());
-//        repository.setCitationGuidelineUrl(datasource.get("citationguidelineurl").toString());
+        repository.setCertificates(datasource.get("certificates").toString());
+        repository.setCitationGuidelineUrl(datasource.get("citationguidelineurl").toString());
         repository.setCollectedFrom( datasource.get("collectedfrom").toString());
 
         repository.setContactEmail(datasource.get("contactemail").toString());
         if(repository.getContactEmail().equals("null"))
             repository.setContactEmail("");
 
-//        repository.setDatabaseAccessRestriction(datasource.get("databaseaccessrestriction").toString());
-//        repository.setDatabaseAccessType(datasource.get("databaseaccesstype").toString());
-//        repository.setDataUploadRestriction(datasource.get("datauploadrestriction").toString());
-//        repository.setDataUploadType(datasource.get("datauploadtype").toString());
+        repository.setDatabaseAccessRestriction(datasource.get("databaseaccessrestriction").toString());
+        repository.setDatabaseAccessType(datasource.get("databaseaccesstype").toString());
+        repository.setDataUploadRestriction(datasource.get("datauploadrestriction").toString());
+        repository.setDataUploadType(datasource.get("datauploadtype").toString());
         repository.setDateOfCollection(convertStringToDate( datasource.get("dateofcollection").toString()));
         repository.setDateOfValidation(convertStringToDate( datasource.get("dateofvalidation").toString()));
 
@@ -68,42 +69,39 @@ public class Converter {
 
         repository.setLongitude(toDouble(datasource.get("longitude").toString()));
         //datasource.get("managed");
-//        repository.setMissionStatementUrl(datasource.get("missionstatementurl").toString());
+        repository.setMissionStatementUrl(datasource.get("missionstatementurl").toString());
         repository.setNamespacePrefix(datasource.get("namespaceprefix").toString());
-//        repository.setOdContentTypes(datasource.get("od_contenttypes").toString());
+        repository.setOdContentTypes(datasource.get("od_contenttypes").toString());
         repository.setOfficialName(datasource.get("officialname").toString());
         if(repository.getOfficialName().equals("null"))
             repository.setOfficialName("");
 
-//        repository.setPidSystems(datasource.get("pidsystems").toString());
+        repository.setPidSystems(datasource.get("pidsystems").toString());
         //datasource.get("platform");
-//        repository.setProvenanceActionClass( datasource.get("provenanceaction").toString());
-//        repository.setQualityManagementKind(datasource.get("qualitymanagementkind").toString());
+        repository.setProvenanceActionClass( datasource.get("provenanceaction").toString());
+        repository.setQualityManagementKind(datasource.get("qualitymanagementkind").toString());
         repository.setRegisteredBy(datasource.get("registeredby").toString());
 
         if(Objects.equals(repository.getRegisteredBy(),"null"))
             repository.setRegistered(true);
 
-//        repository.setReleaseEndDate(convertStringToDate(datasource.get("releaseenddate").toString()));
-//        repository.setReleaseStartDate(convertStringToDate(datasource.get("releasestartdate").toString()));
-//        repository.setServiceProvider(Boolean.valueOf(datasource.get("serviceprovider").toString()));
+        repository.setReleaseEndDate(convertStringToDate(datasource.get("releaseenddate").toString()));
+        repository.setReleaseStartDate(convertStringToDate(datasource.get("releasestartdate").toString()));
+        repository.setServiceProvider(Boolean.valueOf(datasource.get("serviceprovider").toString()));
         //datasource.get("subjects");
         Double timezone = toDouble(datasource.get("timezone").toString());
         repository.setTimezone(timezone!=null?timezone:0.0);
         repository.setTypology(datasource.get("platform").toString());
-//        repository.setVersioning(Boolean.valueOf(datasource.get("versioning").toString()));
+        repository.setVersioning(Boolean.valueOf(datasource.get("versioning").toString()));
         repository.setWebsiteUrl(datasource.get("websiteurl").toString());
         repository.setDatasourceClass(datasource.get("typology").toString());
 
         //TODO change organization to list
-        JSONArray organizations = ((JSONArray)datasource.get("organizations"));
-        if(organizations.length() != 0) {
-            repository.setOrganization(((JSONArray) datasource.get("organizations")).getJSONObject(0).get("legalname").toString());
-            String countryCode = ((JSONArray) datasource.get("organizations")).getJSONObject(0).get("country").toString();
-            repository.setCountryCode(countryCode);
-        }
+        repository.setOrganization( ((JSONArray)datasource.get("organizations")).getJSONObject(0).get("legalname").toString());
+        String countryCode = ((JSONArray)datasource.get("organizations")).getJSONObject(0).get("country").toString();
+        repository.setCountryCode(countryCode);
 
-        
+
         String collectedFrom = datasource.get("collectedfrom").toString();
         //TODO check data consistency
         String type = "UNKNOWN";
@@ -114,7 +112,10 @@ public class Converter {
         } else if (collectedFrom.equalsIgnoreCase("infrastruct_::openaire")) {
             type = "journal";
         }
+
         repository.setDatasourceType(type);
+
+
         return repository;
     }
 
@@ -159,10 +160,9 @@ public class Converter {
         return resultSet;
     }
 
-    public static List<RepositoryInterface> jsonToRepositoryInterfaceList(JSONObject json) throws JSONException {
+    public static List<RepositoryInterface> jsonToRepositoryInterfaceList(JSONArray rs) throws JSONException {
 
         List<RepositoryInterface> resultSet = new ArrayList<>();
-        JSONArray rs = json.getJSONArray("api");
         for(int i=0;i<rs.length();i++)
             resultSet.add(jsonToRepositoryInterfaceObject( rs.getJSONObject(i)) );
         return resultSet;
@@ -175,11 +175,11 @@ public class Converter {
         repositoryInterface.setBaseUrl(repositoryInterfaceObject.get("baseurl").toString());
         repositoryInterface.setContentDescription(repositoryInterfaceObject.get("contentdescription").toString());
         repositoryInterface.setId(repositoryInterfaceObject.get("id").toString());
-       // repositoryInterface.setMetadataIdentifierPath(repositoryInterfaceObject.get("metadataIdentifierPath").toString());
+        repositoryInterface.setMetadataIdentifierPath(repositoryInterfaceObject.get("metadataIdentifierPath").toString());
         repositoryInterface.setAccessProtocol(repositoryInterfaceObject.get("protocol").toString());
         repositoryInterface.setTypology(repositoryInterfaceObject.get("typology").toString());
         repositoryInterface.setDesiredCompatibilityLevel(repositoryInterfaceObject.get("compatibility").toString());
-        //repositoryInterface.setActive(Boolean.parseBoolean(repositoryInterfaceObject.get("active").toString()));
+        repositoryInterface.setActive(Boolean.parseBoolean(repositoryInterfaceObject.get("active").toString()));
         repositoryInterface.setRemovable(Boolean.parseBoolean(repositoryInterfaceObject.get("removable").toString()));
         repositoryInterface.setCompliance(repositoryInterfaceObject.get("compatibility").toString());
 
@@ -187,7 +187,7 @@ public class Converter {
         Map<String, String> extraFields = new HashMap<>();
 
         ObjectMapper mapper = new ObjectMapper();
-        JSONArray apiparams = repositoryInterfaceObject.getJSONArray("apiParams");
+        JSONArray apiparams = repositoryInterfaceObject.getJSONArray("apiparam");
 
         for(int i=0;i<apiparams.length();i++)
             accessParams.put(apiparams.getJSONObject(i).getString("param"),apiparams.getJSONObject(i).getString("value"));
@@ -302,13 +302,19 @@ public class Converter {
         return list;
     }
 
-    public static List<AggregationDetails> getAggregationHistoryFromJson(JSONObject datasourceInfo) throws JSONException {
+    public static List<AggregationDetails> getAggregationHistoryFromJson(JSONObject repositoryObject) throws JSONException {
 
-
-       if(datasourceInfo.get("aggregationHistory").toString().equals("[]"))
+       /* if( repositoryObject.get("aggregationHistory").toString().equals("[]") ||
+                repositoryObject.get("aggregationHistory")!= null)
+            return null;*/
+       if(repositoryObject.get("aggregationHistory").toString().equals("[]"))
            return null;
 
-        JSONArray rs = new JSONArray(datasourceInfo.get("aggregationHistory").toString());
+
+        JSONArray rs = new JSONArray(repositoryObject.get("aggregationHistory").toString());
+
+        LOGGER.debug(rs.length());
+
         List<AggregationDetails> aggregationDetailsList = new ArrayList<>();
         for(int i=0;i<rs.length();i++)
             aggregationDetailsList.add(jsonToAggregationDetails(rs.getJSONObject(i)));
@@ -327,20 +333,20 @@ public class Converter {
         return aggregationDetails;
     }
 
-    public static AggregationDetails getLastCollectionFromJson(JSONObject datasourceInfo) throws JSONException {
+    public static AggregationDetails getLastCollectionFromJson(JSONObject repositoryObject) throws JSONException {
 
-        if( datasourceInfo.get("lastCollection").equals(null))
+        if( repositoryObject.get("lastCollection").equals(null))
             return null;
 
-        return jsonToAggregationDetails(datasourceInfo.getJSONObject("lastCollection"));
+        return jsonToAggregationDetails(repositoryObject.getJSONObject("lastCollection"));
     }
 
-    public static AggregationDetails getLastTransformationFromJson(JSONObject datasourceInfo) throws JSONException {
+    public static AggregationDetails getLastTransformationFromJson(JSONObject repositoryObject) throws JSONException {
 
-        if( datasourceInfo.get("lastTransformation").equals(null))
+        if( repositoryObject.get("lastTransformation").equals(null))
             return null;
 
-        return jsonToAggregationDetails(datasourceInfo.getJSONObject("lastTransformation"));
+        return jsonToAggregationDetails(repositoryObject.getJSONObject("lastTransformation"));
     }
 
     public static List<Timezone> toTimezones(List<String> timezones) {

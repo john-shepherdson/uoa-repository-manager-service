@@ -7,7 +7,6 @@ import eu.dnetlib.repo.manager.shared.BrokerException;
 import eu.dnetlib.repo.manager.shared.Term;
 import eu.dnetlib.repo.manager.shared.Tuple;
 import eu.dnetlib.repo.manager.shared.broker.*;
-import io.swagger.annotations.ApiParam;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,8 +21,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
@@ -86,24 +83,24 @@ public class BrokerApiImpl implements BrokerApi {
 
 
     @Override
-    public DatasourcesBroker getDatasourcesOfUser(@RequestParam("user")
-                                                    @ApiParam(value = "User email", required = true) String user,
-                                                  @RequestParam("includeShared")
-                                                    @ApiParam(value = "Include shared datasources", required = true , defaultValue = "false") String includeShared,
-                                                  @RequestParam("includeByOthers")
-                                                    @ApiParam(value = "Include datasources of other", required = true,defaultValue = "false") String includeByOthers) throws JSONException {
-
+    public DatasourcesBroker getDatasourcesOfUser(String params) throws JSONException {
+        JSONObject json_params = new JSONObject(params);
         DatasourcesBroker ret = new DatasourcesBroker();
+
+        String userEmail = json_params.getString("userEmail");
+        boolean includeShared = Boolean.parseBoolean( json_params.getString("includeShared") );
+        boolean includeByOthers = Boolean.parseBoolean( json_params.getString("includeByOthers") );
+
         try {
-            ret.setDatasourcesOfUser(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
-            //TODO fix bug when values are true
-            if (Boolean.parseBoolean(includeShared)) {
+            ret.setDatasourcesOfUser(getDatasourcesOfUserType(getRepositoriesOfUser(userEmail)));
+            if (includeShared) {
+                //TODO whatever nikonas was saying
                 List<String> sharedDatasourceIds = new ArrayList<String>();
                 ret.setSharedDatasources(getDatasourcesOfUserType(getRepositoriesByIds(sharedDatasourceIds)));
             }
 
-            if (Boolean.parseBoolean(includeByOthers)) {
-                ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
+            if (includeByOthers) {
+                ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(userEmail)));
             }
         } catch (BrokerException e) {
             e.printStackTrace();
@@ -135,21 +132,31 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public EventsPage advancedShowEvents(@PathVariable("page") String page,
-                                         @PathVariable("size") String size,
-                                         @RequestBody AdvQueryObject advQueryObject) throws BrokerException, JSONException ,IOException {
+    public EventsPage advancedShowEvents(String params) throws BrokerException, JSONException ,IOException {
+        JSONObject json_params = new JSONObject(params);
+
+        String page = json_params.getString("page");
+        String pagesize = json_params.getString("pagesize");
+        String json_advQueryObject = json_params.getString("advQueryObject");
+
+        ObjectMapper mapper = new ObjectMapper();
+        AdvQueryObject advQueryObject = mapper.readValue(json_advQueryObject, AdvQueryObject.class);
 
         final String service = "/events/{page}/{pageSize}";
 
         Map<String, Long> uriParams = new HashMap<>();
         uriParams.put("page", Long.parseLong(page));
-        uriParams.put("pageSize", Long.parseLong(size));
+        uriParams.put("pageSize", Long.parseLong(pagesize));
 
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service);
 
         MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
+        headers.add("Content-Type", "application/json");
+
         advQueryObject.setPage(Long.parseLong(page));
-        HttpEntity<AdvQueryObject> entity = new HttpEntity<>(advQueryObject, httpHeaders);
+
+        HttpEntity<AdvQueryObject> entity = new HttpEntity<>(advQueryObject, headers);
+
         ResponseEntity<EventsPage> resp;
         try {
             resp = restTemplate.exchange(
@@ -216,22 +223,27 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public EventsPage showEvents(@RequestParam("datasourceName") String datasourceName,
-                                 @RequestParam("topic") String topic,
-                                 @RequestParam("page") String page,
-                                 @RequestParam("size") String size) throws BrokerException, JSONException {
+    public EventsPage showEvents(String params) throws BrokerException, JSONException {
 
-        final String service = "/events";
+        JSONObject json_params = new JSONObject(params);
 
+        String datasourceName = json_params.getString("datasourceName");
+        String topic = json_params.getString("topic");
+        String page = json_params.getString("page");
+
+        final String service = "/showEvents";
+
+        //build the uri params
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service)
                 .queryParam("ds", datasourceName)
                 .queryParam("topic", topic)
-                .path("/{page}/{size}/");
+                .queryParam("page", page);
 
         ResponseEntity<EventsPage> resp;
         try {
+            //communicate with endpoint
             resp = restTemplate.exchange(
-                    builder.build().expand(page, size).encode().toUri(),
+                    builder.build().encode().toUri(),
                     HttpMethod.GET,
                     null,
                     new ParameterizedTypeReference<EventsPage>() {
@@ -243,17 +255,18 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser(@PathVariable("userEmail")  String userEmail)
-            throws BrokerException {
+    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser(@PathVariable("userEmail") String userEmail) throws BrokerException {
 
         final String service = "/subscriptions";
 
+        //build the uri params
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service)
                 .queryParam("email", userEmail);
 
-        LOGGER.debug(builder.build().encode().toUri());
+        //create new template engine
         ResponseEntity<Map<String, List<SimpleSubscriptionDesc>>> resp;
         try {
+            //communicate with endpoint
             resp = restTemplate.exchange(
                     builder.build().encode().toUri(),
                     HttpMethod.GET,
@@ -268,7 +281,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    public Subscription subscribe(@RequestBody  OpenaireSubscription obj) throws BrokerException {
+    public Subscription subscribe(OpenaireSubscription obj) throws BrokerException {
         final String service = "/subscribe";
 
         //build the uri params

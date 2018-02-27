@@ -72,8 +72,8 @@ public interface BrokerApi {
     @ResponseBody
     EventsPage getNotificationsBySubscriptionId(String subscriptionId,String page,String size) throws BrokerException;
 
-    @RequestMapping(value = "/getSubscriptionsOfUser/{userEmail}" , method = RequestMethod.GET
+    /*@RequestMapping(value = "/getSubscriptionsOfUser/{userEmail}" , method = RequestMethod.GET
             ,produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
+    @ResponseBody*/
     Map<String, List<Subscription>> getSubscriptionsOfUser(String userEmail) throws BrokerException;
 }

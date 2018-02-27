@@ -65,7 +65,7 @@ public interface RepositoryApi {
     @RequestMapping(value = "/addRepository", method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    void addRepository(String datatype, Repository repository) throws Exception;
+    Repository addRepository(String datatype, Repository repository) throws Exception;
 
 
     @RequestMapping(value = "/deleteInterface", method = RequestMethod.DELETE)

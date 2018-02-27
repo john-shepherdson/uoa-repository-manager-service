@@ -227,12 +227,14 @@ public class RepositoryApiImpl implements RepositoryApi {
     public Repository getRepositoryById(@PathVariable("id") String id) throws JSONException {
 
         LOGGER.debug("Retreiving repositories with id : " + id );
+        Repository repo = null;
         UriComponents uriComponents = searchDatasource("0","100");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setId(id);
         String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
         JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
-        Repository repo = Converter.jsonToRepositoryObject(jsonArray.getJSONObject(0));
+        if(jsonArray.length() > 0)
+            repo = Converter.jsonToRepositoryObject(jsonArray.getJSONObject(0));
         if (repo != null)
             getRepositoryInfo(repo);
         return repo;
@@ -294,23 +296,9 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    public void addRepository(@RequestParam("datatype") String datatype,
-                              @RequestBody Repository repository) throws Exception {
+    public Repository addRepository(@RequestParam("datatype") String datatype,
+                                    @RequestBody Repository repository) throws Exception {
 
-        /*JSONObject json_params = new JSONObject(params);
-        String datatype = json_params.getString("datatype");
-        String json_repository = json_params.getString("repository");
-        Repository repository = null;*/
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.disable(DeserializationFeature.FAIL_ON_UNK‌​NOWN_PROPERTIES);
-        try {
-            String json_repo = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(repository);
-            LOGGER.debug("repository -> " + json_repo);
-          //  repository = mapper.readValue(json_repository, Repository.class);
-        } catch (Exception e) {
-            LOGGER.debug("Error parsing repository ", e);
-            throw  e;
-        }
         repository = this.setRepositoryFeatures(datatype,repository);
 
         LOGGER.debug("storing " + datatype + " repository with id: " + repository.getId());
@@ -346,6 +334,7 @@ public class RepositoryApiImpl implements RepositoryApi {
                 }
             }
         }
+        return repository;
     }
 
     private void updateRepository(Repository repository) {
@@ -451,7 +440,7 @@ public class RepositoryApiImpl implements RepositoryApi {
         iFace.setRemovable(true);
         iFace.setAccessProtocol("oai");
         iFace.setMetadataIdentifierPath("//*[local-name()='header']/*[local-name()='identifier']");
-       // iFace.setId("api_________::" + repo.getId() + "::" + UUID.randomUUID().toString().substring(0, 8));
+        iFace.setId("api_________::" + repo.getId() + "::" + UUID.randomUUID().toString().substring(0, 8));
         if (iFace.getAccessSet().isEmpty()) {
             LOGGER.debug("set is empty: " + iFace.getAccessSet());
             iFace.removeAccessSet();
@@ -488,21 +477,6 @@ public class RepositoryApiImpl implements RepositoryApi {
     public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
                                                       @RequestParam("repoId") String repoId,
                                                       @RequestBody RepositoryInterface repositoryInterface) throws JSONException {
-
-     /*   JSONObject json_params = new JSONObject(params);
-       // LOGGER.debug(params);
-        //TODO iFace parameter from gui. Object to json
-        String datatype = json_params.getString("datatype");
-        String repoId = json_params.getString("repoId");
-        String json_iFace = json_params.getString("iFace");
-        RepositoryInterface iFace = null;
-
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            iFace = mapper.readValue(json_iFace, RepositoryInterface.class);
-        } catch (Exception e1) {
-            LOGGER.debug("Error parsing repository interface ", e1);
-        }*/
         return registerRepositoryInterface(repoId,repositoryInterface,datatype);
     }
 
@@ -511,7 +485,6 @@ public class RepositoryApiImpl implements RepositoryApi {
         try {
             e = this.getRepositoryById(repoId);
             iFace = createRepositoryInterface(e,iFace,datatype);
-            ObjectMapper mapper = new ObjectMapper();
 
             String json_interface = Converter.repositoryInterfaceObjectToJson(e,iFace);
             LOGGER.debug("iFace equals -> "  + json_interface);

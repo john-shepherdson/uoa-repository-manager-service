@@ -2,6 +2,7 @@ package eu.dnetlib.repo.manager.service.controllers;
 
 import eu.dnetlib.domain.data.PiwikInfo;
 import eu.dnetlib.utils.md5.MD5;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -79,16 +80,8 @@ public class PiWikApiImpl implements PiWikApi{
 
     @Override
     public String getOpenaireId(@PathVariable("repositoryId") String repositoryId) {
-        LOGGER.debug("Getting openaire id for repository: " + repositoryId);
-        try {
-            if (repositoryId != null && repositoryId.contains("::")) {
-                return repositoryId.split("::")[0] + "::" + MD5.encrypt2Hex(repositoryId.split("::")[1]);
-            }
-            else
-                return null;
-        } catch (NoSuchAlgorithmException e) {
-            LOGGER.debug(e);
-        }
+        if (repositoryId != null && repositoryId.contains("::"))
+            return repositoryId.split("::")[0] + "::" + DigestUtils.md5Hex(repositoryId.split("::")[1]);
         return null;
     }
 

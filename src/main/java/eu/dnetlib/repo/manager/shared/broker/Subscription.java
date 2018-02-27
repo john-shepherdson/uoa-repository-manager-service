@@ -25,6 +25,8 @@ public class Subscription implements IsSerializable {
 
     private Date lastNotificationDate;
 
+    private Date creationDate;
+
     private String conditions;
 
     private List<MapConditions> conditionsAsList;
@@ -96,5 +98,12 @@ public class Subscription implements IsSerializable {
         this.conditionsAsList = conditionsAsList;
     }
 
+    public Date getCreationDate() {
+        return creationDate;
+    }
+
+    public void setCreationDate(Date creationDate) {
+        this.creationDate = creationDate;
+    }
 
 }

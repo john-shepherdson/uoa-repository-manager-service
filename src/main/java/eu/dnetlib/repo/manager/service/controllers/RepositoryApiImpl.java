@@ -337,12 +337,15 @@ public class RepositoryApiImpl implements RepositoryApi {
         return repository;
     }
 
-    private void updateRepository(Repository repository) {
-        this.updateRegisteredByValue(repository.getId(),repository.getRegisteredBy());
-        this.updateEnglishName(repository.getId(),repository.getOfficialName(),repository.getEnglishName());
-        this.updateLogoUrl(repository.getId(),repository.getLogoUrl());
-        this.updateTimezone(repository.getId(), String.valueOf(repository.getTimezone()));
-        //TODO update datasource type
+    @Override
+    public Repository updateRepository(@RequestBody Repository repository) {
+        /*UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(baseAddress + "/ds/update/")
+                .build()
+                .encode();*/
+        return null;
+
+
     }
 
     private void updateRegisteredByValue(String id, String registeredBy) {

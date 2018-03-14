@@ -94,6 +94,11 @@ public interface RepositoryApi {
     @ResponseBody
     List<Timezone> getTimezones();
 
+    @RequestMapping(value = "/updateRepository", method = RequestMethod.POST,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    Repository updateRepository(Repository repository);
+
     @RequestMapping(value = "/updateManagedStatus", method = RequestMethod.POST,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody

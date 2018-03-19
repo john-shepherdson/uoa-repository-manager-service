@@ -123,7 +123,7 @@
                         <property name="tokenEndpointAuthMethod" value="SECRET_BASIC" />
                         <property name="redirectUris">
                             <set>
-                                <value>${oidc.home}</value>
+                                <value>${oidc.dev.home}</value>
                             </set>
                         </property>
                     </bean>

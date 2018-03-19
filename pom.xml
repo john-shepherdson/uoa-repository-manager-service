@@ -220,8 +220,9 @@
     </dependencies>
 
     <build>
+        <outputDirectory>${project.build.directory}/${project.build.finalName}/WEB-INF/classes</outputDirectory>
         <plugins>
-            <plugin>
+           <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.1</version>
@@ -239,6 +240,7 @@
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
             </plugin>
+
 
             <plugin>
                 <groupId>com.googlecode.maven-download-plugin</groupId>
@@ -261,6 +263,7 @@
                 </executions>
             </plugin>
 
+<!--
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
@@ -268,16 +271,16 @@
                 <executions>
                     <execution>
                         <phase>prepare-package</phase>
-                        <!--<goals>
+                        <goals>
                             <goal>run</goal>
-                        </goals>-->
+                        </goals>
                         <configuration>
                             <tasks>
                                 <sequential>
                                     <echo>Add theme</echo>
                                     <replace token="&lt;/head&gt;"
                                              value="&lt;link href='webjars/springfox-swagger-ui/themes/2.x/theme-feeling-blue.css' rel=&quot;stylesheet&quot;/&gt;&lt;/head&gt;"
-                                             dir="${project.build.directory}/classes/META-INF/resources">
+                                             dir="${settings.localRepository}/io/springfox/springfox-swagger-ui/2.7.0/META-INF/resources">
                                         <include name="swagger-ui.html"/>
                                     </replace>
                                 </sequential>
@@ -286,6 +289,7 @@
                     </execution>
                 </executions>
             </plugin>
+-->
 
             <!--<plugin>
                 <groupId>cz.habarta.typescript-generator</groupId>

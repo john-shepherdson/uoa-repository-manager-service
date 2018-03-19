@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.service.utils;
+package eu.dnetlib.repo.manager.service.domain;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 

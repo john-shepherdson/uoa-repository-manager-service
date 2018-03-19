@@ -95,56 +95,10 @@ public interface RepositoryApi {
     List<Timezone> getTimezones();
 
     @RequestMapping(value = "/updateRepository", method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
+            consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    Repository updateRepository(Repository repository);
-
-    @RequestMapping(value = "/updateManagedStatus", method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    String updateManagedStatus(String id, String managed);
-
-    @RequestMapping(value = "/updateEnglishName", method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    String updateEnglishName(String id,String officialName, String englishName);
-
-    @RequestMapping(value = "/updateLatitude", method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    String updateLatitude(String id, String latitude);
-
-    @RequestMapping(value = "/updateLongitude", method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    String updateLongitude(String id, String longitude);
-
-    @RequestMapping(value = "/updateOfficialName", method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    String updateOfficialName(String id, String officialName);
-
-    @RequestMapping(value = "/updateTimezone", method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    String updateTimezone(String id, String timezone);
-
-    @RequestMapping(value = "/updateTypology", method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    String updateTypology(String id, String typology);
-
-    @RequestMapping(value = "/updateLogoUrl", method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    String updateLogoUrl(String id, String logoUrl);
-
-    @RequestMapping(value = "/updatePlatform", method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    String updatePlatform(String id, String platform);
-
-
+    Repository updateRepository(Repository repository) throws JSONException;
+    
     @RequestMapping(value = "/getUrlsOfUserRepos/{user_email}/{page}/{size}/",method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -174,4 +128,12 @@ public interface RepositoryApi {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     MetricsInfo getMetricsInfoForRepository(String repoId) throws RepositoryServiceException;
+
+    @RequestMapping(value = "/getListLatestUpdate/{mode}",method = RequestMethod.GET,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    Map<String, String> getListLatestUpdate(String mode) throws RepositoryServiceException, JSONException;
+
+
+
 }

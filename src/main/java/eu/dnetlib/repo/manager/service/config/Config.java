@@ -28,7 +28,7 @@ public class Config {
     @Value("${redis.port:6379}")
     private String port;
 
-    @Value("${redis.password:#{null}}")
+    @Value("${redis.password}")
     private String password;
 
     @PostConstruct

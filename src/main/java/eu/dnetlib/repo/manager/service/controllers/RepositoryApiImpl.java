@@ -1,13 +1,10 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.enabling.Vocabulary;
 import eu.dnetlib.repo.manager.service.utils.Converter;
-import eu.dnetlib.repo.manager.service.utils.RequestFilter;
+import eu.dnetlib.repo.manager.service.domain.RequestFilter;
 import eu.dnetlib.repo.manager.shared.*;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -288,7 +285,7 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/")
-                .path("/{id}/")
+                .path("/{id}")
                 .build().expand(id).encode();
 
         String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
@@ -300,7 +297,6 @@ public class RepositoryApiImpl implements RepositoryApi {
                                     @RequestBody Repository repository) throws Exception {
 
         repository = this.setRepositoryFeatures(datatype,repository);
-
         LOGGER.debug("storing " + datatype + " repository with id: " + repository.getId());
         if (!datatype.equalsIgnoreCase("opendoar") && !datatype.equalsIgnoreCase("re3data")) {
             if (datatype.equalsIgnoreCase("journal") || datatype.equalsIgnoreCase("aggregator")) {
@@ -338,14 +334,15 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    public Repository updateRepository(@RequestBody Repository repository) {
-        /*UriComponents uriComponents = UriComponentsBuilder
+    public Repository updateRepository(@RequestBody Repository repository) throws JSONException {
+        UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/update/")
                 .build()
-                .encode();*/
-        return null;
-
-
+                .encode();
+        String json_repository = Converter.repositoryObjectToJson(repository);
+        HttpEntity<String> httpEntity = new HttpEntity <String> (json_repository,httpHeaders);
+        restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
+        return repository;
     }
 
     private void updateRegisteredByValue(String id, String registeredBy) {
@@ -525,114 +522,6 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    public String updateManagedStatus(@RequestParam(value = "id")   String id,
-                                      @RequestParam(value = "managed")  String managed) {
-
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/manage/")
-                .queryParam("id",id)
-                .queryParam("managed",managed)
-                .build().encode();
-
-        return restTemplate.postForObject(uriComponents.toUri(), null,String.class);
-    }
-
-    @Override
-    public String updateEnglishName(@RequestParam(value = "id")   String id,
-                                    @RequestParam(value = "officialName")   String officialName,
-                                    @RequestParam(value = "englishname")  String englishName) {
-
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/name/")
-                .queryParam("dsId",id)
-                .queryParam("officialname",officialName)
-                .queryParam("englishname",englishName)
-                .build().encode();
-        return restTemplate.postForObject(uriComponents.toUri(), null,String.class);
-
-
-    }
-
-    @Override
-    public String updateLatitude(@RequestParam(value = "id")   String id,
-                                 @RequestParam(value = "latitude")  String latitude) {
-
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/latitude/")
-                .queryParam("dsId",id)
-                .queryParam("latitude",latitude)
-                .build().encode();
-        return restTemplate.postForObject(uriComponents.toUri(), null,String.class);
-    }
-
-    @Override
-    public String updateLongitude(@RequestParam(value = "id")   String id,
-                                  @RequestParam(value = "longitude")  String longitude) {
-
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/longitude/")
-                .queryParam("dsId",id)
-                .queryParam("longitude",longitude)
-                .build().encode();
-        return restTemplate.postForObject(uriComponents.toUri(), null,String.class);
-    }
-
-    @Override
-    public String updateOfficialName(@RequestParam(value = "id")   String id,
-                                     @RequestParam(value = "officialname")  String officialname) {
-
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/officialname/")
-                .queryParam("dsId",id)
-                .queryParam("officialname",officialname)
-                .build().encode();
-        return restTemplate.postForObject(uriComponents.toUri(), null,String.class);
-    }
-
-    @Override
-    public String updateTimezone(@RequestParam(value = "id")   String id,
-                                 @RequestParam(value = "timezone")  String timezone) {
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/timezone")
-                .queryParam("dsId",id)
-                .queryParam("timezone",timezone)
-                .build().encode();
-        return restTemplate.postForObject(uriComponents.toUri(), null,String.class);
-    }
-
-    @Override
-    public String updateTypology(@RequestParam(value = "id")   String id,
-                                 @RequestParam(value = "typology")  String typology) {
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/typology")
-                .queryParam("dsId",id)
-                .queryParam("typology",typology)
-                .build().encode();
-        return restTemplate.postForObject(uriComponents.toUri(), null,String.class);
-    }
-
-    @Override
-    public String updateLogoUrl(@RequestParam(value = "id")   String id,
-                                @RequestParam(value = "logoUrl") String logoUrl) {
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/logourl")
-                .queryParam("dsId",id)
-                .queryParam("logourl",logoUrl)
-                .build().encode();
-        return restTemplate.postForObject(uriComponents.toUri(), null,String.class);
-    }
-
-    @Override
-    public String updatePlatform(String id, String platform) {
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/platform")
-                .queryParam("dsId",id)
-                .queryParam("platform",platform)
-                .build().encode();
-        return restTemplate.postForObject(uriComponents.toUri(), null,String.class);
-    }
-
-    @Override
     public List<String> getUrlsOfUserRepos(@PathVariable("user_email") String userEmail,
                                            @PathVariable("page") String page,
                                            @PathVariable("size") String size) throws JSONException {
@@ -754,6 +643,17 @@ public class RepositoryApiImpl implements RepositoryApi {
             //emailUtils.reportException(e);
             throw new RepositoryServiceException("General error", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         }
+    }
+
+    @Override
+    public Map<String, String> getListLatestUpdate(@PathVariable("mode")  String mode) throws JSONException {
+        if(mode.equals("opendoar"))
+            return Collections.singletonMap("lastCollectionDate", getRepositoryInterface("openaire____::"+mode).get(0).getLastCollectionDate());
+        else
+            /*
+            * first api of re3data has null value on collection date
+            * */
+            return Collections.singletonMap("lastCollectionDate", getRepositoryInterface("openaire____::"+mode).get(1).getLastCollectionDate());
     }
 
     private MetricsNumbers getMetricsNumbers(String openAIREID) throws BrokerException {

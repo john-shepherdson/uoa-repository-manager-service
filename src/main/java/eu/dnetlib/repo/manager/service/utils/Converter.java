@@ -1,16 +1,23 @@
 package eu.dnetlib.repo.manager.service.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
-import eu.dnetlib.repo.manager.shared.*;
+import eu.dnetlib.repo.manager.service.controllers.PiWikApi;
+import eu.dnetlib.repo.manager.shared.AggregationDetails;
+import eu.dnetlib.repo.manager.shared.Timezone;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PathVariable;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -18,7 +25,7 @@ import java.util.*;
 public class Converter {
 
     private static final Logger LOGGER = Logger.getLogger(Converter.class);
-    
+
     public static Repository jsonToRepositoryObject(JSONObject repositoryObject) throws JSONException {
 
         Repository repository = new Repository();
@@ -118,8 +125,6 @@ public class Converter {
         return repository;
     }
 
-
-
     public static Date convertStringToDate(String date){
 
         if(Objects.equals(date, "null"))
@@ -182,6 +187,8 @@ public class Converter {
         //repositoryInterface.setActive(Boolean.parseBoolean(repositoryInterfaceObject.get("active").toString()));
         repositoryInterface.setRemovable(Boolean.parseBoolean(repositoryInterfaceObject.get("removable").toString()));
         repositoryInterface.setCompliance(repositoryInterfaceObject.get("compatibility").toString());
+        repositoryInterface.setLastCollectionDate(repositoryInterfaceObject.get("lastCollectionDate").toString());
+
 
         Map<String, String> accessParams = new HashMap<>();
         Map<String, String> extraFields = new HashMap<>();
@@ -198,47 +205,56 @@ public class Converter {
     public static String repositoryObjectToJson(Repository repository) throws JSONException {
 
         JSONObject jsonObject = new JSONObject();
-        jsonObject.put("activationId",repository.getActivationId());
-        jsonObject.put("aggregator",repository.getAggregator());
-        jsonObject.put("certificates",repository.getCertificates());
-        jsonObject.put("citationguidelineurl",repository.getCitationGuidelineUrl());
-        jsonObject.put("collectedfrom",repository.getCollectedFrom());
+
+        jsonObject.put("id",repository.getId());
+        jsonObject.put("openaireId",getOpenaireId(repository.getId()));
+        jsonObject.put("officialname",repository.getOfficialName());
+        jsonObject.put("englishname",repository.getEnglishName());
+        jsonObject.put("websiteurl",repository.getWebsiteUrl());
+        jsonObject.put("logourl",repository.getLogoUrl());
         jsonObject.put("contactemail",repository.getContactEmail());
+        jsonObject.put("longitude",repository.getLongitude().toString());
+        jsonObject.put("latitude",repository.getLatitude().toString());
+        jsonObject.put("timezone",repository.getTimezone());
+        jsonObject.put("namespaceprefix",repository.getNamespacePrefix());
+        jsonObject.put("languages",repository.getOdLanguages());
+        jsonObject.put("dateofvalidation",convertDateToString(repository.getDateOfValidation()));
+        jsonObject.put("typology",repository.getTypology());
+        jsonObject.put("dateofcollection",convertDateToString(repository.getDateOfCollection()));
+//        jsonObject.put("platform",repository.getPlatform());
+        jsonObject.put("activationId",repository.getActivationId());
+        jsonObject.put("description",repository.getDescription());
+        jsonObject.put("eissn",repository.getEissn());
+        jsonObject.put("issn",repository.getIssn());
+        jsonObject.put("lissn",repository.getLissn());
+        jsonObject.put("registeredby",repository.getRegisteredBy());
+//        jsonObject.put("subjects",repository.getSubjects());
+        jsonObject.put("aggregator",repository.getAggregator());
+        jsonObject.put("collectedfrom",repository.getCollectedFrom());
+//        jsonObject.put("managed",repository.getIsManaged());
+
+//        jsonObject.put("organizations",repository.getOrganization());
+//        for(repository.getOrganization())
+
+        //TODO check fields
+       /* jsonObject.put("certificates",repository.getCertificates());
+        jsonObject.put("citationguidelineurl",repository.getCitationGuidelineUrl());
         jsonObject.put("databaseaccessrestriction",repository.getDatabaseAccessRestriction());
         jsonObject.put("databaseaccesstype",repository.getDatabaseAccessType());
         jsonObject.put("datauploadrestriction",repository.getDataUploadRestriction());
         jsonObject.put("datauploadtype",repository.getDataUploadType());
-        jsonObject.put("dateofcollection",convertDateToString(repository.getDateOfCollection()));
-        jsonObject.put("dateofvalidation",convertDateToString(repository.getDateOfValidation()));
-        jsonObject.put("description",repository.getDescription());
-        jsonObject.put("eissn",repository.getEissn());
-        jsonObject.put("englishname",repository.getEnglishName());
-        jsonObject.put("id",repository.getId());
-        jsonObject.put("issn",repository.getIssn());
-        jsonObject.put("languages",repository.getOdLanguages());
-        jsonObject.put("latitude",repository.getLatitude().toString());
-        jsonObject.put("lissn",repository.getLissn());
-        jsonObject.put("logourl",repository.getLogoUrl());
-        jsonObject.put("longitude",repository.getLongitude().toString());
         jsonObject.put("missionstatementurl",repository.getMissionStatementUrl());
-        jsonObject.put("namespaceprefix",repository.getNamespacePrefix());
         jsonObject.put("od_contenttypes",repository.getOdContentTypes());
         jsonObject.put("officialname",repository.getOfficialName());
         jsonObject.put("pidsystems",repository.getPidSystems());
         jsonObject.put("provenanceaction",repository.getProvenanceActionClass());
         jsonObject.put("qualitymanagementkind",repository.getQualityManagementKind());
-        jsonObject.put("registeredby",repository.getRegisteredBy());
         jsonObject.put("releaseenddate",convertDateToString(repository.getReleaseEndDate()));
         jsonObject.put("releasestartdate",convertDateToString(repository.getReleaseStartDate()));
         jsonObject.put("serviceprovider",repository.getServiceProvider());
-        jsonObject.put("timezone",repository.getTimezone());
-        jsonObject.put("typology",repository.getTypology());
         jsonObject.put("versioning",repository.getVersioning());
-        jsonObject.put("websiteurl",repository.getWebsiteUrl());
-
-        //datasource.get("managed");
         //datasource.get("platform");
-        //datasource.get("subjects");
+        //datasource.get("subjects");*/
         return jsonObject.toString();
     }
 
@@ -351,5 +367,11 @@ public class Converter {
             tmz.add(new Timezone(s[1],Double.parseDouble(s[0])));
         }
         return tmz;
+    }
+
+    public static String getOpenaireId(String repositoryId) {
+        if (repositoryId != null && repositoryId.contains("::"))
+            return repositoryId.split("::")[0] + "::" + DigestUtils.md5Hex(repositoryId.split("::")[1]);
+        return null;
     }
 }

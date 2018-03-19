@@ -35,6 +35,7 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
         int expireSec = -1;
         sessionCookie.setMaxAge(expireSec);
         sessionCookie.setPath("/");
+//        sessionCookie.setDomain();
         response.addCookie(sessionCookie);
         response.sendRedirect(frontEndURI);
     }

@@ -151,16 +151,15 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         String countryCode = countriesMap.get(country);
         String filterKey = "UNKNOWN";
-        if (mode.equalsIgnoreCase("opendoar")) {
+        if (mode.equalsIgnoreCase("opendoar"))
             filterKey = "openaire____::opendoar";
-        } else if (mode.equalsIgnoreCase("re3data")) {
+        else if (mode.equalsIgnoreCase("re3data"))
             filterKey = "openaire____::re3data";
-        } else if (mode.equalsIgnoreCase("jour_aggr")) {
-            filterKey = "infrastruct_::openaire";
-        }
+
 
         LOGGER.debug("Country code equals : " + countryCode);
         LOGGER.debug("Filter mode equals : " + filterKey);
+
         UriComponents uriComponents = searchDatasource(String.valueOf(page),String.valueOf(size));
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setCountry(countryCode);
@@ -168,14 +167,9 @@ public class RepositoryApiImpl implements RepositoryApi {
         String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
         JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
         while (jsonArray.length() > 0 ) {
-            List<Repository> rep = Converter.jsonToRepositoryList(new JSONObject(rs));
-
-            Collection<Repository> repos = this.getRepositoriesByMode(filterKey, rep);
-            resultSet.addAll(repos);
-
+            resultSet.addAll(this.getRepositoriesByMode(filterKey, Converter.jsonToRepositoryList(new JSONObject(rs))));
             page += 1;
             uriComponents = searchDatasource(String.valueOf(page),String.valueOf(size));
-            
             rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
             jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
         }
@@ -198,6 +192,7 @@ public class RepositoryApiImpl implements RepositoryApi {
         for (Repository r : rs) {
             if (r.getCollectedFrom() != null && r.getCollectedFrom().equals(mode))
                 reps.add(r);
+
         }
         return reps;
     }
@@ -298,38 +293,7 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         repository = this.setRepositoryFeatures(datatype,repository);
         LOGGER.debug("storing " + datatype + " repository with id: " + repository.getId());
-        if (!datatype.equalsIgnoreCase("opendoar") && !datatype.equalsIgnoreCase("re3data")) {
-            if (datatype.equalsIgnoreCase("journal") || datatype.equalsIgnoreCase("aggregator")) {
-                LOGGER.debug("looking if " + datatype + " " + repository.getOfficialName() + " is already in datasources");
-                if (getRepositoryById(repository.getId()) != null) {
-                    String retMessage = datatype + " '" + repository.getOfficialName() + "' is already in datasources.";
-                    repository.getInterfaces().clear();
-                    LOGGER.debug(retMessage);
-                } else {
-                    LOGGER.debug(datatype + " " + repository.getOfficialName() + " is not in datasources. Inserting..");
-                    this.storeRepository(repository);
-                }
-            }
-        } else {
-            this.updateRepository(repository);
-        }
-
-        LOGGER.debug("Inserting Interfaces");
-        Iterator var11 = repository.getInterfaces().iterator();
-
-        while (var11.hasNext()) {
-            RepositoryInterface iFace = (RepositoryInterface) var11.next();
-            if (!iFace.getBaseUrl().isEmpty() && !iFace.getDesiredCompatibilityLevel().isEmpty()) {
-                if (iFace.getId() != null && !iFace.getId().isEmpty()) {
-                    LOGGER.debug("updating iface..");
-                    this.updateInterface(datatype,iFace);
-                    LOGGER.debug("updated successfully");
-                } else {
-                    LOGGER.debug("adding new iface..");
-                    this.registerRepositoryInterface(repository.getId(),iFace,datatype);
-                }
-            }
-        }
+        this.storeRepository(repository);
         return repository;
     }
 
@@ -343,19 +307,6 @@ public class RepositoryApiImpl implements RepositoryApi {
         HttpEntity<String> httpEntity = new HttpEntity <String> (json_repository,httpHeaders);
         restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
         return repository;
-    }
-
-    private void updateRegisteredByValue(String id, String registeredBy) {
-
-        LOGGER.debug("Updating registered by value with  : " + registeredBy );
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/registeredby/")
-                .queryParam("dsId",id)
-                .queryParam("registeredBy", registeredBy)
-                .build()
-                .encode();
-
-        restTemplate.postForObject(uriComponents.toUri(), null,String.class);
     }
 
     private Repository setRepositoryFeatures(String datatype, Repository repository) {
@@ -415,45 +366,13 @@ public class RepositoryApiImpl implements RepositoryApi {
 
     }
 
-    private RepositoryInterface createRepositoryInterface(Repository repo, RepositoryInterface iFace, String datatype) {
-
-        iFace.setContentDescription("metadata");
-        iFace.setCompliance("UNKNOWN");
-        if (datatype.equals("re3data")) {
-            iFace.setAccessFormat("oai_datacite");
-        } else {
-            iFace.setAccessFormat("oai_dc");
-        }
-
-        if (repo.getDatasourceClass() != null && !repo.getDatasourceClass().isEmpty()) {
-            iFace.setTypology(repo.getDatasourceClass());
-        } else if (datatype.equalsIgnoreCase("journal")) {
-            iFace.setTypology("pubsrepository::journal");
-        } else if (datatype.equalsIgnoreCase("aggregator")) {
-            iFace.setTypology("aggregator::pubsrepository::unknown");
-        } else if (datatype.equalsIgnoreCase("opendoar")) {
-            iFace.setTypology("pubsrepository::unknown");
-        } else if (datatype.equalsIgnoreCase("re3data")) {
-            iFace.setTypology("datarepository::unknown");
-        }
-
-        iFace.setRemovable(true);
-        iFace.setAccessProtocol("oai");
-        iFace.setMetadataIdentifierPath("//*[local-name()='header']/*[local-name()='identifier']");
-        iFace.setId("api_________::" + repo.getId() + "::" + UUID.randomUUID().toString().substring(0, 8));
-        if (iFace.getAccessSet().isEmpty()) {
-            LOGGER.debug("set is empty: " + iFace.getAccessSet());
-            iFace.removeAccessSet();
-        }
-        return iFace;
-    }
-
     private void storeRepository(Repository repository) throws JSONException {
 
         Date utilDate = new Date();
         Timestamp date = new Timestamp(utilDate.getTime());
         repository.setDateOfCollection(date);
         repository.setAggregator("OPENAIRE");
+        repository.setCountryCode(countriesMap.get(repository.getCountryName()));
 
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/add/")
@@ -465,11 +384,12 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    public void deleteRepositoryInterface(@PathVariable("id") String id){
+    public void deleteRepositoryInterface(@RequestParam("id") String id){
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/")
-                .path("/{id}/")
+                .path("/{id}")
                 .build().expand(id).encode();
+        LOGGER.debug(uriComponents.toUri());
         restTemplate.delete(uriComponents.toUri());
     }
 
@@ -477,31 +397,57 @@ public class RepositoryApiImpl implements RepositoryApi {
     public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
                                                       @RequestParam("repoId") String repoId,
                                                       @RequestBody RepositoryInterface repositoryInterface) throws JSONException {
-        return registerRepositoryInterface(repoId,repositoryInterface,datatype);
-    }
-
-    private RepositoryInterface registerRepositoryInterface(String repoId, RepositoryInterface iFace, String datatype) {
-        Repository e = null;
         try {
-            e = this.getRepositoryById(repoId);
-            iFace = createRepositoryInterface(e,iFace,datatype);
+            Repository e = this.getRepositoryById(repoId);
+            repositoryInterface = createRepositoryInterface(e,repositoryInterface,datatype);
+            String json_interface = Converter.repositoryInterfaceObjectToJson(e,repositoryInterface);
 
-            String json_interface = Converter.repositoryInterfaceObjectToJson(e,iFace);
-            LOGGER.debug("iFace equals -> "  + json_interface);
             UriComponents uriComponents = UriComponentsBuilder
                     .fromHttpUrl(baseAddress + "/ds/api/add/")
                     .build()
                     .encode();
 
-
             HttpEntity<String> httpEntity = new HttpEntity <String> (json_interface,httpHeaders);
             restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
-            return iFace;
+            return repositoryInterface;
 
         } catch (JSONException e1) {
             LOGGER.debug("Error parsing json ",e1);
         }
         return null;
+    }
+
+    private RepositoryInterface createRepositoryInterface(Repository repo, RepositoryInterface iFace, String datatype) {
+
+        iFace.setContentDescription("metadata");
+        iFace.setCompliance("UNKNOWN");
+
+        if (datatype.equals("re3data"))
+            iFace.setAccessFormat("oai_datacite");
+        else
+            iFace.setAccessFormat("oai_dc");
+
+
+        if (repo.getDatasourceClass() != null && !repo.getDatasourceClass().isEmpty())
+            iFace.setTypology(repo.getDatasourceClass());
+        else if (datatype.equalsIgnoreCase("journal"))
+            iFace.setTypology("pubsrepository::journal");
+        else if (datatype.equalsIgnoreCase("aggregator"))
+            iFace.setTypology("aggregator::pubsrepository::unknown");
+        else if (datatype.equalsIgnoreCase("opendoar"))
+            iFace.setTypology("pubsrepository::unknown");
+        else if (datatype.equalsIgnoreCase("re3data"))
+            iFace.setTypology("datarepository::unknown");
+
+        iFace.setRemovable(true);
+        iFace.setAccessProtocol("oai");
+        iFace.setMetadataIdentifierPath("//*[local-name()='header']/*[local-name()='identifier']");
+        iFace.setId("api_________::" + repo.getId() + "::" + UUID.randomUUID().toString().substring(0, 8));
+        if (iFace.getAccessSet().isEmpty()) {
+            LOGGER.debug("set is empty: " + iFace.getAccessSet());
+            iFace.removeAccessSet();
+        }
+        return iFace;
     }
 
     @Override
@@ -654,6 +600,36 @@ public class RepositoryApiImpl implements RepositoryApi {
             * first api of re3data has null value on collection date
             * */
             return Collections.singletonMap("lastCollectionDate", getRepositoryInterface("openaire____::"+mode).get(1).getLastCollectionDate());
+    }
+
+    @Override
+    public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
+                                                         @RequestBody RepositoryInterface repositoryInterface) throws JSONException {
+
+        this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());
+        this.updateCompliance(repoId,repositoryInterface.getId(),repositoryInterface.getCompliance());
+        return repositoryInterface;
+    }
+
+
+    private void updateBaseUrl(String repositoryId, String repositoryInterfaceId, String baseUrl) {
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(baseAddress + "/ds/api/baseurl")
+                .queryParam("dsId",repositoryId)
+                .queryParam("apiId",repositoryInterfaceId)
+                .queryParam("baseUrl",baseUrl)
+                .build().encode();
+        restTemplate.postForObject(uriComponents.toUri(),null,String.class);
+    }
+
+    private void updateCompliance(String repositoryId, String repositoryInterfaceId,String compliance) {
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(baseAddress + "/ds/api/compliance")
+                .queryParam("dsId",repositoryId)
+                .queryParam("apiId",repositoryInterfaceId)
+                .queryParam("compliance",compliance)
+                .build().encode();
+        restTemplate.postForObject(uriComponents.toUri(),null,String.class);
     }
 
     private MetricsNumbers getMetricsNumbers(String openAIREID) throws BrokerException {

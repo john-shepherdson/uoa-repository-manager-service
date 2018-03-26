@@ -3,7 +3,6 @@ package eu.dnetlib.repo.manager.service.utils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
-import eu.dnetlib.repo.manager.service.controllers.PiWikApi;
 import eu.dnetlib.repo.manager.shared.AggregationDetails;
 import eu.dnetlib.repo.manager.shared.Timezone;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -11,8 +10,6 @@ import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -34,83 +31,53 @@ public class Converter {
 
         if( datasource.equals(null))
             return null;
-        
-        repository.setActivationId(datasource.get("activationId").toString());
-        repository.setAggregator(datasource.get("aggregator").toString());
-//        repository.setCertificates(datasource.get("certificates").toString());
-//        repository.setCitationGuidelineUrl(datasource.get("citationguidelineurl").toString());
-        repository.setCollectedFrom( datasource.get("collectedfrom").toString());
 
-        repository.setContactEmail(datasource.get("contactemail").toString());
-        if(repository.getContactEmail().equals("null"))
-            repository.setContactEmail("");
-
-//        repository.setDatabaseAccessRestriction(datasource.get("databaseaccessrestriction").toString());
-//        repository.setDatabaseAccessType(datasource.get("databaseaccesstype").toString());
-//        repository.setDataUploadRestriction(datasource.get("datauploadrestriction").toString());
-//        repository.setDataUploadType(datasource.get("datauploadtype").toString());
-        repository.setDateOfCollection(convertStringToDate( datasource.get("dateofcollection").toString()));
-        repository.setDateOfValidation(convertStringToDate( datasource.get("dateofvalidation").toString()));
-
-        repository.setDescription(datasource.get("description").toString());
-        if(repository.getDescription().equals("null"))
-            repository.setDescription("");
-
-        repository.setEissn(datasource.get("eissn").toString());
+        repository.setId(datasource.get("id").toString());
+        repository.setOfficialName(datasource.get("officialname").toString());
 
         repository.setEnglishName( datasource.get("englishname").toString());
         if(repository.getEnglishName().equals("null"))
             repository.setEnglishName("");
 
-
-        repository.setId(datasource.get("id").toString());
-        repository.setIssn(datasource.get("issn").toString());
-        repository.setOdLanguages(datasource.get("languages").toString());
-        repository.setLatitude( toDouble(datasource.get("latitude").toString()));
-        repository.setLissn(datasource.get("lissn").toString());
-
+        repository.setWebsiteUrl(datasource.get("websiteurl").toString());
         repository.setLogoUrl(datasource.get("logourl").toString());
         if(repository.getLogoUrl().equals("null"))
             repository.setLogoUrl("");
 
+        repository.setContactEmail(datasource.get("contactemail").toString());
+        repository.setLatitude( toDouble(datasource.get("latitude").toString()));
         repository.setLongitude(toDouble(datasource.get("longitude").toString()));
-        //datasource.get("managed");
-//        repository.setMissionStatementUrl(datasource.get("missionstatementurl").toString());
-        repository.setNamespacePrefix(datasource.get("namespaceprefix").toString());
-//        repository.setOdContentTypes(datasource.get("od_contenttypes").toString());
-        repository.setOfficialName(datasource.get("officialname").toString());
-        if(repository.getOfficialName().equals("null"))
-            repository.setOfficialName("");
-
-//        repository.setPidSystems(datasource.get("pidsystems").toString());
-        //datasource.get("platform");
-//        repository.setProvenanceActionClass( datasource.get("provenanceaction").toString());
-//        repository.setQualityManagementKind(datasource.get("qualitymanagementkind").toString());
-        repository.setRegisteredBy(datasource.get("registeredby").toString());
-
-        if(Objects.equals(repository.getRegisteredBy(),"null"))
-            repository.setRegistered(true);
-
-//        repository.setReleaseEndDate(convertStringToDate(datasource.get("releaseenddate").toString()));
-//        repository.setReleaseStartDate(convertStringToDate(datasource.get("releasestartdate").toString()));
-//        repository.setServiceProvider(Boolean.valueOf(datasource.get("serviceprovider").toString()));
-        //datasource.get("subjects");
         Double timezone = toDouble(datasource.get("timezone").toString());
         repository.setTimezone(timezone!=null?timezone:0.0);
+        repository.setNamespacePrefix(datasource.get("namespaceprefix").toString());
+        repository.setOdLanguages(datasource.get("languages").toString());
+        repository.setDateOfValidation(convertStringToDate( datasource.get("dateofvalidation").toString()));
+
+        /*  typology -> platform
+         *  datasource class -> typology */
         repository.setTypology(datasource.get("platform").toString());
-//        repository.setVersioning(Boolean.valueOf(datasource.get("versioning").toString()));
-        repository.setWebsiteUrl(datasource.get("websiteurl").toString());
+        if(repository.getTypology().equals("null"))
+            repository.setTypology("");
         repository.setDatasourceClass(datasource.get("typology").toString());
 
-        //TODO change organization to list
-        JSONArray organizations = ((JSONArray)datasource.get("organizations"));
-        if(organizations.length() != 0) {
-            repository.setOrganization(((JSONArray) datasource.get("organizations")).getJSONObject(0).get("legalname").toString());
-            String countryCode = ((JSONArray) datasource.get("organizations")).getJSONObject(0).get("country").toString();
-            repository.setCountryCode(countryCode);
-        }
+        repository.setDateOfCollection(convertStringToDate( datasource.get("dateofcollection").toString()));
+        repository.setActivationId(datasource.get("activationId").toString());
 
-        
+        repository.setDescription(datasource.get("description").toString());
+        if(repository.getDescription().equals("null"))
+            repository.setDescription("");
+
+        repository.setIssn(datasource.get("issn").toString());
+        repository.setLissn(datasource.get("lissn").toString());
+        repository.setEissn(datasource.get("eissn").toString());
+        repository.setRegisteredBy(datasource.get("registeredby").toString());
+
+        /* managed field */
+        repository.setRegistered(Boolean.parseBoolean(datasource.get("managed").toString()));
+
+        //subjects
+        repository.setAggregator(datasource.get("aggregator").toString());
+
         String collectedFrom = datasource.get("collectedfrom").toString();
         //TODO check data consistency
         String type = "UNKNOWN";
@@ -121,7 +88,20 @@ public class Converter {
         } else if (collectedFrom.equalsIgnoreCase("infrastruct_::openaire")) {
             type = "journal";
         }
+        /* collected from field  */
         repository.setDatasourceType(type);
+        repository.setCollectedFrom(collectedFrom);
+
+        //TODO change organization to list
+        JSONArray organizations = ((JSONArray)datasource.get("organizations"));
+        if(organizations.length() != 0) {
+            repository.setOrganization(((JSONArray) datasource.get("organizations")).getJSONObject(0).get("legalname").toString());
+            String countryCode = ((JSONArray) datasource.get("organizations")).getJSONObject(0).get("country").toString();
+            repository.setCountryCode(countryCode);
+        }
+
+        /* identities field  */
+
         return repository;
     }
 
@@ -177,17 +157,20 @@ public class Converter {
 
         RepositoryInterface repositoryInterface = new RepositoryInterface();
 
-        repositoryInterface.setBaseUrl(repositoryInterfaceObject.get("baseurl").toString());
-        repositoryInterface.setContentDescription(repositoryInterfaceObject.get("contentdescription").toString());
         repositoryInterface.setId(repositoryInterfaceObject.get("id").toString());
-       // repositoryInterface.setMetadataIdentifierPath(repositoryInterfaceObject.get("metadataIdentifierPath").toString());
         repositoryInterface.setAccessProtocol(repositoryInterfaceObject.get("protocol").toString());
+        repositoryInterface.setContentDescription(repositoryInterfaceObject.get("contentdescription").toString());
         repositoryInterface.setTypology(repositoryInterfaceObject.get("typology").toString());
-        repositoryInterface.setDesiredCompatibilityLevel(repositoryInterfaceObject.get("compatibility").toString());
-        //repositoryInterface.setActive(Boolean.parseBoolean(repositoryInterfaceObject.get("active").toString()));
-        repositoryInterface.setRemovable(Boolean.parseBoolean(repositoryInterfaceObject.get("removable").toString()));
         repositoryInterface.setCompliance(repositoryInterfaceObject.get("compatibility").toString());
         repositoryInterface.setLastCollectionDate(repositoryInterfaceObject.get("lastCollectionDate").toString());
+
+        repositoryInterface.setBaseUrl(repositoryInterfaceObject.get("baseurl").toString());
+        repositoryInterface.setRemovable(Boolean.parseBoolean(repositoryInterfaceObject.get("removable").toString()));
+
+
+       // repositoryInterface.setMetadataIdentifierPath(repositoryInterfaceObject.get("metadataIdentifierPath").toString());
+        repositoryInterface.setDesiredCompatibilityLevel(repositoryInterfaceObject.get("compatibility").toString());
+        //repositoryInterface.setActive(Boolean.parseBoolean(repositoryInterfaceObject.get("active").toString()));
 
 
         Map<String, String> accessParams = new HashMap<>();
@@ -198,6 +181,8 @@ public class Converter {
 
         for(int i=0;i<apiparams.length();i++)
             accessParams.put(apiparams.getJSONObject(i).getString("param"),apiparams.getJSONObject(i).getString("value"));
+
+        repositoryInterface.setAccessParams(accessParams);
 
         return repositoryInterface;
     }
@@ -219,22 +204,40 @@ public class Converter {
         jsonObject.put("namespaceprefix",repository.getNamespacePrefix());
         jsonObject.put("languages",repository.getOdLanguages());
         jsonObject.put("dateofvalidation",convertDateToString(repository.getDateOfValidation()));
-        jsonObject.put("typology",repository.getTypology());
+
+        /*
+        * typology -> platform
+        * datasource class -> typology
+        * */
+        jsonObject.put("typology",repository.getDatasourceClass());
+        jsonObject.put("platform",repository.getTypology());
+
         jsonObject.put("dateofcollection",convertDateToString(repository.getDateOfCollection()));
-//        jsonObject.put("platform",repository.getPlatform());
         jsonObject.put("activationId",repository.getActivationId());
         jsonObject.put("description",repository.getDescription());
         jsonObject.put("eissn",repository.getEissn());
         jsonObject.put("issn",repository.getIssn());
         jsonObject.put("lissn",repository.getLissn());
         jsonObject.put("registeredby",repository.getRegisteredBy());
-//        jsonObject.put("subjects",repository.getSubjects());
+
         jsonObject.put("aggregator",repository.getAggregator());
         jsonObject.put("collectedfrom",repository.getCollectedFrom());
-//        jsonObject.put("managed",repository.getIsManaged());
 
-//        jsonObject.put("organizations",repository.getOrganization());
-//        for(repository.getOrganization())
+        jsonObject.put("managed",repository.isRegistered());
+
+        JSONObject organization = new JSONObject();
+        organization.put("legalname",repository.getOrganization());
+        organization.put("country",repository.getCountryCode());
+        organization.put("legalshortname","");
+        organization.put("websiteurl","");
+        organization.put("logourl","");
+
+        JSONArray organizations = new JSONArray();
+        organizations.put(organization);
+        jsonObject.put("organizations",organizations);
+
+
+
 
         //TODO check fields
        /* jsonObject.put("certificates",repository.getCertificates());
@@ -262,20 +265,26 @@ public class Converter {
 
         JSONObject jsonObject = new JSONObject();
 
-        jsonObject.put("baseurl",repositoryInterface.getBaseUrl());
-        jsonObject.put("contentdescription",repositoryInterface.getContentDescription());
         jsonObject.put("id",repositoryInterface.getId());
-        jsonObject.put("metadataIdentifierPath",repositoryInterface.getMetadataIdentifierPath());
         jsonObject.put("protocol",repositoryInterface.getAccessProtocol());
+        jsonObject.put("datasource",repository.getId());
+        jsonObject.put("contentdescription",repositoryInterface.getContentDescription());
         jsonObject.put("typology",repositoryInterface.getTypology());
         jsonObject.put("compatibility",repositoryInterface.getDesiredCompatibilityLevel());
-        jsonObject.put("datasource",repository.getId());
-        jsonObject.put("metadataIdentifierPath",repositoryInterface.getMetadataIdentifierPath());
-        jsonObject.put("protocol",repositoryInterface.getAccessProtocol());
+        jsonObject.put("compatibilityOverride",repositoryInterface.getDesiredCompatibilityLevel());
+
+        jsonObject.put("lastCollectionTotal","");
+
+        jsonObject.put("lastCollectionDate",repositoryInterface.getLastCollectionDate());
+        jsonObject.put("lastAggregationTotal","");
+        jsonObject.put("lastAggregationDate","");
+        jsonObject.put("lastDownloadTotal","");
+        jsonObject.put("lastDownloadDate","");
+
+        jsonObject.put("baseurl",repositoryInterface.getBaseUrl());
         jsonObject.put("removable",repositoryInterface.isRemovable());
-        jsonObject.put("active",repositoryInterface.isActive());
 
-
+        
         JSONArray apiparams = new JSONArray();
         for(String param: repositoryInterface.getAccessParams().keySet()){
             JSONObject jo = new JSONObject();
@@ -283,19 +292,11 @@ public class Converter {
             jo.put("value",repositoryInterface.getAccessParams().get(param));
             apiparams.put(jo);
         }
-        jsonObject.put("apiparam",apiparams);
+        jsonObject.put("apiParams",apiparams);
 
 
-        jsonObject.put("lastCollectionDate",repositoryInterface.getLastCollectionDate());
-        //jsonObject.put("lastCollectionMdid",repositoryInterface);
-        //jsonObject.put("lastCollectionTotal");
-        //jsonObject.put("lastDownloadDate");
-//        jsonObject.put("lastDownloadMdid");
-//        jsonObject.put("lastDownloadTotal");
-//        jsonObject.put("lastValidationJob");
-        //jsonObject.put("lastAggregationDate");
-        //jsonObject.put("lastAggregationMdid");
-        //jsonObject.put("lastAggregationTotal");
+//        jsonObject.put("metadataIdentifierPath",repositoryInterface.getMetadataIdentifierPath());
+
 
         return jsonObject.toString();
     }

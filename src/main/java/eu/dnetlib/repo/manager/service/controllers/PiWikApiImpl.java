@@ -1,10 +1,12 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.PiwikInfo;
-import eu.dnetlib.utils.md5.MD5;
+import eu.dnetlib.repo.manager.shared.RepositoryServiceException;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -12,13 +14,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import javax.annotation.PostConstruct;
 import javax.sql.DataSource;
-import java.security.NoSuchAlgorithmException;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URL;
+import java.net.URLEncoder;
 import java.sql.Types;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class PiWikApiImpl implements PiWikApi{
@@ -26,6 +29,15 @@ public class PiWikApiImpl implements PiWikApi{
     @Autowired
     @Qualifier("repomanager.dataSource")
     private DataSource dataSource;
+
+
+    @Value("${services.repomanager.analyticsURL}")
+    private String analyticsURL;
+
+
+    @Autowired
+    @Qualifier("emailUtils")
+    EmailUtils emailUtils;
 
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger
             .getLogger(PiWikApiImpl.class);
@@ -37,6 +49,7 @@ public class PiWikApiImpl implements PiWikApi{
     private final static String GET_PIWIK_SITES = "select repositoryid, siteid, authenticationtoken, creationdate, requestorname, requestoremail, validated, validationdate, comment, repositoryname, country from piwik_site order by repositoryname";
 
     private final static String APPROVE_PIWIK_SITE = "update piwik_site set validated=true, validationdate=now() where repositoryid = ?;";
+
 
 
     private RowMapper<PiwikInfo> piwikRowMapper = (rs, i) -> new PiwikInfo(rs.getString("repositoryid"), getOpenaireId(rs.getString("repositoryid")), rs.getString("repositoryname"), rs.getString("country"),
@@ -83,6 +96,69 @@ public class PiWikApiImpl implements PiWikApi{
         if (repositoryId != null && repositoryId.contains("::"))
             return repositoryId.split("::")[0] + "::" + DigestUtils.md5Hex(repositoryId.split("::")[1]);
         return null;
+    }
+
+    @Override
+    public void markPiwikSiteAsValidated(@PathVariable("repositoryId") String repositoryId) throws RepositoryServiceException {
+        try {
+            approvePiwikSite(repositoryId);
+
+            PiwikInfo piwikInfo = getPiwikSiteForRepo(repositoryId);
+            emailUtils.sendAdministratorMetricsEnabled(piwikInfo);
+            emailUtils.sendUserMetricsEnabled(piwikInfo);
+
+        } catch (EmptyResultDataAccessException e) {
+            LOGGER.error("Error while approving piwik site: ", e);
+            emailUtils.reportException(e);
+            throw new RepositoryServiceException("General error", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
+        } catch (Exception e) {
+            LOGGER.error("Error while sending email to administrator or user about the enabling of metrics", e);
+            emailUtils.reportException(e);
+        }
+    }
+
+    @Override
+    public void enableMetricsForRepository(@RequestBody PiwikInfo piwikInfo) throws RepositoryServiceException {
+
+        try {
+            String URL = analyticsURL + "siteName=" + URLEncoder.encode(piwikInfo.getRepositoryName(), "UTF-8")
+                    + "&url=" + piwikInfo.getSiteId();
+            Map<String, Object> map = new ObjectMapper().readValue(new URL(URL), Map.class);
+
+           /* String siteId = null;
+            if(map.get("value")!=null) {
+                siteId = map.get("value").toString();
+            }
+
+            String authenticationToken = "32846584f571be9b57488bf4088f30ea";
+
+            PiwikInfo piwikInfo = new PiwikInfo();
+            piwikInfo.setRepositoryId(repository.getId());
+            piwikInfo.setRepositoryName(repository.getOfficialName());
+            piwikInfo.setCountry(repository.getCountryName());
+            piwikInfo.setSiteId(siteId);
+            piwikInfo.setAuthenticationToken(authenticationToken);
+            piwikInfo.setRequestorEmail(userProfile.getEmail());
+            piwikInfo.setRequestorName(userProfile.getFirstname() + " " + userProfile.getLastname());
+            piwikInfo.setValidated(false);
+*/
+            savePiwikInfo(piwikInfo);
+
+            emailUtils.sendAdministratorRequestToEnableMetrics(piwikInfo);
+            emailUtils.sendUserRequestToEnableMetrics(piwikInfo);
+
+        } catch (UnsupportedEncodingException uee) {
+            LOGGER.error("Error while creating piwikScript URL", uee);
+            emailUtils.reportException(uee);
+            throw new RepositoryServiceException("login.generalError", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
+        } catch (IOException ioe) {
+            LOGGER.error("Error while creating piwik site", ioe);
+            emailUtils.reportException(ioe);
+            throw new RepositoryServiceException("login.generalError", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
+        } catch (Exception e) {
+            LOGGER.error("Error while sending email to administrator or user about the request to enable metrics", e);
+            emailUtils.reportException(e);
+        }
     }
 
 

@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.service.utils;
+package eu.dnetlib.repo.manager.service.config;
 
 import com.nimbusds.jwt.JWT;
 import org.mitre.openid.connect.client.OIDCAuthoritiesMapper;
@@ -10,23 +10,24 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.util.*;
 
-public class OMTDAuthoritiesMapper implements OIDCAuthoritiesMapper {
+public class OpenAireProviderAuthoritiesMapper implements OIDCAuthoritiesMapper {
 
-    private static Logger logger = LoggerFactory.getLogger(OMTDAuthoritiesMapper.class);
+    private static Logger logger = LoggerFactory.getLogger(OpenAireProviderAuthoritiesMapper.class);
 
     final private static String ROLE_CLAIMS = "edu_person_entitlements";
 
     private Map<String,SimpleGrantedAuthority> userRolesMap;
 
-    OMTDAuthoritiesMapper(Map<String,String> userRoles) {
+    OpenAireProviderAuthoritiesMapper(Map<String,String> userRoles) {
         userRolesMap = new HashMap<>();
-        userRoles.forEach((omtdRole, appRole) -> userRolesMap.put(omtdRole, new SimpleGrantedAuthority(appRole)));
+        userRoles.forEach((openaireRole, appRole) -> userRolesMap.put(openaireRole, new SimpleGrantedAuthority(appRole)));
     }
 
     @Override
     public Collection<? extends GrantedAuthority> mapAuthorities(JWT idToken, UserInfo userInfo) {
         Set<GrantedAuthority> out = new HashSet<>();
         out.add(new SimpleGrantedAuthority("ROLE_USER"));
+
         if(userInfo.getSource().getAsJsonArray(ROLE_CLAIMS) != null) {
             userInfo.getSource().getAsJsonArray(ROLE_CLAIMS).forEach(role -> {
                 SimpleGrantedAuthority authority = userRolesMap.get(role.getAsString());

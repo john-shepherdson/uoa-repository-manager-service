@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.service.utils;
+package eu.dnetlib.repo.manager.service.controllers;
 
 import eu.dnetlib.domain.data.PiwikInfo;
 import eu.dnetlib.repo.manager.service.config.CascadingPropertyLoader;
@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-@Component
+@Component("emailUtils")
 public class EmailUtilsImpl implements EmailUtils {
 
     private static Logger LOGGER = Logger.getLogger(EmailUtilsImpl.class);
@@ -38,7 +38,6 @@ public class EmailUtilsImpl implements EmailUtils {
 
     @Value("${services.repomanager.usagestats.adminEmail}")
     private String usageStatsAdminEmail;
-
 
     @Override
     public void reportException(Exception exception) {
@@ -187,7 +186,7 @@ public class EmailUtilsImpl implements EmailUtils {
 
     private void sendMail(List<String> recipients, String subject, String message, boolean sendToSpecial, List<String> repoAdminMails) throws Exception {
 
-       /* try {
+        try {
             if (sendToSpecial) {
                 recipients.addAll(this.specialRecipients);
             }
@@ -205,7 +204,7 @@ public class EmailUtilsImpl implements EmailUtils {
         } catch (Exception e) {
             LOGGER.error("Error sending mail to Recipients: " + recipients + " Subject: " + subject + " Message: " + message, e);
             throw new Exception(e);
-        }*/
+        }
     }
 
     private String getEmailProperty(String key) {

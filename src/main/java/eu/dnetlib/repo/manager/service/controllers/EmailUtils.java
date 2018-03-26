@@ -1,7 +1,6 @@
-package eu.dnetlib.repo.manager.service.utils;
+package eu.dnetlib.repo.manager.service.controllers;
 
 import eu.dnetlib.domain.data.PiwikInfo;
-import eu.dnetlib.domain.functionality.UserProfile;
 
 public interface EmailUtils {
 

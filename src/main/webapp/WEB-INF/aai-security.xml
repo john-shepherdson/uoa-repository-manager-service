@@ -36,24 +36,15 @@
 
     <bean id="openIdConnectAuthenticationProvider" class="org.mitre.openid.connect.client.OIDCAuthenticationProvider">
         <property name="authoritiesMapper">
-            <bean class="org.mitre.openid.connect.client.NamedAdminAuthoritiesMapper">
-                <property name="admins" ref="namedAdmins" />
+            <bean class="eu.dnetlib.repo.manager.service.config.OpenAireProviderAuthoritiesMapper">
+                <constructor-arg name="userRoles" ref="userRoles"/>
             </bean>
         </property>
     </bean>
 
-    <util:set id="namedAdmins" value-type="org.mitre.openid.connect.client.SubjectIssuerGrantedAuthority">
-        <!--
-            This is an example of how to set up a user as an administrator: they'll be given ROLE_ADMIN in addition to ROLE_USER.
-            Note that having an administrator role on the IdP doesn't grant administrator access on this client.
-
-            These are values from the demo "openid-connect-server-webapp" project of MITREid Connect.
-        -->
-        <bean class="org.mitre.openid.connect.client.SubjectIssuerGrantedAuthority">
-            <constructor-arg name="subject" value="subject_value" />
-            <constructor-arg name="issuer" value="${oidc.issuer}" />
-        </bean>
-    </util:set>
+    <util:map id="userRoles">
+        <entry key="urn:geant:openaire.eu:group:Super+Administrator" value="ROLE_ADMIN"/>
+    </util:map>
 
 
     <bean class="eu.dnetlib.repo.manager.service.config.FrontEndLinkURIAuthenticationSuccessHandler" id="frontEndRedirect">

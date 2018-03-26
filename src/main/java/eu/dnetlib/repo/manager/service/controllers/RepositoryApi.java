@@ -2,6 +2,7 @@ package eu.dnetlib.repo.manager.service.controllers;
 
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
+import eu.dnetlib.domain.functionality.UserProfile;
 import eu.dnetlib.repo.manager.shared.*;
 import io.swagger.annotations.Api;
 import org.json.JSONException;
@@ -68,8 +69,7 @@ public interface RepositoryApi {
     Repository addRepository(String datatype, Repository repository) throws Exception;
 
 
-    @RequestMapping(value = "/deleteInterface", method = RequestMethod.DELETE)
-    @ResponseBody
+    @RequestMapping(value = "/deleteInterface/", method = RequestMethod.DELETE)
     void deleteRepositoryInterface(String id);
 
     @RequestMapping(value = "/addInterface", method = RequestMethod.POST,
@@ -133,6 +133,11 @@ public interface RepositoryApi {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     Map<String, String> getListLatestUpdate(String mode) throws RepositoryServiceException, JSONException;
+
+    @RequestMapping(value = "/updateRepositoryInterface", method = RequestMethod.POST,
+            consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    RepositoryInterface updateRepositoryInterface(String repositoryId,RepositoryInterface repositoryInterface) throws JSONException;
 
 
 

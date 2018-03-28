@@ -40,11 +40,18 @@ public class Converter {
             repository.setEnglishName("");
 
         repository.setWebsiteUrl(datasource.get("websiteurl").toString());
+        if(repository.getWebsiteUrl().equals("null"))
+            repository.setWebsiteUrl("");
+
         repository.setLogoUrl(datasource.get("logourl").toString());
         if(repository.getLogoUrl().equals("null"))
             repository.setLogoUrl("");
 
         repository.setContactEmail(datasource.get("contactemail").toString());
+        if(repository.getContactEmail().equals("null"))
+            repository.setContactEmail("");
+
+
         repository.setLatitude( toDouble(datasource.get("latitude").toString()));
         repository.setLongitude(toDouble(datasource.get("longitude").toString()));
         Double timezone = toDouble(datasource.get("timezone").toString());
@@ -69,28 +76,20 @@ public class Converter {
 
         repository.setIssn(datasource.get("issn").toString());
         repository.setLissn(datasource.get("lissn").toString());
+        if(repository.getLissn().equals("null"))
+            repository.setLissn("");
         repository.setEissn(datasource.get("eissn").toString());
+        if(repository.getEissn().equals("null"))
+            repository.setEissn("");
         repository.setRegisteredBy(datasource.get("registeredby").toString());
 
         /* managed field */
         repository.setRegistered(Boolean.parseBoolean(datasource.get("managed").toString()));
 
         //subjects
-        repository.setAggregator(datasource.get("aggregator").toString());
 
-        String collectedFrom = datasource.get("collectedfrom").toString();
-        //TODO check data consistency
-        String type = "UNKNOWN";
-        if (collectedFrom.equalsIgnoreCase("openaire____::opendoar")) {
-            type = "opendoar";
-        } else if (collectedFrom.equalsIgnoreCase("openaire____::re3data")) {
-            type = "re3data";
-        } else if (collectedFrom.equalsIgnoreCase("infrastruct_::openaire")) {
-            type = "journal";
-        }
-        /* collected from field  */
-        repository.setDatasourceType(type);
-        repository.setCollectedFrom(collectedFrom);
+        repository.setAggregator(datasource.get("aggregator").toString());
+        repository.setCollectedFrom(datasource.get("collectedfrom").toString());
 
         //TODO change organization to list
         JSONArray organizations = ((JSONArray)datasource.get("organizations"));

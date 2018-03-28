@@ -1,5 +1,8 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.enabling.Vocabulary;
@@ -62,6 +65,41 @@ public class RepositoryApiImpl implements RepositoryApi {
 
     private Map<String, String> countriesMap = new HashMap<>();
     private Map<String, String> inverseCountriesMap = new HashMap<>();
+
+    private static Map<String,List<String>> dataSourceClass = new HashMap<String,List<String>>(){{
+        put("opendoar",new ArrayList<String>(){{ add("pubsrepository::institutional");
+                                                    add("pubsrepository::thematic");
+                                                    add("pubsrepository::unknown");
+                                                    add("pubsrepository::mock");
+        }});
+        put("re3data",new ArrayList<String>(){{ add("datarepository::unknown");
+        }});
+        put("journal",new ArrayList<String>(){{ add("pubsrepository::journal");
+        }});
+        put("aggregator",new ArrayList<String>(){{ add("aggregator::pubsrepository::institutional");
+                                                        add("aggregator::pubsrepository::journals");
+                                                        add("aggregator::datarepository");
+                                                        add("aggregator::pubsrepository::unknown");
+        }});
+    }};
+
+    private static Map<String,String> invertedDataSourceClass = new HashMap<String,String>(){{
+        put("pubsrepository::institutional","opendoar");
+        put("pubsrepository::thematic","opendoar");
+        put("pubsrepository::unknown","opendoar");
+        put("pubsrepository::mock","opendoar");
+
+        put("datarepository::unknown","re3data");
+
+        put("pubsrepository::journal","journal");
+
+        put("aggregator::pubsrepository::institutional","aggregator");
+        put("aggregator::pubsrepository::journals","aggregator");
+        put("aggregator::datarepository","aggregator");
+        put("aggregator::pubsrepository::unknown","aggregator");
+
+    }};
+
 
 
     @PostConstruct
@@ -180,6 +218,12 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     private void getRepositoryInfo(Repository r) throws JSONException {
+
+        /*
+        * from datasource class
+        * we get the datasource type form the inverted map
+        * */
+        r.setDatasourceType(getRepositoryType(r.getDatasourceClass()));
         r.setInterfaces(this.getRepositoryInterface(r.getId()));
         r.setPiwikInfo(piWikApi.getPiwikSiteForRepo(r.getId()));
         r.setCountryName(getCountryName(r.getCountryCode()));
@@ -313,31 +357,17 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         //TODO update map
         repository.setCountryCode(countriesMap.get(repository.getCountryName()));
-
         repository.setActivationId(UUID.randomUUID().toString());
-        // repo.setRegisteredBy((String) session.get(LocalVocabularies.loggedInField));
+        repository.setCollectedFrom("infrastruct_::openaire");
 
-        if (datatype.equals("opendoar") || datatype.equals("re3data")) {
-            repository.setProvenanceActionClass("sysimport:crosswalk:entityregistry");
-        } else if (datatype.equals("journal")) {
-            repository.setProvenanceActionClass("user:insert");
-            repository.setCollectedFrom("infrastruct_::openaire");
-            if (repository.getIssn() != null && repository.getIssn().length() == 0)
-                repository.setIssn(com.unboundid.util.Base64.encode(repository.getOfficialName()).substring(0, 8));
+        if (datatype.equals("journal")) {
             repository.setId("openaire____::issn" + repository.getIssn());
             repository.setNamespacePrefix("issn" + repository.getIssn());
-        } else if (datatype.equals("aggregator")) {
-            repository.setProvenanceActionClass("user:insert");
-            repository.setCollectedFrom("infrastruct_::openaire");
+        }else if (datatype.equals("aggregator")) {
             repository.setId("openaire____::" + com.unboundid.util.Base64.encode(repository.getOfficialName()));
-            repository.setNamespacePrefix(Normalizer.normalize(repository.getOfficialName().toLowerCase().replace(" ", "_"), Normalizer.Form.NFD).replaceAll("[^a-zA-Z0-9]", ""));
-            if (repository.getNamespacePrefix().length() > 12) {
-                repository.setNamespacePrefix(repository.getNamespacePrefix().substring(0, 12));
-            } else {
-                while (repository.getNamespacePrefix().length() < 12)
-                    repository.setNamespacePrefix(repository.getNamespacePrefix().concat("_"));
-            }
+            repository.setNamespacePrefix(DigestUtils.md5Hex(repository.getOfficialName()).substring(0,12));
         }
+
         return repository;
     }
 
@@ -379,6 +409,15 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .build()
                 .encode();
         String json_repository = Converter.repositoryObjectToJson(repository);
+
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.enable(SerializationFeature.INDENT_OUTPUT);
+        try {
+            LOGGER.debug(mapper.writeValueAsString(json_repository));
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+        }
+
         HttpEntity<String> httpEntity = new HttpEntity <String> (json_repository,httpHeaders);
         restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
     }
@@ -566,8 +605,18 @@ public class RepositoryApiImpl implements RepositoryApi {
                     retMap.put(entry.getKey(), entry.getValue());
             }
         }
-        return retMap;
+        return filterResults(retMap,mode);
 
+    }
+
+    private Map<String,String> filterResults(Map<String, String> map,String mode) {
+
+        HashMap<String,String> filteredMap = new HashMap<>();
+        for(String key:map.keySet())
+            if(dataSourceClass.get(mode).contains(key))
+                filteredMap.put(key,map.get(key));
+
+        return filteredMap;
     }
 
     @Override
@@ -608,7 +657,18 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());
         this.updateCompliance(repoId,repositoryInterface.getId(),repositoryInterface.getCompliance());
+        this.updateValidationSet(repoId,repositoryInterface.getId(),repositoryInterface.getAccessSet());
         return repositoryInterface;
+    }
+
+    private void updateValidationSet(String repositoryId, String repositoryInterfaceId, String validationSet) {
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(baseAddress + "/ds/api/oaiset")
+                .queryParam("dsId",repositoryId)
+                .queryParam("apiId",repositoryInterfaceId)
+                .queryParam("oaiSet",validationSet)
+                .build().encode();
+        restTemplate.postForObject(uriComponents.toUri(),null,String.class);
     }
 
 
@@ -673,6 +733,10 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .queryParam("requestSortBy","id")
                 .queryParam("order","ASCENDING")
                 .build().expand(page, size).encode();
+    }
+
+    private String getRepositoryType(String typology){
+        return invertedDataSourceClass.get(typology);
     }
 
 

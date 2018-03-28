@@ -121,32 +121,9 @@ public class PiWikApiImpl implements PiWikApi{
     public void enableMetricsForRepository(@RequestBody PiwikInfo piwikInfo) throws RepositoryServiceException {
 
         try {
-            String URL = analyticsURL + "siteName=" + URLEncoder.encode(piwikInfo.getRepositoryName(), "UTF-8")
-                    + "&url=" + piwikInfo.getSiteId();
-            Map<String, Object> map = new ObjectMapper().readValue(new URL(URL), Map.class);
-
-           /* String siteId = null;
-            if(map.get("value")!=null) {
-                siteId = map.get("value").toString();
-            }
-
-            String authenticationToken = "32846584f571be9b57488bf4088f30ea";
-
-            PiwikInfo piwikInfo = new PiwikInfo();
-            piwikInfo.setRepositoryId(repository.getId());
-            piwikInfo.setRepositoryName(repository.getOfficialName());
-            piwikInfo.setCountry(repository.getCountryName());
-            piwikInfo.setSiteId(siteId);
-            piwikInfo.setAuthenticationToken(authenticationToken);
-            piwikInfo.setRequestorEmail(userProfile.getEmail());
-            piwikInfo.setRequestorName(userProfile.getFirstname() + " " + userProfile.getLastname());
-            piwikInfo.setValidated(false);
-*/
             savePiwikInfo(piwikInfo);
-
             emailUtils.sendAdministratorRequestToEnableMetrics(piwikInfo);
             emailUtils.sendUserRequestToEnableMetrics(piwikInfo);
-
         } catch (UnsupportedEncodingException uee) {
             LOGGER.error("Error while creating piwikScript URL", uee);
             emailUtils.reportException(uee);

@@ -7,6 +7,7 @@ import eu.dnetlib.repo.manager.shared.*;
 import io.swagger.annotations.Api;
 import org.json.JSONException;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,11 +18,6 @@ import java.util.Map;
 @RequestMapping(value = "/repository")
 @Api(description = "Repository API",  tags = {"repository"})
 public interface RepositoryApi {
-    
-    @RequestMapping(value = "/testAggregations", method = RequestMethod.GET,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    List<String> testAggregations() throws JSONException;
 
     @RequestMapping(value = "/getCountries", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody

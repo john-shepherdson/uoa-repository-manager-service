@@ -126,49 +126,6 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    public List<String> testAggregations() throws JSONException {
-
-        int page = 0;
-        int size = 1000;
-
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/list/")
-                .path("/{page}/{size}/")
-                .build().expand(page, size).encode();
-
-        String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-        List<String> ids = new ArrayList<>();
-        while (!rs.equals("[]")) {
-
-            ids.addAll(getIdsWithNonEmptyAggregations(rs));
-
-            LOGGER.debug("Checked " + (page + 1) * size + " records!");
-
-            page += 1;
-            uriComponents = UriComponentsBuilder
-                    .fromHttpUrl(baseAddress + "/ds/list/")
-                    .path("/{page}/{size}/")
-                    .build().expand(page, size).encode();
-            rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-        }
-
-        return ids;
-    }
-
-    private List<String> getIdsWithNonEmptyAggregations(String rs) throws JSONException {
-
-        JSONArray ids = new JSONArray(rs);
-        List<String> agg_ids = new ArrayList<>();
-        for (int i = 0; i < ids.length(); i++) {
-            String id = ids.getString(i);
-            Aggregations aggregations = getRepositoryAggregations(id);
-            if (aggregations.getAggregationHistory() != null)
-                agg_ids.add(id);
-        }
-        return agg_ids;
-    }
-
-    @Override
     public Country[] getCountries() {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/countries")
@@ -348,6 +305,9 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .build()
                 .encode();
         String json_repository = Converter.repositoryObjectToJson(repository);
+
+        LOGGER.debug(json_repository);
+
         HttpEntity<String> httpEntity = new HttpEntity <String> (json_repository,httpHeaders);
         restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
         return repository;

@@ -2,6 +2,7 @@ package eu.dnetlib.repo.manager.service.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.PiwikInfo;
+import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.repo.manager.shared.RepositoryServiceException;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,9 +11,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -67,6 +70,7 @@ public class PiWikApiImpl implements PiWikApi{
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public PiwikInfo savePiwikInfo(@RequestBody PiwikInfo piwikInfo) {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         jdbcTemplate.update(INSERT_PIWIK_INFO, new Object[]{piwikInfo.getRepositoryId(), piwikInfo.getSiteId(), piwikInfo.getRequestorName(),
@@ -87,6 +91,7 @@ public class PiWikApiImpl implements PiWikApi{
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public void approvePiwikSite(@PathVariable("repositoryId") String repositoryId) {
         new JdbcTemplate(dataSource).update(APPROVE_PIWIK_SITE, new Object[] {repositoryId}, new int[] {Types.VARCHAR});
     }
@@ -99,6 +104,7 @@ public class PiWikApiImpl implements PiWikApi{
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public void markPiwikSiteAsValidated(@PathVariable("repositoryId") String repositoryId) throws RepositoryServiceException {
         try {
             approvePiwikSite(repositoryId);
@@ -118,9 +124,22 @@ public class PiWikApiImpl implements PiWikApi{
     }
 
     @Override
-    public void enableMetricsForRepository(@RequestBody PiwikInfo piwikInfo) throws RepositoryServiceException {
+    @PreAuthorize("hasRole('ROLE_USER')")
+    public void enableMetricsForRepository(@RequestParam("officialName") String officialName,
+                                           @RequestParam("repoWebsite") String repoWebsite,
+                                           @RequestBody PiwikInfo piwikInfo) throws RepositoryServiceException {
 
         try {
+
+            String URL = analyticsURL + "siteName=" + URLEncoder.encode(officialName, "UTF-8") + "&url="
+                    + URLEncoder.encode(repoWebsite, "UTF-8");
+            Map map = new ObjectMapper().readValue(new URL(URL), Map.class);
+            String siteId = null;
+            if(map.get("value")!=null) {
+                siteId = map.get("value").toString();
+            }
+            piwikInfo.setSiteId(siteId);
+
             savePiwikInfo(piwikInfo);
             emailUtils.sendAdministratorRequestToEnableMetrics(piwikInfo);
             emailUtils.sendUserRequestToEnableMetrics(piwikInfo);

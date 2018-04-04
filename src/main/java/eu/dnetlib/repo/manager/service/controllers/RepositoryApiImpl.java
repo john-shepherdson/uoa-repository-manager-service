@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -199,6 +200,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public List<Repository> getRepositoriesOfUser(@PathVariable("userEmail") String userEmail,
                                                   @PathVariable("page") String page,
                                                   @PathVariable("size") String size) throws JSONException {
@@ -289,6 +291,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public Repository addRepository(@RequestParam("datatype") String datatype,
                                     @RequestBody Repository repository) throws Exception {
 
@@ -299,6 +302,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public Repository updateRepository(@RequestBody Repository repository) throws JSONException {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/update/")
@@ -383,6 +387,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public void deleteRepositoryInterface(@RequestParam("id") String id){
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/")
@@ -393,6 +398,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
                                                       @RequestParam("repoId") String repoId,
                                                       @RequestBody RepositoryInterface repositoryInterface) throws JSONException {
@@ -467,6 +473,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public List<String> getUrlsOfUserRepos(@PathVariable("user_email") String userEmail,
                                            @PathVariable("page") String page,
                                            @PathVariable("size") String size) throws JSONException {
@@ -612,6 +619,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
                                                          @RequestBody RepositoryInterface repositoryInterface) throws JSONException {
 

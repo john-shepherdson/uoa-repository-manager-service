@@ -17,6 +17,7 @@ import io.swagger.annotations.ApiParam;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -82,6 +83,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public void submitJobForValidation(@RequestBody JobForValidation jobForValidation) {
         LOGGER.debug("Submit job for validation with id : " + jobForValidation.getDatasourceId());
         try {
@@ -92,6 +94,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public void reSubmitJobForValidation(@PathVariable("jobId") String jobId) throws JSONException {
         LOGGER.debug("Resubmit validation job with id : " + jobId);
         StoredJob job = monitorApi.getJobSummary(jobId,"all");
@@ -168,6 +171,7 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public List<StoredJob> getStoredJobsNew(@RequestParam("user") @ApiParam(value = "User email", required = true) String user,
                                             @RequestParam(value = "jobType", required = false)
                                             @ApiParam(value = "Equals to filter job type on validation history page") String jobType,

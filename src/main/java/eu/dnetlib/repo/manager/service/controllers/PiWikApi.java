@@ -43,5 +43,5 @@ public interface PiWikApi {
 
     @RequestMapping(value = "/enableMetricsForRepository", method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE)
-    void enableMetricsForRepository(PiwikInfo piwikInfo) throws RepositoryServiceException;
+    void enableMetricsForRepository(String officialName,String repoWebsite,PiwikInfo piwikInfo) throws RepositoryServiceException;
 }

@@ -18,6 +18,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -86,6 +87,7 @@ public class BrokerApiImpl implements BrokerApi {
 
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public DatasourcesBroker getDatasourcesOfUser(@RequestParam("user")
                                                     @ApiParam(value = "User email", required = true) String user,
                                                   @RequestParam("includeShared")
@@ -135,6 +137,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public EventsPage advancedShowEvents(@PathVariable("page") String page,
                                          @PathVariable("size") String size,
                                          @RequestBody AdvQueryObject advQueryObject) throws BrokerException, JSONException ,IOException {
@@ -216,6 +219,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public EventsPage showEvents(@RequestParam("datasourceName") String datasourceName,
                                  @RequestParam("topic") String topic,
                                  @RequestParam("page") String page,
@@ -243,6 +247,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser(@PathVariable("userEmail")  String userEmail)
             throws BrokerException {
 
@@ -268,6 +273,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public Subscription subscribe(@RequestBody  OpenaireSubscription obj) throws BrokerException {
         final String service = "/subscribe";
 
@@ -296,6 +302,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public void unsubscribe(@PathVariable("subscriptionId") String subscriptionId) throws BrokerException {
         final String service = "/subscriptions/" + subscriptionId;
 
@@ -316,6 +323,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public Subscription getSubscription(@PathVariable("subscriptionId") String subscriptionId) throws BrokerException {
         final String service = "/subscriptions/" + subscriptionId;
 
@@ -343,6 +351,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
+    @PreAuthorize("hasRole('ROLE_USER')")
     public EventsPage getNotificationsBySubscriptionId(@PathVariable("subscriptionId") String subscriptionId,
                                                        @PathVariable("page") String page,
                                                        @PathVariable("size") String size

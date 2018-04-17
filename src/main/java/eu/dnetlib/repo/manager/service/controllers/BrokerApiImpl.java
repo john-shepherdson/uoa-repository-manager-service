@@ -57,6 +57,9 @@ public class BrokerApiImpl implements BrokerApi {
 
     private HashMap<String,Term> topics = new HashMap<String, Term>();
 
+    @Autowired
+    private EmailUtils emailUtils;
+
     @PostConstruct
     private void initDnetTopicsMap() {
 
@@ -75,8 +78,8 @@ public class BrokerApiImpl implements BrokerApi {
             for (JsonNode term : root.path("terms") )
                 topics.put(term.path("code").textValue(), parseTerm(term));
         } catch (IOException e) {
-            LOGGER.debug(e);
-            e.printStackTrace();
+            LOGGER.debug("Exception on initDnetTopicsMap" , e);
+            emailUtils.reportException(e);
         }
     }
 
@@ -108,7 +111,8 @@ public class BrokerApiImpl implements BrokerApi {
                 ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
             }
         } catch (BrokerException e) {
-            e.printStackTrace();
+            LOGGER.debug("Exception on getDatasourcesOfUser" , e);
+            emailUtils.reportException(e);
         }
 
         return ret;
@@ -130,6 +134,8 @@ public class BrokerApiImpl implements BrokerApi {
                     new ParameterizedTypeReference<List<BrowseEntry>>() {
                     });
         } catch (RestClientException e) {
+            LOGGER.debug("Exception on getTopicsForDatasource" , e);
+            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
 
@@ -163,6 +169,8 @@ public class BrokerApiImpl implements BrokerApi {
                     }
             );
         } catch (RestClientException e) {
+            LOGGER.debug("Exception on advancedShowEvents" , e);
+            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -241,6 +249,8 @@ public class BrokerApiImpl implements BrokerApi {
                     new ParameterizedTypeReference<EventsPage>() {
                     });
         } catch (RestClientException e) {
+            LOGGER.debug("Exception on showEvents" , e);
+            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -266,7 +276,8 @@ public class BrokerApiImpl implements BrokerApi {
                     new ParameterizedTypeReference<Map<String, List<SimpleSubscriptionDesc>>>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Error " , e);
+            LOGGER.debug("Exception on getSimpleSubscriptionsOfUser" , e);
+            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -295,6 +306,8 @@ public class BrokerApiImpl implements BrokerApi {
                     new ParameterizedTypeReference<Subscription>() {
                     });
         } catch (RestClientException e) {
+            LOGGER.debug("Exception on OpenaireSubscription" , e);
+            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
 
@@ -318,6 +331,8 @@ public class BrokerApiImpl implements BrokerApi {
                     new ParameterizedTypeReference<Void>() {
                     });
         } catch (RestClientException e) {
+            LOGGER.debug("Exception on unsubscribe" , e);
+            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
     }
@@ -340,6 +355,8 @@ public class BrokerApiImpl implements BrokerApi {
                     new ParameterizedTypeReference<Subscription>() {
                     });
         } catch (RestClientException e) {
+            LOGGER.debug("Exception on getSubscription" , e);
+            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -371,6 +388,8 @@ public class BrokerApiImpl implements BrokerApi {
                     new ParameterizedTypeReference<EventsPage>() {
                     });
         } catch (RestClientException e) {
+            LOGGER.debug("Exception on getNotificationsBySubscriptionId" , e);
+            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return resp.getBody();

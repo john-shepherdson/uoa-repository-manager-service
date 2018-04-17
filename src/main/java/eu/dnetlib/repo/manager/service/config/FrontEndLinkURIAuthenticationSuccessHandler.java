@@ -19,9 +19,8 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
     private static final Logger LOGGER = Logger
             .getLogger(FrontEndLinkURIAuthenticationSuccessHandler.class);
 
-    @PostConstruct
     public void init(){
-        LOGGER.debug(frontEndURI);
+        LOGGER.debug("Front end uri : " + frontEndURI);
     }
 
     @Override

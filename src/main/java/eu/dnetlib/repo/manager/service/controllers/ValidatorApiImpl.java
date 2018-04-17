@@ -53,6 +53,9 @@ public class ValidatorApiImpl implements ValidatorApi{
     private static final Logger LOGGER = Logger
             .getLogger(ValidatorApiImpl.class);
 
+    @Autowired
+    private EmailUtils emailUtils;
+
     @PostConstruct
     private void loadRules(){
         LOGGER.debug("PostConstruct method! Load rules!");
@@ -89,7 +92,8 @@ public class ValidatorApiImpl implements ValidatorApi{
         try {
             this.getValidationService().submitValidationJob(jobForValidation);
         } catch (ValidatorServiceException e) {
-            e.printStackTrace();
+            LOGGER.debug("Exception on submitJobForValidation" , e);
+            emailUtils.reportException(e);
         }
     }
 
@@ -135,7 +139,8 @@ public class ValidatorApiImpl implements ValidatorApi{
         try {
             return OaiTools.getSetsOfRepo(url);
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.debug("Exception on getSetsOfRepository" , e);
+            emailUtils.reportException(e);
         }
         return null;
     }
@@ -147,6 +152,7 @@ public class ValidatorApiImpl implements ValidatorApi{
             return OaiTools.identifyRepository(url);
         } catch (Exception e) {
             LOGGER.error("Error while identifying repository with url: " + url, e);
+            emailUtils.reportException(e);
             return false;
         }
     }
@@ -166,6 +172,7 @@ public class ValidatorApiImpl implements ValidatorApi{
             return ruleSet;
         } catch (Exception e) {
             LOGGER.error("Error getting ruleset", e);
+            emailUtils.reportException(e);
             return null;
         }
     }
@@ -201,7 +208,7 @@ public class ValidatorApiImpl implements ValidatorApi{
             return interfaceInformation;
         } catch (Exception e) {
             LOGGER.error("Error getting interface information with url: " + baseUrl, e);
-//            emailUtils.reportException(e);
+            emailUtils.reportException(e);
             throw new ValidationServiceException("login.generalError", ValidationServiceException.ErrorCode.GENERAL_ERROR);
         }
     }

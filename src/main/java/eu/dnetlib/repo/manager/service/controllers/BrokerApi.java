@@ -18,7 +18,7 @@ import java.util.Map;
 @Api(description = "Broker API",  tags = {"broker"})
 public interface BrokerApi {
 
-    @RequestMapping(value = "/getDatasourcesOfUser" , method = RequestMethod.POST,
+    @RequestMapping(value = "/getDatasourcesOfUser" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     DatasourcesBroker getDatasourcesOfUser(String user,String includeShared,String includeByOthers) throws BrokerException, JSONException;

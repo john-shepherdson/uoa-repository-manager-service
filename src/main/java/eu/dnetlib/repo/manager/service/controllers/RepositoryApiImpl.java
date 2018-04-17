@@ -62,6 +62,9 @@ public class RepositoryApiImpl implements RepositoryApi {
     @Autowired
     private PiWikApi piWikApi;
 
+    @Autowired
+    private EmailUtils emailUtils;
+
     private Map<String, Vocabulary> vocabularyMap = new ConcurrentHashMap<String, Vocabulary>();
 
     private Map<String, String> countriesMap = new HashMap<>();
@@ -160,19 +163,27 @@ public class RepositoryApiImpl implements RepositoryApi {
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setCountry(countryCode);
 
-        String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
-        JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
-        while (jsonArray.length() > 0 ) {
-            resultSet.addAll(this.getRepositoriesByMode(filterKey, Converter.jsonToRepositoryList(new JSONObject(rs))));
-            page += 1;
-            uriComponents = searchDatasource(String.valueOf(page),String.valueOf(size));
-            rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
-            jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
-        }
-        for (Repository r : resultSet)
-            this.getRepositoryInfo(r);
+        try{
+            String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+            JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
+            while (jsonArray.length() > 0 ) {
+                resultSet.addAll(this.getRepositoriesByMode(filterKey, Converter.jsonToRepositoryList(new JSONObject(rs))));
+                page += 1;
+                uriComponents = searchDatasource(String.valueOf(page),String.valueOf(size));
+                rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+                jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
+            }
+            for (Repository r : resultSet)
+                this.getRepositoryInfo(r);
 
-        return resultSet;
+            return resultSet;
+        }catch (Exception e){
+            LOGGER.debug("Exception on getRepositoriesByCountry" , e);
+            emailUtils.reportException(e);
+            throw e;
+        }
+
+
     }
 
     private void getRepositoryInfo(Repository r) throws JSONException {
@@ -209,13 +220,20 @@ public class RepositoryApiImpl implements RepositoryApi {
         UriComponents uriComponents = searchDatasource(page,size);
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setRegisteredby(userEmail);
-        String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
 
-        List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
-        for (Repository r : repos)
-            this.getRepositoryInfo(r);
+        try{
+            String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
 
-        return repos;
+            List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
+            for (Repository r : repos)
+                this.getRepositoryInfo(r);
+
+            return repos;
+        }catch (Exception e){
+            LOGGER.debug("Exception on getRepositoriesOfUser" , e);
+            emailUtils.reportException(e);
+            throw e;
+        }
     }
 
     @Override
@@ -226,13 +244,21 @@ public class RepositoryApiImpl implements RepositoryApi {
         UriComponents uriComponents = searchDatasource("0","100");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setId(id);
-        String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
-        JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
-        if(jsonArray.length() > 0)
-            repo = Converter.jsonToRepositoryObject(jsonArray.getJSONObject(0));
-        if (repo != null)
-            getRepositoryInfo(repo);
-        return repo;
+
+        try{
+            String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+            JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
+            if(jsonArray.length() > 0)
+                repo = Converter.jsonToRepositoryObject(jsonArray.getJSONObject(0));
+            if (repo != null)
+                getRepositoryInfo(repo);
+            return repo;
+        }catch (Exception e){
+            LOGGER.debug("Exception on getRepositoryById" , e);
+            emailUtils.reportException(e);
+            throw e;
+        }
+
     }
 
 
@@ -243,19 +269,19 @@ public class RepositoryApiImpl implements RepositoryApi {
         UriComponents uriComponents = searchDatasource("0","100");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setId(id);
-        String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
-        JSONObject repository = new JSONObject(rs);
-
         Aggregations aggregations = new Aggregations();
 
         try {
-            LOGGER.debug(repository.getJSONArray("datasourceInfo").getJSONObject(0));
+            String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+            JSONObject repository = new JSONObject(rs);
+
             aggregations.setAggregationHistory(Converter.getAggregationHistoryFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
             aggregations.setLastCollection(Converter.getLastCollectionFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
             aggregations.setLastTransformation(Converter.getLastTransformationFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
             return aggregations;
         } catch (JSONException e) {
-            LOGGER.debug("JSON aggregation exception ", e);
+            LOGGER.debug("Exception on getRepositoryAggregations" , e);
+            emailUtils.reportException(e);
             throw e;
         }
 
@@ -270,12 +296,19 @@ public class RepositoryApiImpl implements RepositoryApi {
         UriComponents uriComponents = searchDatasource("0","100");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setOfficialname(name);
-        String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
 
-        List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
-        for (Repository r : repos)
-            getRepositoryInfo(r);
-        return repos;
+        try{
+            String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+            List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
+            for (Repository r : repos)
+                getRepositoryInfo(r);
+            return repos;
+        }catch (Exception e){
+            LOGGER.debug("Exception on getRepositoriesByName" , e);
+            emailUtils.reportException(e);
+            throw e;
+        }
+
     }
 
     @Override
@@ -286,8 +319,15 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .path("/{id}")
                 .build().expand(id).encode();
 
-        String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-        return Converter.jsonToRepositoryInterfaceList(new JSONObject(rs));
+        try{
+            String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
+            return Converter.jsonToRepositoryInterfaceList(new JSONObject(rs));
+        }catch (Exception e ){
+            LOGGER.debug("Exception on getRepositoryInterface" , e);
+            emailUtils.reportException(e);
+            throw e;
+        }
+
     }
 
     @Override
@@ -308,13 +348,18 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .fromHttpUrl(baseAddress + "/ds/update/")
                 .build()
                 .encode();
-        String json_repository = Converter.repositoryObjectToJson(repository);
 
-        LOGGER.debug(json_repository);
+        try {
+            String json_repository = Converter.repositoryObjectToJson(repository);
+            HttpEntity<String> httpEntity = new HttpEntity <String> (json_repository,httpHeaders);
+            restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
+            return repository;
+        }catch (Exception e){
+            LOGGER.debug("Exception on updateRepository" , e);
+            emailUtils.reportException(e);
+            throw e;
+        }
 
-        HttpEntity<String> httpEntity = new HttpEntity <String> (json_repository,httpHeaders);
-        restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
-        return repository;
     }
 
     private Repository setRepositoryFeatures(String datatype, Repository repository) {
@@ -416,10 +461,11 @@ public class RepositoryApiImpl implements RepositoryApi {
             restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
             return repositoryInterface;
 
-        } catch (JSONException e1) {
-            LOGGER.debug("Error parsing json ",e1);
+        } catch (JSONException e) {
+            LOGGER.debug("Exception on addRepositoryInterface" , e);
+            emailUtils.reportException(e);
+            throw e;
         }
-        return null;
     }
 
     private RepositoryInterface createRepositoryInterface(Repository repo, RepositoryInterface iFace, String datatype) {
@@ -482,10 +528,15 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .path("/{page}/{size}")
                 .build().expand(page,size).encode();
 
-
-        RequestFilter requestFilter = new RequestFilter();
-        requestFilter.setRegisteredby(userEmail);
-        return Arrays.asList(restTemplate.postForObject(uriComponents.toUri(),requestFilter, String[].class));
+        try{
+            RequestFilter requestFilter = new RequestFilter();
+            requestFilter.setRegisteredby(userEmail);
+            return Arrays.asList(restTemplate.postForObject(uriComponents.toUri(),requestFilter, String[].class));
+        }catch (Exception e){
+            LOGGER.debug("Exception on addRepositoryInterface" , e);
+            emailUtils.reportException(e);
+            throw e;
+        }
     }
 
     @Override
@@ -602,7 +653,7 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         } catch (Exception e) {
             LOGGER.error("Error while getting metrics info for repository: ", e);
-            //emailUtils.reportException(e);
+            emailUtils.reportException(e);
             throw new RepositoryServiceException("General error", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         }
     }
@@ -678,6 +729,8 @@ public class RepositoryApiImpl implements RepositoryApi {
                     new ParameterizedTypeReference<MetricsNumbers>() {
                     });
         } catch (RestClientException e) {
+            LOGGER.debug("Exception on getMetricsNumbers" , e);
+            emailUtils.reportException(e);
             throw e;
         }
 

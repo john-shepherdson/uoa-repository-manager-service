@@ -38,6 +38,7 @@ public class UserApiImpl implements UserApi {
         body.put("email",authentication.getUserInfo().getEmail());
         List<String> roles = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
         body.put("role",roles);
+
         return new ResponseEntity<>(body, HttpStatus.OK);
     }
 }

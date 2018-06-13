@@ -49,8 +49,10 @@ public class Config {
     @Bean
     public CookieSerializer cookieSerializer() {
         DefaultCookieSerializer serializer = new DefaultCookieSerializer();
-        serializer.setCookieName("SESSION"); // <1>
-        serializer.setCookiePath("/"); // <2>
+        serializer.setCookieName("openAIRESession");
+        serializer.setCookiePath("/");
+        //        serializer.setDomainName(".openaire.eu");
+        serializer.setDomainName(".di.uoa.gr");
         LOGGER.info("Serializer : " + serializer);
         return serializer;
     }

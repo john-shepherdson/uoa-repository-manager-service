@@ -73,7 +73,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Authentication token - " + piwikInfo.getAuthenticationToken() + "\n" +
                     "\n" +
                     "For more information about this request, go here: \n" +
-                    this.baseUrl + "/#admin/metrics\n" +
+                    this.baseUrl + "/admin/metrics\n" +
                     "\n" +
                     "Best,\n" +
                     "The OpenAIRE team";
@@ -107,7 +107,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "the OpenAIRE team in repositoryusagestats@openaire.eu in order to find a solution.\n" +
                     "\n" +
                     "For more information about your request and configuration details, go here: \n" +
-                    this.baseUrl + "/#getImpact/instructions/" + piwikInfo.getRepositoryId() + "\n" +
+                    this.baseUrl + "/getImpact/instructions/" + piwikInfo.getRepositoryId() + "\n" +
                     "\n" +
                     "Once you have finished configuring your repository or if you have any questions, please notify the OpenAIRE team by sending \n" +
                     "an email to repositoryusagestats@openaire.eu\n" +
@@ -142,7 +142,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Best,\n" +
                     "The OpenAIRE team";
 
-            this.sendMail(piwikInfo.getRequestorEmail(), subject, message, false, null);
+            this.sendMail(this.usageStatsAdminEmail, subject, message, false, null);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending metrics enabled notification email to administator: " + this.usageStatsAdminEmail, e);
@@ -162,7 +162,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "\" has been completed and validated and the usage statistics have been enabled in OpenAIRE.\n" +
                     "\n" +
                     "You can preview the statistics in your repository's dashboard: \n" +
-                    this.baseUrl + "/#getImpact/" + piwikInfo.getRepositoryId() + "\n" +
+                    this.baseUrl + "/getImpact/" + piwikInfo.getRepositoryId() + "\n" +
                     "\n" +
                     " For more information and questions, you can contact the openaire support team by sending an email to " +
                     "repositoryusagestats@openaire.eu\n" +

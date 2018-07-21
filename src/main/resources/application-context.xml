@@ -1,19 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:context="http://www.springframework.org/schema/context"
-       xmlns:tx="http://www.springframework.org/schema/tx"
+       xmlns:context="http://www.springframework.org/schema/context" xmlns:tx="http://www.springframework.org/schema/tx"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-               http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
-        	http://www.springframework.org/schema/context
-        	http://www.springframework.org/schema/context/spring-context-4.0.xsd
-        	http://www.springframework.org/schema/tx
-        	http://www.springframework.org/schema/tx/spring-tx.xsd">
+               http://www.springframework.org/schema/beans/spring-beans-4.0.xsd http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd">
 
 
-    <context:property-placeholder location="classpath*:/eu/**/application.properties" />
     <context:annotation-config/>
-    <context:component-scan base-package="eu.dnetlib.repo.manager.service.config"/>
+    <context:component-scan base-package="eu.dnetlib.repo.manager.service.*"/>
     <tx:annotation-driven transaction-manager="txManager"/>
 
     <bean class="eu.dnetlib.repo.manager.service.config.CascadingPropertyLoader"
@@ -32,7 +26,8 @@
                 <value>classpath*:/gr/**/springContext-*.properties</value>
                 <value>classpath*:/eu/**/springContext-*.properties</value>
 
-                <value>classpath*:/eu/dnetlib/repo/manager/service/email-texts.properties</value>
+                <value>classpath*:/application.properties</value>
+                <value>classpath*:email-texts.properties</value>
 
                 <value>classpath*:dnet-site-wizard.properties</value>
                 <value>classpath*:dnet-site-override.properties</value>

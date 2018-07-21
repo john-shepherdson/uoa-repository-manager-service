@@ -56,20 +56,21 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
                     .getSource().getAsJsonArray("edu_person_entitlements").toString(), "UTF-8") + "");
 
 
-        Gson gson = new GsonBuilder().create();
         Cookie openAIREUser = new Cookie("openAIREUser", new Gson().toJson(userInfo) );
-        openAIREUser .setMaxAge(14400);
+        openAIREUser.setMaxAge(14400);
+        openAIREUser.setPath("/");
 //        openAIREUser .setDomain(".openaire.eu");
-        openAIREUser .setDomain(".di.uoa.gr");
+//        openAIREUser.setDomain(".athenarc.gr");
         response.addCookie(openAIREUser);
 
 
         Cookie accessToken = new Cookie("AccessToken", authOIDC.getAccessTokenValue());
         accessToken.setMaxAge(14400);
 //        accessToken.setDomain(".openaire.eu");
-        accessToken.setDomain(".di.uoa.gr");
-        response.addCookie(accessToken);
+        accessToken.setPath("/");
 
+//        accessToken.setDomain(".athenarc.gr");
+        response.addCookie(accessToken);
         response.sendRedirect(frontEndURI);
     }
 

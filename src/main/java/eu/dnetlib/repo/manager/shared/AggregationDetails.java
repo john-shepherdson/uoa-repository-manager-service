@@ -2,6 +2,7 @@ package eu.dnetlib.repo.manager.shared;
 
 import com.google.gwt.user.client.rpc.IsSerializable;
 
+import java.util.Calendar;
 import java.util.Date;
 
 public class AggregationDetails implements IsSerializable{
@@ -45,5 +46,11 @@ public class AggregationDetails implements IsSerializable{
 
     public void setNumberOfRecords(int numberOfRecords) {
         this.numberOfRecords = numberOfRecords;
+    }
+
+    public String getYear() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(getDate());
+        return String.valueOf(calendar.get(Calendar.YEAR));
     }
 }

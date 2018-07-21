@@ -18,8 +18,6 @@
           class="org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler"/>
 
     <context:annotation-config/>
-    <context:property-placeholder location="classpath*:/eu/**/application.properties" />
-    <context:component-scan base-package="eu.dnetlib.repo.manager.service.controllers"/>
     <mvc:annotation-driven />
 
 </beans>

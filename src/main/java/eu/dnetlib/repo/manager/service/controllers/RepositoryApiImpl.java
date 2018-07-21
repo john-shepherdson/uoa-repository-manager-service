@@ -6,8 +6,9 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.enabling.Vocabulary;
-import eu.dnetlib.repo.manager.service.utils.Converter;
 import eu.dnetlib.repo.manager.service.domain.RequestFilter;
+import eu.dnetlib.repo.manager.service.exception.ResourceNotFoundException;
+import eu.dnetlib.repo.manager.service.utils.Converter;
 import eu.dnetlib.repo.manager.shared.*;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -18,8 +19,13 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,9 +38,10 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.annotation.PostConstruct;
 import java.sql.Timestamp;
-import java.text.Normalizer;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Component
 public class RepositoryApiImpl implements RepositoryApi {
@@ -174,7 +181,7 @@ public class RepositoryApiImpl implements RepositoryApi {
                 jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
             }
             for (Repository r : resultSet)
-                this.getRepositoryInfo(r);
+                this.updateRepositoryInfo(r);
 
             return resultSet;
         }catch (Exception e){
@@ -186,7 +193,7 @@ public class RepositoryApiImpl implements RepositoryApi {
 
     }
 
-    private void getRepositoryInfo(Repository r) throws JSONException {
+    private Repository updateRepositoryInfo(Repository r) throws JSONException {
 
         /*
         * from datasource class
@@ -196,6 +203,7 @@ public class RepositoryApiImpl implements RepositoryApi {
         r.setInterfaces(this.getRepositoryInterface(r.getId()));
         r.setPiwikInfo(piWikApi.getPiwikSiteForRepo(r.getId()));
         r.setCountryName(getCountryName(r.getCountryCode()));
+        return r;
     }
 
 
@@ -226,7 +234,7 @@ public class RepositoryApiImpl implements RepositoryApi {
 
             List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
             for (Repository r : repos)
-                this.getRepositoryInfo(r);
+                this.updateRepositoryInfo(r);
 
             return repos;
         }catch (Exception e){
@@ -237,7 +245,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    public Repository getRepositoryById(@PathVariable("id") String id) throws JSONException {
+    public Repository getRepositoryById(@PathVariable("id") String id) throws JSONException,ResourceNotFoundException {
 
         LOGGER.debug("Retreiving repositories with id : " + id );
         Repository repo = null;
@@ -248,12 +256,13 @@ public class RepositoryApiImpl implements RepositoryApi {
         try{
             String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
             JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
-            if(jsonArray.length() > 0)
-                repo = Converter.jsonToRepositoryObject(jsonArray.getJSONObject(0));
-            if (repo != null)
-                getRepositoryInfo(repo);
-            return repo;
-        }catch (Exception e){
+
+            if(jsonArray.length() == 0)
+                throw new ResourceNotFoundException();
+
+            repo = Converter.jsonToRepositoryObject(jsonArray.getJSONObject(0));
+            return updateRepositoryInfo(repo);
+        }catch (JSONException e){
             LOGGER.debug("Exception on getRepositoryById" , e);
             emailUtils.reportException(e);
             throw e;
@@ -263,22 +272,23 @@ public class RepositoryApiImpl implements RepositoryApi {
 
 
     @Override
-    public Aggregations getRepositoryAggregations(@PathVariable("id") String id) throws JSONException {
+    public List<AggregationDetails> getRepositoryAggregations(@PathVariable("id") String id) throws JSONException {
 
         LOGGER.debug("Retreiving aggregations for repository with id : " + id );
         UriComponents uriComponents = searchDatasource("0","100");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setId(id);
-        Aggregations aggregations = new Aggregations();
+
+        List<AggregationDetails> aggregationHistory = new ArrayList<>();
 
         try {
             String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
             JSONObject repository = new JSONObject(rs);
-
-            aggregations.setAggregationHistory(Converter.getAggregationHistoryFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
-            aggregations.setLastCollection(Converter.getLastCollectionFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
-            aggregations.setLastTransformation(Converter.getLastTransformationFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
-            return aggregations;
+            aggregationHistory.addAll(Converter.getAggregationHistoryFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
+            return aggregationHistory.size() == 0? aggregationHistory : aggregationHistory.stream()
+                                                    .sorted(Comparator.comparing(AggregationDetails::getDate).reversed())
+                                                    .limit(20)
+                                                    .collect(Collectors.toList());
         } catch (JSONException e) {
             LOGGER.debug("Exception on getRepositoryAggregations" , e);
             emailUtils.reportException(e);
@@ -286,6 +296,39 @@ public class RepositoryApiImpl implements RepositoryApi {
         }
 
     }
+
+    @Override
+    public Map<String, List<AggregationDetails>> getRepositoryAggregationsByYear(@PathVariable("id") String id) throws JSONException {
+        LOGGER.debug("Retreiving aggregations (by year) for repository with id : " + id );
+        UriComponents uriComponents = searchDatasource("0","100");
+        RequestFilter requestFilter = new RequestFilter();
+        requestFilter.setId(id);
+
+        List<AggregationDetails> aggregationHistory = new ArrayList<>();
+        Map<String, List<AggregationDetails>> aggregationByYear = new HashMap<>();
+        try {
+            String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+            JSONObject repository = new JSONObject(rs);
+            aggregationHistory.addAll(Converter.getAggregationHistoryFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
+            return aggregationHistory.size() == 0? aggregationByYear:createYearMap(aggregationHistory);
+
+        } catch (JSONException e) {
+            LOGGER.debug("Exception on getRepositoryAggregations" , e);
+            emailUtils.reportException(e);
+            throw e;
+        }
+    }
+
+    private Map<String,List<AggregationDetails>> createYearMap(List<AggregationDetails> aggregationHistory) {
+        Map<String, List<AggregationDetails>> aggregationByYear;
+        aggregationHistory = aggregationHistory.stream()
+                            .sorted(Comparator.comparing(AggregationDetails::getDate).reversed())
+                            .collect(Collectors.toList());
+
+       return aggregationHistory.stream()
+                            .collect(Collectors.groupingBy(AggregationDetails::getYear));
+    }
+
 
     @Override
     public List<Repository> getRepositoriesByName(@PathVariable("name") String name,
@@ -301,7 +344,7 @@ public class RepositoryApiImpl implements RepositoryApi {
             String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
             List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
             for (Repository r : repos)
-                getRepositoryInfo(r);
+                updateRepositoryInfo(r);
             return repos;
         }catch (Exception e){
             LOGGER.debug("Exception on getRepositoriesByName" , e);
@@ -331,7 +374,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_USER') and #repository.registeredBy == authentication.userInfo.email")
     public Repository addRepository(@RequestParam("datatype") String datatype,
                                     @RequestBody Repository repository) throws Exception {
 
@@ -342,7 +385,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_USER') and #repository.registeredBy == authentication.userInfo.email")
     public Repository updateRepository(@RequestBody Repository repository) throws JSONException {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/update/")
@@ -432,8 +475,9 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
-    public void deleteRepositoryInterface(@RequestParam("id") String id){
+    @PreAuthorize("hasRole('ROLE_USER') and #registeredBy == authentication.userInfo.email")
+    public void deleteRepositoryInterface(@RequestParam("id") String id ,
+                                          @RequestParam("registeredBy") String registeredBy){
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/")
                 .path("/{id}")
@@ -443,10 +487,11 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_USER') and #registeredBy == authentication.userInfo.email")
     public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
                                                       @RequestParam("repoId") String repoId,
-                                                      @RequestBody RepositoryInterface repositoryInterface) throws JSONException {
+                                                      @RequestParam("registeredBy") String registeredBy,
+                                                      @RequestBody RepositoryInterface repositoryInterface) throws JSONException,ResourceNotFoundException {
         try {
             Repository e = this.getRepositoryById(repoId);
             repositoryInterface = createRepositoryInterface(e,repositoryInterface,datatype);
@@ -670,8 +715,9 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_USER') and #registeredBy == authentication.userInfo.email")
     public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
+                                                         @RequestParam("registeredBy") String registeredBy,
                                                          @RequestBody RepositoryInterface repositoryInterface) throws JSONException {
 
         this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());

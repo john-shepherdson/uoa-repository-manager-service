@@ -9,14 +9,10 @@ import eu.dnetlib.repo.manager.shared.Tuple;
 import eu.dnetlib.repo.manager.shared.broker.*;
 import io.swagger.annotations.ApiParam;
 import org.json.JSONException;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -284,7 +280,7 @@ public class BrokerApiImpl implements BrokerApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_USER') ")
     public Subscription subscribe(@RequestBody  OpenaireSubscription obj) throws BrokerException {
         final String service = "/subscribe";
 
@@ -316,7 +312,7 @@ public class BrokerApiImpl implements BrokerApi {
 
     @Override
     @PreAuthorize("hasRole('ROLE_USER')")
-    public void unsubscribe(@PathVariable("subscriptionId") String subscriptionId) throws BrokerException {
+    public ResponseEntity<Object> unsubscribe(@PathVariable("subscriptionId") String subscriptionId) throws BrokerException {
         final String service = "/subscriptions/" + subscriptionId;
 
         //build the uri params
@@ -335,6 +331,7 @@ public class BrokerApiImpl implements BrokerApi {
             emailUtils.reportException(e);
             throw new BrokerException(e);
         }
+        return new ResponseEntity<>("OK",HttpStatus.OK);
     }
 
     @Override

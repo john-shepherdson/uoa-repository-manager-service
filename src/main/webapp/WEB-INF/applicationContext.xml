@@ -49,7 +49,8 @@
                 <value>classpath*:/gr/**/springContext-*.properties</value>
                 <value>classpath*:/eu/**/springContext-*.properties</value>
 
-                <value>classpath*:/eu/dnetlib/repo/manager/service/email-texts.properties</value>
+                <value>classpath*:/application.properties</value>
+                <value>classpath*:/email-texts.properties</value>
 
                 <value>classpath*:dnet-site-wizard.properties</value>
                 <value>classpath*:dnet-site-override.properties</value>

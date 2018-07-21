@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.io.Writer;
@@ -38,6 +39,13 @@ public class EmailUtilsImpl implements EmailUtils {
 
     @Value("${services.repomanager.usagestats.adminEmail}")
     private String usageStatsAdminEmail;
+
+
+    @PostConstruct
+    public void init(){
+        System.out.println("base url -> " + this.baseUrl);
+    }
+
 
     @Override
     public void reportException(Exception exception) {

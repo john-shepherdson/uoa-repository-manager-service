@@ -15,7 +15,7 @@ import javax.annotation.PostConstruct;
 
 @Configuration
 @EnableRedisHttpSession
-@PropertySource(value = { "classpath:eu/dnetlib/repo/manager/service/application.properties"} )
+@PropertySource(value = {"classpath:application.properties"} )
 @ComponentScan(basePackages = "eu.dnetlib.repo.manager.service.controllers")
 
 public class Config {
@@ -51,8 +51,8 @@ public class Config {
         DefaultCookieSerializer serializer = new DefaultCookieSerializer();
         serializer.setCookieName("openAIRESession");
         serializer.setCookiePath("/");
-        //        serializer.setDomainName(".openaire.eu");
-        serializer.setDomainName(".di.uoa.gr");
+//        serializer.setDomainName(".openaire.eu");
+//        serializer.setDomainName(".athenarc.gr");
         LOGGER.info("Serializer : " + serializer);
         return serializer;
     }

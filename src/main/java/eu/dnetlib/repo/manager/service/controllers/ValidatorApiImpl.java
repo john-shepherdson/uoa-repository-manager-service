@@ -17,6 +17,8 @@ import io.swagger.annotations.ApiParam;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -86,20 +88,23 @@ public class ValidatorApiImpl implements ValidatorApi{
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
-    public void submitJobForValidation(@RequestBody JobForValidation jobForValidation) {
+    @PreAuthorize("hasRole('ROLE_USER') and #jobForValidation.userEmail == authentication.userInfo.email")
+    public JobForValidation submitJobForValidation(@RequestBody JobForValidation jobForValidation) throws ValidatorServiceException {
         LOGGER.debug("Submit job for validation with id : " + jobForValidation.getDatasourceId());
         try {
             this.getValidationService().submitValidationJob(jobForValidation);
         } catch (ValidatorServiceException e) {
             LOGGER.debug("Exception on submitJobForValidation" , e);
             emailUtils.reportException(e);
+            throw e;
         }
+        return jobForValidation;
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
-    public void reSubmitJobForValidation(@PathVariable("jobId") String jobId) throws JSONException {
+    @PreAuthorize("hasRole('ROLE_USER') and #email == authentication.userInfo.email")
+    public ResponseEntity<Object> reSubmitJobForValidation(@PathVariable("email") String email,
+                                                           @PathVariable("jobId") String jobId) throws JSONException, ValidatorServiceException {
         LOGGER.debug("Resubmit validation job with id : " + jobId);
         StoredJob job = monitorApi.getJobSummary(jobId,"all");
         Set<Integer> contentRules = new HashSet<Integer>();
@@ -125,6 +130,7 @@ public class ValidatorApiImpl implements ValidatorApi{
         if (!usageRules.isEmpty())
             job.setSelectedUsageRules(usageRules);
         this.submitJobForValidation(job);
+        return new ResponseEntity<>("OK",HttpStatus.OK);
     }
 
     @Override

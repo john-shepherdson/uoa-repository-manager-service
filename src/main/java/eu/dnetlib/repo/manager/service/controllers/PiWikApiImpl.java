@@ -2,15 +2,18 @@ package eu.dnetlib.repo.manager.service.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.PiwikInfo;
-import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.repo.manager.shared.RepositoryServiceException;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,8 +32,8 @@ import java.util.Map;
 @Component
 public class PiWikApiImpl implements PiWikApi{
 
-    @Autowired
     @Qualifier("repomanager.dataSource")
+    @Autowired
     private DataSource dataSource;
 
 
@@ -42,7 +45,7 @@ public class PiWikApiImpl implements PiWikApi{
     @Qualifier("emailUtils")
     EmailUtils emailUtils;
 
-    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger
+    private static final Logger LOGGER = Logger
             .getLogger(PiWikApiImpl.class);
 
     private final static String GET_PIWIK_SITE = "select repositoryid, siteid, authenticationtoken, creationdate, requestorname, requestoremail, validated, validationdate, comment, repositoryname, country from piwik_site where repositoryid = ?;";
@@ -92,8 +95,9 @@ public class PiWikApiImpl implements PiWikApi{
 
     @Override
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public void approvePiwikSite(@PathVariable("repositoryId") String repositoryId) {
+    public ResponseEntity<Object> approvePiwikSite(@PathVariable("repositoryId") String repositoryId) {
         new JdbcTemplate(dataSource).update(APPROVE_PIWIK_SITE, new Object[] {repositoryId}, new int[] {Types.VARCHAR});
+        return new ResponseEntity<>("OK",HttpStatus.OK);
     }
 
     @Override
@@ -105,7 +109,7 @@ public class PiWikApiImpl implements PiWikApi{
 
     @Override
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public void markPiwikSiteAsValidated(@PathVariable("repositoryId") String repositoryId) throws RepositoryServiceException {
+    public ResponseEntity<Object> markPiwikSiteAsValidated(@PathVariable("repositoryId") String repositoryId) throws RepositoryServiceException {
         try {
             approvePiwikSite(repositoryId);
 
@@ -121,13 +125,14 @@ public class PiWikApiImpl implements PiWikApi{
             LOGGER.error("Error while sending email to administrator or user about the enabling of metrics", e);
             emailUtils.reportException(e);
         }
+        return new ResponseEntity<>("OK",HttpStatus.OK);
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
-    public void enableMetricsForRepository(@RequestParam("officialName") String officialName,
-                                           @RequestParam("repoWebsite") String repoWebsite,
-                                           @RequestBody PiwikInfo piwikInfo) throws RepositoryServiceException {
+    @PreAuthorize("hasRole('ROLE_ADMIN') or (hasRole('ROLE_USER') and #piwikInfo.requestorEmail == authentication.userInfo.email)")
+    public PiwikInfo enableMetricsForRepository(@RequestParam("officialName") String officialName,
+                                                @RequestParam("repoWebsite") String repoWebsite,
+                                                @RequestBody PiwikInfo piwikInfo) throws RepositoryServiceException {
 
         try {
 
@@ -155,6 +160,7 @@ public class PiWikApiImpl implements PiWikApi{
             LOGGER.error("Error while sending email to administrator or user about the request to enable metrics", e);
             emailUtils.reportException(e);
         }
+        return piwikInfo;
     }
 
 

@@ -29,8 +29,8 @@ public class Converter {
         
         JSONObject datasource = repositoryObject.getJSONObject("datasource");
 
-        if( datasource.equals(null))
-            return null;
+        //if( datasource.equals(null))
+        //    return null;
 
         repository.setId(datasource.get("id").toString());
         repository.setOfficialName(datasource.get("officialname").toString());
@@ -321,8 +321,8 @@ public class Converter {
     public static List<AggregationDetails> getAggregationHistoryFromJson(JSONObject datasourceInfo) throws JSONException {
 
 
-       if(datasourceInfo.get("aggregationHistory").toString().equals("[]"))
-           return null;
+      // if(datasourceInfo.get("aggregationHistory").toString().equals("[]"))
+       //    return null;
 
         JSONArray rs = new JSONArray(datasourceInfo.get("aggregationHistory").toString());
         List<AggregationDetails> aggregationDetailsList = new ArrayList<>();

@@ -18,7 +18,7 @@
     <!--<bean id="webexpressionHandler"
           class="org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler"/>-->
 
-   <!-- <security:global-method-security pre-post-annotations="enabled" proxy-target-class="true" authentication-manager-ref="authenticationManager"/>-->
+    <security:global-method-security pre-post-annotations="enabled" proxy-target-class="true" authentication-manager-ref="authenticationManager"/>
 
     <security:http auto-config="false" use-expressions="true"
                    disable-url-rewriting="true" entry-point-ref="authenticationEntryPoint"
@@ -26,9 +26,11 @@
 
         <security:custom-filter before="PRE_AUTH_FILTER" ref="openIdConnectAuthenticationFilter" />
 
-        <security:logout />
+        <security:logout logout-url="/openid_logout" invalidate-session="true"
+                         delete-cookies="openAIRESession" logout-success-url="${webapp.dev.front}"/>
 
     </security:http>
+
 
     <bean id="authenticationEntryPoint" class="org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint" >
         <constructor-arg type="java.lang.String" value="/openid_connect_login"/>

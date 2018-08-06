@@ -1,6 +1,7 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
-import eu.dnetlib.usagestats.sushilite.ReportResponseWrapper;
+import eu.dnetlib.usagestats.sushilite.domain.ReportResponse;
+import eu.dnetlib.usagestats.sushilite.domain.ReportResponseWrapper;
 import io.swagger.annotations.Api;
 import org.json.JSONException;
 import org.springframework.http.MediaType;
@@ -16,7 +17,9 @@ public interface SushiliteApi {
 
     @RequestMapping(value = "/getReportResults", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    ReportResponseWrapper getReportResults(String Report,
+    ReportResponseWrapper getReportResults(String page,
+                                           String pageSize,
+                                           String Report,
                                            String Release,
                                            String RequestorID,
                                            String BeginDate,

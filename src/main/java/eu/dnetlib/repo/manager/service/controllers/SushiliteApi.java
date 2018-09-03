@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(description = "Sushi-Lite API",  tags = {"sushilite"})
 public interface SushiliteApi {
 
-    @RequestMapping(value = "/getReportResults", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = "/getReportResults/{page}/{pageSize}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     ReportResponseWrapper getReportResults(String page,
                                            String pageSize,

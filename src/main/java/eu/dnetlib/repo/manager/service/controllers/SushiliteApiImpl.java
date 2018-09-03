@@ -1,16 +1,10 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
 import eu.dnetlib.usagestats.sushilite.domain.ReportItem;
-import eu.dnetlib.usagestats.sushilite.domain.ReportResponse;
 import eu.dnetlib.usagestats.sushilite.domain.ReportResponseWrapper;
-import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;

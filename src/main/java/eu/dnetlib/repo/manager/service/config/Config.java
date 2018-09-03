@@ -31,6 +31,9 @@ public class Config {
     @Value("${redis.password}")
     private String password;
 
+    @Value("${aai.mode}")
+    private String aai_mode;
+
     @PostConstruct
     private void init(){
         LOGGER.info(host);
@@ -51,7 +54,8 @@ public class Config {
         DefaultCookieSerializer serializer = new DefaultCookieSerializer();
         serializer.setCookieName("openAIRESession");
         serializer.setCookiePath("/");
-//        serializer.setDomainName(".openaire.eu");
+        if(aai_mode.equalsIgnoreCase("production") || aai_mode.equalsIgnoreCase("beta"))
+            serializer.setDomainName(".openaire.eu");
 //        serializer.setDomainName(".athenarc.gr");
         LOGGER.info("Serializer : " + serializer);
         return serializer;

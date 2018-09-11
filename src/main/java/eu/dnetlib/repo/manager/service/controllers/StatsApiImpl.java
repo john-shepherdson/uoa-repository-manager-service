@@ -1,6 +1,7 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
 import org.apache.log4j.Logger;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +27,9 @@ public class StatsApiImpl implements StatsApi {
 
     @Value("${search.api.baseAddress}")
     private String baseAddress;
+
+    @Value("${search.api.usagestats}")
+    private String usagestatsBaseAddress;
 
     @PostConstruct
     private void init() {
@@ -68,6 +72,7 @@ public class StatsApiImpl implements StatsApi {
         String publications = getTotalByType("other",baseAddress,"/publications/count");
         String datasets = getTotalByType("other",baseAddress,"/datasets/count");
         String software = getTotalByType("other",baseAddress,"/software/count");
+        String usagestats = getUsageStatsTotal();
 
 
         HashMap<String,String> stats = new HashMap<>();
@@ -79,6 +84,7 @@ public class StatsApiImpl implements StatsApi {
         stats.put("publications",publications);
         stats.put("datasets",datasets);
         stats.put("software",software);
+        stats.put("usagestats",usagestats);
 
 
         return stats;
@@ -101,5 +107,21 @@ public class StatsApiImpl implements StatsApi {
         }else
             return String.valueOf(new JSONObject(rs).get("total"));
 
+    }
+
+    private String getUsageStatsTotal() throws JSONException {
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(usagestatsBaseAddress + "/totals")
+                .build().encode();
+
+        String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
+
+        JSONArray resultSet = (JSONArray) new JSONObject(rs).getJSONArray("yearly_stats");
+        JSONObject lastYear = resultSet.getJSONObject(resultSet.length()-1);
+
+        Integer downloads = lastYear.getInt("downloads");
+        Integer views = lastYear.getInt("views");
+
+        return String.valueOf(downloads+views);
     }
 }

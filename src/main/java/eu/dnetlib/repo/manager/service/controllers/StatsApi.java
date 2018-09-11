@@ -19,7 +19,7 @@ public interface StatsApi {
     @RequestMapping(value = "/getStatistics" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    Map<String, String> getStatistics() throws JSONException;
+    Map<String, Object> getStatistics() throws JSONException;
 
 
 

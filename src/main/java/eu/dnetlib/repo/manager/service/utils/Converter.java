@@ -3,6 +3,7 @@ package eu.dnetlib.repo.manager.service.utils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
+import eu.dnetlib.repo.manager.service.domain.RepositorySnippet;
 import eu.dnetlib.repo.manager.shared.AggregationDetails;
 import eu.dnetlib.repo.manager.shared.Timezone;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -134,6 +135,41 @@ public class Converter {
             return Double.valueOf(number);
     }
 
+    public static List<RepositorySnippet> jsonToRepositorySnippetList(JSONObject json) throws JSONException {
+
+        List<RepositorySnippet> resultSet = new ArrayList<>();
+        JSONArray rs = json.getJSONArray("datasourceInfo");
+        for(int i=0;i<rs.length();i++)
+            resultSet.add(jsonToRepositorySnippetObject( rs.getJSONObject(i)) );
+        return resultSet;
+    }
+
+    private static RepositorySnippet jsonToRepositorySnippetObject(JSONObject repositorySnippetObject) throws JSONException {
+
+
+        RepositorySnippet repositorySnippet = new RepositorySnippet();
+
+//        JSONObject datasource = repositorySnippetObject.getJSONObject("datasource");
+
+
+        repositorySnippet.setId(repositorySnippetObject.get("id").toString());
+        repositorySnippet.setOfficialname(repositorySnippetObject.get("officialname").toString());
+
+        repositorySnippet.setEnglishname( repositorySnippetObject.get("englishname").toString());
+        if(repositorySnippet.getEnglishname().equals("null"))
+            repositorySnippet.setEnglishname("");
+
+        repositorySnippet.setWebsiteurl(repositorySnippetObject.get("websiteurl").toString());
+        if(repositorySnippet.getWebsiteurl().equals("null"))
+            repositorySnippet.setWebsiteurl("");
+
+        repositorySnippet.setRegisteredby(repositorySnippetObject.get("registeredby").toString());
+        if(repositorySnippet.getRegisteredby().equals("null"))
+            repositorySnippet.setRegisteredby("");
+        return repositorySnippet;
+
+    }
+
     public static List<Repository> jsonToRepositoryList(JSONObject json) throws JSONException {
 
         List<Repository> resultSet = new ArrayList<>();
@@ -247,7 +283,7 @@ public class Converter {
         jsonObject.put("datauploadtype",repository.getDataUploadType());
         jsonObject.put("missionstatementurl",repository.getMissionStatementUrl());
         jsonObject.put("od_contenttypes",repository.getOdContentTypes());
-        jsonObject.put("officialname",repository.getOfficialName());
+        jsonObject.put("officialname",repository.getOfficialname());
         jsonObject.put("pidsystems",repository.getPidSystems());
         jsonObject.put("provenanceaction",repository.getProvenanceActionClass());
         jsonObject.put("qualitymanagementkind",repository.getQualityManagementKind());
@@ -374,4 +410,5 @@ public class Converter {
             return repositoryId.split("::")[0] + "::" + DigestUtils.md5Hex(repositoryId.split("::")[1]);
         return null;
     }
+
 }

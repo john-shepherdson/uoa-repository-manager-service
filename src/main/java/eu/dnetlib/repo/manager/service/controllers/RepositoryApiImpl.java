@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.enabling.Vocabulary;
+import eu.dnetlib.repo.manager.service.domain.RepositorySnippet;
 import eu.dnetlib.repo.manager.service.domain.RequestFilter;
 import eu.dnetlib.repo.manager.service.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.utils.Converter;
@@ -35,6 +36,7 @@ import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.annotation.PostConstruct;
+import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -143,16 +145,16 @@ public class RepositoryApiImpl implements RepositoryApi {
 
 
     @Override
-    public List<Repository> getRepositoriesByCountry(@PathVariable("country") String country,
-                                                     @PathVariable("mode") String mode,
-                                                     @RequestParam(value = "managed",required=false) Boolean managed) throws JSONException {
+    public List<RepositorySnippet> getRepositoriesByCountry(@PathVariable("country") String country,
+                                                            @PathVariable("mode") String mode,
+                                                            @RequestParam(value = "managed",required=false) Boolean managed) throws JSONException, IOException {
 
         LOGGER.debug("Getting repositories by country!");
         int page = 0;
         int size = 100;
-        List<Repository> resultSet = new ArrayList<>();
+        List<RepositorySnippet> resultSet = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
 
-        String countryCode = countriesMap.get(country);
         String filterKey = "UNKNOWN";
         if (mode.equalsIgnoreCase("opendoar"))
             filterKey = "openaire____::opendoar";
@@ -160,30 +162,29 @@ public class RepositoryApiImpl implements RepositoryApi {
             filterKey = "openaire____::re3data";
 
 
-        LOGGER.debug("Country code equals : " + countryCode);
+        LOGGER.debug("Country code equals : " + country);
         LOGGER.debug("Filter mode equals : " + filterKey);
 
-        UriComponents uriComponents = searchDatasource(String.valueOf(page),String.valueOf(size));
+        UriComponents uriComponents = searchSnipperDatasource(String.valueOf(page),String.valueOf(size));
         RequestFilter requestFilter = new RequestFilter();
-        requestFilter.setCountry(countryCode);
+        requestFilter.setCountry(country);
+        requestFilter.setCollectedfrom(filterKey);
 
         try{
             String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
             JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
             while (jsonArray.length() > 0 ) {
-                resultSet.addAll(this.getRepositoriesByMode(filterKey, Converter.jsonToRepositoryList(new JSONObject(rs))));
+                resultSet.addAll(mapper.readValue(String.valueOf(jsonArray),
+                        mapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class)));
                 page += 1;
-                uriComponents = searchDatasource(String.valueOf(page),String.valueOf(size));
+                uriComponents = searchSnipperDatasource(String.valueOf(page),String.valueOf(size));
                 rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
                 jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
             }
-            for (Repository r : resultSet)
-                this.updateRepositoryInfo(r);
-
             return resultSet;
         }catch (Exception e){
             LOGGER.debug("Exception on getRepositoriesByCountry" , e);
-            emailUtils.reportException(e);
+//            emailUtils.reportException(e);
             throw e;
         }
 
@@ -794,7 +795,17 @@ public class RepositoryApiImpl implements RepositoryApi {
         return UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/search/")
                 .path("/{page}/{size}/")
-                .queryParam("requestSortBy","id")
+                .queryParam("requestSortBy","officialname")
+                .queryParam("order","ASCENDING")
+                .build().expand(page, size).encode();
+    }
+
+    private UriComponents searchSnipperDatasource(String page,String size){
+
+        return UriComponentsBuilder
+                .fromHttpUrl(baseAddress + "/ds/searchsnippet/")
+                .path("/{page}/{size}/")
+                .queryParam("requestSortBy","officialname")
                 .queryParam("order","ASCENDING")
                 .build().expand(page, size).encode();
     }

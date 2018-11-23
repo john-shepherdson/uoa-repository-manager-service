@@ -8,6 +8,7 @@ import eu.dnetlib.repo.manager.shared.*;
 import io.swagger.annotations.Api;
 import org.json.JSONException;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -100,7 +101,7 @@ public interface RepositoryApi {
     @RequestMapping(value = "/updateRepository", method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    Repository updateRepository(Repository repository) throws JSONException;
+    Repository updateRepository(Repository repository, Authentication authentication) throws Exception;
     
     @RequestMapping(value = "/getUrlsOfUserRepos/{user_email}/{page}/{size}/",method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)

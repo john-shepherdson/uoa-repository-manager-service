@@ -32,6 +32,9 @@ public class StatsApiImpl implements StatsApi {
     @Value("${search.api.usagestats}")
     private String usagestatsBaseAddress;
 
+    @Value("${search.api.usageEvents}")
+    private String usagestatsEvents;
+
     @PostConstruct
     private void init() {
         LOGGER.debug("Initialization method of statistics api!");
@@ -138,17 +141,12 @@ public class StatsApiImpl implements StatsApi {
 
     private Integer getUsageStatsTotal() throws JSONException {
         UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(usagestatsBaseAddress + "/totals")
+                .fromHttpUrl(usagestatsEvents)
                 .build().encode();
 
         String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-
         JSONObject resultSet = new JSONObject(rs);
-
-        String downloads = resultSet.getString("downloads");
-        String views = resultSet.getString("views");
-
-
-        return Integer.valueOf(downloads) + Integer.valueOf(views);
+        JSONObject totals = resultSet.getJSONObject("totals");
+        return Integer.valueOf(totals.getString("events"));
     }
 }

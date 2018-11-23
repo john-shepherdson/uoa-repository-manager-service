@@ -20,12 +20,11 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,6 +35,7 @@ import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.annotation.PostConstruct;
+import javax.xml.ws.Response;
 import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.*;
@@ -115,6 +115,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     @PostConstruct
     private void init() {
         LOGGER.debug("Initialization method of repository api!");
+        LOGGER.debug("Updated version!");
 
         restTemplate = new RestTemplate();
         restTemplate.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
@@ -378,29 +379,37 @@ public class RepositoryApiImpl implements RepositoryApi {
 
         repository = this.setRepositoryFeatures(datatype,repository);
         LOGGER.debug("storing " + datatype + " repository with id: " + repository.getId());
-        this.storeRepository(repository);
+        this.storeRepository(repository, SecurityContextHolder.getContext().getAuthentication());
         return repository;
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER') and #repository.registeredBy == authentication.userInfo.email")
-    public Repository updateRepository(@RequestBody Repository repository) throws JSONException {
+    //@PreAuthorize("hasRole('ROLE_USER') and #repository.registeredBy == authentication.userInfo.email")
+    public Repository updateRepository(Repository repository,Authentication authentication) throws Exception {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/update/")
                 .build()
                 .encode();
 
         try {
-            String json_repository = Converter.repositoryObjectToJson(repository);
-            HttpEntity<String> httpEntity = new HttpEntity <String> (json_repository,httpHeaders);
-            restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
+            String json_repository = Converter.repositoryObectToJson(repository);
+
+            LOGGER.debug("JSON to update -> " + json_repository);
+
+            HttpEntity<String> httpEntity = new HttpEntity<String>(json_repository, httpHeaders);
+            ResponseEntity responseEntity = restTemplate.postForObject(uriComponents.toUri(), httpEntity, ResponseEntity.class);
+
+            if (responseEntity.getStatusCode().equals(HttpStatus.OK))
+                emailUtils.sendUserUpdateRepositoryEmail(repository, authentication);
+            else
+                LOGGER.debug(responseEntity.getBody().toString());
+
             return repository;
-        }catch (Exception e){
+        } catch (Exception e) {
             LOGGER.debug("Exception on updateRepository" , e);
             emailUtils.reportException(e);
             throw e;
         }
-
     }
 
     private Repository setRepositoryFeatures(String datatype, Repository repository) {
@@ -446,7 +455,7 @@ public class RepositoryApiImpl implements RepositoryApi {
 
     }
 
-    private void storeRepository(Repository repository) throws JSONException {
+    private void storeRepository(Repository repository, Authentication authentication) throws Exception {
 
         Date utilDate = new Date();
         Timestamp date = new Timestamp(utilDate.getTime());
@@ -469,7 +478,13 @@ public class RepositoryApiImpl implements RepositoryApi {
         }
 
         HttpEntity<String> httpEntity = new HttpEntity <String> (json_repository,httpHeaders);
-        restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
+        ResponseEntity responseEntity = restTemplate.postForObject(uriComponents.toUri(), httpEntity, ResponseEntity.class);
+
+        if(responseEntity.getStatusCode().equals(HttpStatus.OK))
+            emailUtils.sendUserRegistrationEmail(repository,authentication);
+        else {
+            LOGGER.debug(responseEntity.getBody().toString());
+        }
     }
 
     @Override

@@ -1,6 +1,8 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
 import eu.dnetlib.domain.data.PiwikInfo;
+import eu.dnetlib.domain.data.Repository;
+import org.springframework.security.core.Authentication;
 
 public interface EmailUtils {
 
@@ -14,4 +16,8 @@ public interface EmailUtils {
     void sendAdministratorMetricsEnabled(PiwikInfo piwikInfo) throws Exception;
 
     void sendUserMetricsEnabled(PiwikInfo piwikInfo) throws Exception;
+
+    void sendUserRegistrationEmail(Repository repository, Authentication authentication) throws Exception;
+
+    void sendUserUpdateRepositoryEmail(Repository repository, Authentication authentication) throws Exception;
 }

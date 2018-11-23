@@ -236,8 +236,8 @@ public class Converter {
         jsonObject.put("longitude",repository.getLongitude().toString());
         jsonObject.put("latitude",repository.getLatitude().toString());
         jsonObject.put("timezone",repository.getTimezone());
-        jsonObject.put("namespaceprefix",repository.getNamespacePrefix());
-        jsonObject.put("languages",repository.getOdLanguages());
+//        jsonObject.put("namespaceprefix",repository.getNamespacePrefix());
+//        jsonObject.put("languages",repository.getOdLanguages());
         jsonObject.put("dateofvalidation",convertDateToString(repository.getDateOfValidation()));
 
         /*
@@ -247,16 +247,16 @@ public class Converter {
         jsonObject.put("typology",repository.getDatasourceClass());
         jsonObject.put("platform",repository.getTypology());
 
-        jsonObject.put("dateofcollection",convertDateToString(repository.getDateOfCollection()));
-        jsonObject.put("activationId",repository.getActivationId());
+//        jsonObject.put("dateofcollection",convertDateToString(repository.getDateOfCollection()));
+//        jsonObject.put("activationId",repository.getActivationId());
         jsonObject.put("description",repository.getDescription());
-        jsonObject.put("eissn",repository.getEissn());
-        jsonObject.put("issn",repository.getIssn());
-        jsonObject.put("lissn",repository.getLissn());
+//        jsonObject.put("eissn",repository.getEissn());
+//        jsonObject.put("issn",repository.getIssn());
+//        jsonObject.put("lissn",repository.getLissn());
         jsonObject.put("registeredby",repository.getRegisteredBy());
 
-        jsonObject.put("aggregator",repository.getAggregator());
-        jsonObject.put("collectedfrom",repository.getCollectedFrom());
+//        jsonObject.put("aggregator",repository.getAggregator());
+//        jsonObject.put("collectedfrom",repository.getCollectedFrom());
 
         jsonObject.put("managed",repository.isRegistered());
 
@@ -269,7 +269,7 @@ public class Converter {
 
         JSONArray organizations = new JSONArray();
         organizations.put(organization);
-        jsonObject.put("organizations",organizations);
+//        jsonObject.put("organizations",organizations);
 
 
 

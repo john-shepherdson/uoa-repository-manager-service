@@ -1,11 +1,13 @@
 package eu.dnetlib.repo.manager.service.controllers;
 
 import eu.dnetlib.domain.data.PiwikInfo;
+import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.repo.manager.service.config.CascadingPropertyLoader;
 import eu.dnetlib.utils.MailLibrary;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
@@ -43,7 +45,7 @@ public class EmailUtilsImpl implements EmailUtils {
 
     @PostConstruct
     public void init(){
-        System.out.println("base url -> " + this.baseUrl);
+        System.out.println("url -> " + this.baseUrl);
     }
 
 
@@ -184,6 +186,38 @@ public class EmailUtilsImpl implements EmailUtils {
             LOGGER.error("Error while sending metrics enabled notification email to user: " + piwikInfo.getRequestorEmail(), e);
             throw e;
         }
+    }
+
+    @Override
+    public void sendUserRegistrationEmail(Repository repository, Authentication authentication) throws Exception{
+        /*try {
+            String subject = "OpenAIRE content provider registration request started for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+
+            String message = "Dear " + authentication.getName() + ",\n" +
+                    "\n" +
+                    "We received a request to register the \"" + repository.getDatasourceType() + "[" + repository.getEnglishName() + "]" +
+                    " to the OpenAIRE compliant list of content providers. " +
+                    "\n A validation process against the OpenAIRE guidelines compatibility " +
+                    " has been started. You will be informed in another message once the process is finished." +
+                    "\n" +
+                    "Please do not reply to this message\n" +
+                    "This message has been generated automatically.\n" +
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            throw e;
+        }*/
+    }
+
+    @Override
+    public void sendUserUpdateRepositoryEmail(Repository repository, Authentication authentication) throws Exception {
+
     }
 
     private void sendMail(String email, String subject, String message, boolean sendToSpecial, List<String> repoAdminMails) throws Exception {

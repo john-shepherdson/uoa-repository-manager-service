@@ -190,7 +190,7 @@ public class EmailUtilsImpl implements EmailUtils {
 
     @Override
     public void sendUserRegistrationEmail(Repository repository, Authentication authentication) throws Exception{
-        /*try {
+        try {
             String subject = "OpenAIRE content provider registration request started for " +
                     repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
 
@@ -212,12 +212,31 @@ public class EmailUtilsImpl implements EmailUtils {
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
             throw e;
-        }*/
+        }
     }
 
     @Override
     public void sendUserUpdateRepositoryEmail(Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE content provider update request started for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
 
+            String message = "Dear " + authentication.getName() + ",\n" +
+                    "\n" +
+                    "We received a request to update the \"" + repository.getDatasourceType() + "[" + repository.getEnglishName() + "]" +
+                    "\n A new iteration process of the validation against the OpenAIRE guidelines compatibility has been started." +
+                    "Please do not reply to this message\n" +
+                    "This message has been generated automatically.\n" +
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            throw e;
+        }
     }
 
     private void sendMail(String email, String subject, String message, boolean sendToSpecial, List<String> repoAdminMails) throws Exception {

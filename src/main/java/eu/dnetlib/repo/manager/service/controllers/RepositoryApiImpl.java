@@ -121,7 +121,7 @@ public class RepositoryApiImpl implements RepositoryApi {
         restTemplate.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
 
         httpHeaders = new HttpHeaders();
-        httpHeaders.set("Content-Type", "application/json");
+        httpHeaders.set("Content-Type", "application/json;charset=UTF-8");
 
         for (String vocName : vocabularyNames) {
             vocabularyMap.put(vocName, vocabularyLoader.getVocabulary(vocName, Locale.ENGLISH, Locale.ROOT));
@@ -385,19 +385,19 @@ public class RepositoryApiImpl implements RepositoryApi {
 
     @Override
     //@PreAuthorize("hasRole('ROLE_USER') and #repository.registeredBy == authentication.userInfo.email")
-    public Repository updateRepository(Repository repository,Authentication authentication) throws Exception {
+    public Repository updateRepository(@RequestBody Repository repository,Authentication authentication) throws Exception {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/update/")
                 .build()
                 .encode();
 
         try {
-            String json_repository = Converter.repositoryObectToJson(repository);
+            String json_repository = Converter.repositoryObjectToJson(repository);
 
             LOGGER.debug("JSON to update -> " + json_repository);
 
             HttpEntity<String> httpEntity = new HttpEntity<String>(json_repository, httpHeaders);
-            ResponseEntity responseEntity = restTemplate.postForObject(uriComponents.toUri(), httpEntity, ResponseEntity.class);
+            ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(),HttpMethod.POST, httpEntity, ResponseEntity.class);
 
             if (responseEntity.getStatusCode().equals(HttpStatus.OK))
                 emailUtils.sendUserUpdateRepositoryEmail(repository, authentication);
@@ -478,7 +478,7 @@ public class RepositoryApiImpl implements RepositoryApi {
         }
 
         HttpEntity<String> httpEntity = new HttpEntity <String> (json_repository,httpHeaders);
-        ResponseEntity responseEntity = restTemplate.postForObject(uriComponents.toUri(), httpEntity, ResponseEntity.class);
+        ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(),HttpMethod.POST, httpEntity, ResponseEntity.class);
 
         if(responseEntity.getStatusCode().equals(HttpStatus.OK))
             emailUtils.sendUserRegistrationEmail(repository,authentication);

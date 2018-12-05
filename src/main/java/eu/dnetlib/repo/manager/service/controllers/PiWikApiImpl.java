@@ -133,9 +133,7 @@ public class PiWikApiImpl implements PiWikApi{
     public PiwikInfo enableMetricsForRepository(@RequestParam("officialName") String officialName,
                                                 @RequestParam("repoWebsite") String repoWebsite,
                                                 @RequestBody PiwikInfo piwikInfo) throws RepositoryServiceException {
-
         try {
-
             String URL = analyticsURL + "siteName=" + URLEncoder.encode(officialName, "UTF-8") + "&url="
                     + URLEncoder.encode(repoWebsite, "UTF-8");
             Map map = new ObjectMapper().readValue(new URL(URL), Map.class);

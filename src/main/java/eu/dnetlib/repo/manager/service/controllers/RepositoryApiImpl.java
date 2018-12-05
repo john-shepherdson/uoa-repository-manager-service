@@ -467,6 +467,8 @@ public class RepositoryApiImpl implements RepositoryApi {
                 .fromHttpUrl(baseAddress + "/ds/add/")
                 .build()
                 .encode();
+
+        
         String json_repository = Converter.repositoryObjectToJson(repository);
 
         ObjectMapper mapper = new ObjectMapper();

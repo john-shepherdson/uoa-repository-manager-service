@@ -356,10 +356,6 @@ public class Converter {
 
     public static List<AggregationDetails> getAggregationHistoryFromJson(JSONObject datasourceInfo) throws JSONException {
 
-
-      // if(datasourceInfo.get("aggregationHistory").toString().equals("[]"))
-       //    return null;
-
         JSONArray rs = new JSONArray(datasourceInfo.get("aggregationHistory").toString());
         List<AggregationDetails> aggregationDetailsList = new ArrayList<>();
         for(int i=0;i<rs.length();i++)
@@ -374,6 +370,8 @@ public class Converter {
         aggregationDetails.setAggregationStage(aggregationObject.get("aggregationStage").toString());
         if(aggregationObject.has("collectionMode"))
             aggregationDetails.setCollectionMode(aggregationObject.get("collectionMode").toString());
+        if(aggregationObject.has("indexedVersion"))
+            aggregationDetails.setIndexedVersion(Boolean.parseBoolean(aggregationObject.get("indexedVersion").toString()));
         aggregationDetails.setDate(convertStringToDate(aggregationObject.get("date").toString()));
         aggregationDetails.setNumberOfRecords(Integer.parseInt(aggregationObject.get("numberOfRecords").toString()));
         return aggregationDetails;

@@ -12,6 +12,7 @@ public class AggregationDetails implements IsSerializable{
     private Date date;
     private int numberOfRecords;
     private String collectionMode;
+    private Boolean indexedVersion;
 
     public AggregationDetails() {
     }
@@ -52,5 +53,13 @@ public class AggregationDetails implements IsSerializable{
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(getDate());
         return String.valueOf(calendar.get(Calendar.YEAR));
+    }
+
+    public Boolean getIndexedVersion() {
+        return indexedVersion;
+    }
+
+    public void setIndexedVersion(Boolean indexedVersion) {
+        this.indexedVersion = indexedVersion;
     }
 }

@@ -2,6 +2,7 @@ package eu.dnetlib.repo.manager.service.controllers;
 
 import eu.dnetlib.domain.data.PiwikInfo;
 import eu.dnetlib.domain.data.Repository;
+import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import org.springframework.security.core.Authentication;
 
 public interface EmailUtils {
@@ -20,4 +21,6 @@ public interface EmailUtils {
     void sendUserRegistrationEmail(Repository repository, Authentication authentication) throws Exception;
 
     void sendUserUpdateRepositoryEmail(Repository repository, Authentication authentication) throws Exception;
+
+    void sendSubmitJobForValidationEmail(Authentication authentication, JobForValidation jobForValidation) throws Exception;
 }

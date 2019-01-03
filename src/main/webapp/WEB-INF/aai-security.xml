@@ -42,7 +42,7 @@
 
     <bean id="openIdConnectAuthenticationProvider" class="org.mitre.openid.connect.client.OIDCAuthenticationProvider">
         <property name="authoritiesMapper">
-            <bean class="eu.dnetlib.repo.manager.service.config.OpenAireProviderAuthoritiesMapper">
+            <bean class="eu.dnetlib.repo.manager.config.OpenAireProviderAuthoritiesMapper">
                 <constructor-arg name="userRoles" ref="userRoles"/>
             </bean>
         </property>
@@ -54,7 +54,7 @@
     </util:map>
 
 
-    <bean class="eu.dnetlib.repo.manager.service.config.FrontEndLinkURIAuthenticationSuccessHandler" id="frontEndRedirect"
+    <bean class="eu.dnetlib.repo.manager.config.FrontEndLinkURIAuthenticationSuccessHandler" id="frontEndRedirect"
           init-method="init">
         <property name="frontEndURI" value="${webapp.dev.front}"/>
     </bean>

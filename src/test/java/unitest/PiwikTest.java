@@ -2,7 +2,7 @@
 package unitest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import eu.dnetlib.repo.manager.service.config.RepoManagerContextLoaderListener;
+import eu.dnetlib.repo.manager.config.RepoManagerContextLoaderListener;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.junit.Test;
 import org.junit.runner.RunWith;

@@ -36,7 +36,7 @@
         <property name="debug" value="${services.validator.mail.debug}"/>
     </bean>
 
-    <bean class="eu.dnetlib.repo.manager.service.config.CascadingPropertyLoader"
+    <bean class="eu.dnetlib.repo.manager.config.CascadingPropertyLoader"
           id="propertyLoader">
         <property name="order" value="2"/>
         <property name="properties">
@@ -94,6 +94,6 @@
 
     <mvc:resources mapping="swagger-ui.html" location="classpath:/META-INF/resources/"/>
     <mvc:resources mapping="/webjars/**" location="classpath:/META-INF/resources/webjars/"/>
-    <bean class="eu.dnetlib.repo.manager.service.config.SwaggerConfig"/>
+    <bean class="eu.dnetlib.repo.manager.config.SwaggerConfig"/>
 
 </beans>

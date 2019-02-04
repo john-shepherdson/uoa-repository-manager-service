@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Service("repositoryService")
-public class RepositoryApiImpl implements RepositoryApi {
+public class RepositoryServiceImpl implements RepositoryService {
 
     @Value("${api.baseAddress}")
     private String baseAddress;
@@ -53,7 +53,7 @@ public class RepositoryApiImpl implements RepositoryApi {
 
     private final String[] vocabularyNames = {"dnet:countries", "dnet:datasource_typologies", "dnet:compatibilityLevel"};
 
-    private static final Logger LOGGER = Logger.getLogger(RepositoryApiImpl.class);
+    private static final Logger LOGGER = Logger.getLogger(RepositoryServiceImpl.class);
 
     @Value("${services.repomanager.usageStatisticsDiagramsBaseURL}")
     private String usageStatisticsDiagramsBaseURL;
@@ -65,7 +65,7 @@ public class RepositoryApiImpl implements RepositoryApi {
     private VocabularyLoader vocabularyLoader;
 
     @Autowired
-    private PiWikApi piWikApi;
+    private PiWikService piWikService;
 
     @Autowired
     private EmailUtils emailUtils;
@@ -199,7 +199,7 @@ public class RepositoryApiImpl implements RepositoryApi {
         * */
         r.setDatasourceType(getRepositoryType(r.getDatasourceClass()));
         r.setInterfaces(this.getRepositoryInterface(r.getId()));
-        r.setPiwikInfo(piWikApi.getPiwikSiteForRepo(r.getId()));
+        r.setPiwikInfo(piWikService.getPiwikSiteForRepo(r.getId()));
         r.setCountryName(getCountryName(r.getCountryCode()));
         return r;
     }
@@ -217,7 +217,6 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
     public List<Repository> getRepositoriesOfUser(@PathVariable("userEmail") String userEmail,
                                                   @PathVariable("page") String page,
                                                   @PathVariable("size") String size) throws JSONException {
@@ -372,18 +371,60 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER') and #repository.registeredBy == authentication.userInfo.email")
     public Repository addRepository(@RequestParam("datatype") String datatype,
                                     @RequestBody Repository repository) throws Exception {
 
-        repository = this.setRepositoryFeatures(datatype,repository);
         LOGGER.debug("storing " + datatype + " repository with id: " + repository.getId());
-        this.storeRepository(repository, SecurityContextHolder.getContext().getAuthentication());
+
+        repository.setCountryCode(countriesMap.get(repository.getCountryName()));
+        repository.setActivationId(UUID.randomUUID().toString());
+        repository.setCollectedFrom("infrastruct_::openaire");
+
+        if (datatype.equals("journal")) {
+            repository.setId("openaire____::issn" + repository.getIssn());
+            repository.setNamespacePrefix("issn" + repository.getIssn());
+            this.storeRepository(repository, SecurityContextHolder.getContext().getAuthentication());
+        }else if (datatype.equals("aggregator")) {
+            repository.setId("openaire____::" + com.unboundid.util.Base64.encode(repository.getOfficialName()));
+            repository.setNamespacePrefix(DigestUtils.md5Hex(repository.getOfficialName()).substring(0,12));
+            this.storeRepository(repository, SecurityContextHolder.getContext().getAuthentication());
+        }else {
+            this.latentUpdate(repository, SecurityContextHolder.getContext().getAuthentication());
+        }
+
         return repository;
     }
 
+    /* update method acting as add -> send email with registration topic/body*/
+    private Repository latentUpdate(Repository repository, Authentication authentication) throws Exception {
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(baseAddress + "/ds/update/")
+                .build()
+                .encode();
+
+        try {
+            String json_repository = Converter.repositoryObjectToJson(repository);
+            LOGGER.debug("JSON to add(update) -> " + json_repository);
+
+            HttpEntity<String> httpEntity = new HttpEntity<String>(json_repository, httpHeaders);
+            ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(),HttpMethod.POST, httpEntity, ResponseEntity.class);
+
+            if (responseEntity.getStatusCode().equals(HttpStatus.OK))
+                emailUtils.sendUserRegistrationEmail(repository, authentication);
+            else
+                LOGGER.debug(responseEntity.getBody().toString());
+
+            return repository;
+        } catch (Exception e) {
+            LOGGER.debug("Exception on updateRepository" , e);
+            emailUtils.reportException(e);
+            throw e;
+        }
+
+
+    }
+
     @Override
-    //@PreAuthorize("hasRole('ROLE_USER') and #repository.registeredBy == authentication.userInfo.email")
     public Repository updateRepository(@RequestBody Repository repository,Authentication authentication) throws Exception {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/update/")
@@ -409,24 +450,6 @@ public class RepositoryApiImpl implements RepositoryApi {
             emailUtils.reportException(e);
             throw e;
         }
-    }
-
-    private Repository setRepositoryFeatures(String datatype, Repository repository) {
-
-        //TODO update map
-        repository.setCountryCode(countriesMap.get(repository.getCountryName()));
-        repository.setActivationId(UUID.randomUUID().toString());
-        repository.setCollectedFrom("infrastruct_::openaire");
-
-        if (datatype.equals("journal")) {
-            repository.setId("openaire____::issn" + repository.getIssn());
-            repository.setNamespacePrefix("issn" + repository.getIssn());
-        }else if (datatype.equals("aggregator")) {
-            repository.setId("openaire____::" + com.unboundid.util.Base64.encode(repository.getOfficialName()));
-            repository.setNamespacePrefix(DigestUtils.md5Hex(repository.getOfficialName()).substring(0,12));
-        }
-
-        return repository;
     }
 
     private void updateInterface(String datatype,RepositoryInterface iFace) {
@@ -489,7 +512,6 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER') and #registeredBy == authentication.userInfo.email")
     public void deleteRepositoryInterface(@RequestParam("id") String id ,
                                           @RequestParam("registeredBy") String registeredBy){
         UriComponents uriComponents = UriComponentsBuilder
@@ -501,7 +523,6 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER') and #registeredBy == authentication.userInfo.email")
     public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
                                                       @RequestParam("repoId") String repoId,
                                                       @RequestParam("registeredBy") String registeredBy,
@@ -578,7 +599,6 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER')")
     public List<String> getUrlsOfUserRepos(@PathVariable("user_email") String userEmail,
                                            @PathVariable("page") String page,
                                            @PathVariable("size") String size) throws JSONException {
@@ -729,7 +749,6 @@ public class RepositoryApiImpl implements RepositoryApi {
     }
 
     @Override
-    @PreAuthorize("hasRole('ROLE_USER') and #registeredBy == authentication.userInfo.email")
     public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
                                                          @RequestParam("registeredBy") String registeredBy,
                                                          @RequestBody RepositoryInterface repositoryInterface) throws JSONException {

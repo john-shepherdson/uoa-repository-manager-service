@@ -6,18 +6,14 @@ import eu.dnetlib.domain.functionality.validator.StoredJob;
 import eu.dnetlib.repo.manager.shared.Constants;
 import eu.dnetlib.repo.manager.shared.JobsOfUser;
 import gr.uoa.di.driver.util.ServiceLocator;
-import io.swagger.annotations.ApiParam;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.annotation.Resource;
 
 @Service("monitorService")
-public class MonitorApiImpl implements MonitorApi {
+public class MonitorServiceImpl implements MonitorService {
 
     @Resource(name = "validatorServiceLocator")
     private ServiceLocator<ValidatorService> validatorServiceLocator;
@@ -36,7 +32,7 @@ public class MonitorApiImpl implements MonitorApi {
 
 
     private static final Logger LOGGER = Logger
-            .getLogger(MonitorApiImpl.class);
+            .getLogger(MonitorServiceImpl.class);
 
     @Override
     public JobsOfUser getJobsOfUser(String user,

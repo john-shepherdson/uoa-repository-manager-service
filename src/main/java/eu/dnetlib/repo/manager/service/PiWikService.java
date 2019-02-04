@@ -8,7 +8,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 
 
-public interface PiWikApi {
+public interface PiWikService {
 
     PiwikInfo getPiwikSiteForRepo(String repositoryId);
 

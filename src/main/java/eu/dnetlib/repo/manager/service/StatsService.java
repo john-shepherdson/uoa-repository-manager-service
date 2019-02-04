@@ -6,7 +6,7 @@ import org.json.JSONException;
 import java.util.Map;
 
 
-public interface StatsApi {
+public interface StatsService {
 
     Map<String, Object> getStatistics() throws JSONException, EndPointException;
 }

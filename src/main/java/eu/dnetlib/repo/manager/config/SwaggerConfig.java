@@ -1,9 +1,9 @@
 package eu.dnetlib.repo.manager.config;
 
-import eu.dnetlib.repo.manager.service.MonitorApi;
-import eu.dnetlib.repo.manager.service.PiWikApi;
-import eu.dnetlib.repo.manager.service.RepositoryApi;
-import eu.dnetlib.repo.manager.service.ValidatorApi;
+import eu.dnetlib.repo.manager.service.MonitorService;
+import eu.dnetlib.repo.manager.service.PiWikService;
+import eu.dnetlib.repo.manager.service.RepositoryService;
+import eu.dnetlib.repo.manager.service.ValidatorService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -27,10 +27,10 @@ import java.util.ArrayList;
 @EnableSwagger2
 @EnableWebMvc
 @ComponentScan(basePackageClasses = {
-        RepositoryApi.class,
-        MonitorApi.class,
-        ValidatorApi.class,
-        PiWikApi.class
+        RepositoryService.class,
+        MonitorService.class,
+        ValidatorService.class,
+        PiWikService.class
 })
 public class SwaggerConfig  {
 

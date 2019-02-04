@@ -1,6 +1,6 @@
 package eu.dnetlib.repo.manager.controllers;
 
-import eu.dnetlib.repo.manager.service.BrokerApiImpl;
+import eu.dnetlib.repo.manager.service.BrokerServiceImpl;
 import eu.dnetlib.repo.manager.shared.BrokerException;
 import eu.dnetlib.repo.manager.shared.Term;
 import eu.dnetlib.repo.manager.shared.broker.*;
@@ -23,7 +23,7 @@ import java.util.Map;
 public class BrokerController{
 
     @Autowired
-    BrokerApiImpl brokerApi;
+    BrokerServiceImpl brokerService;
 
 
     @RequestMapping(value = "/getDatasourcesOfUser" , method = RequestMethod.GET,
@@ -36,7 +36,7 @@ public class BrokerController{
                                            @ApiParam(value = "Include shared datasources", required = true , defaultValue = "false") String includeShared,
                                            @RequestParam("includeByOthers")
                                            @ApiParam(value = "Include datasources of other", required = true,defaultValue = "false") String includeByOthers) throws JSONException {
-        return brokerApi.getDatasourcesOfUser(user, includeShared, includeByOthers);
+        return brokerService.getDatasourcesOfUser(user, includeShared, includeByOthers);
     }
 
     @RequestMapping(value = "/getTopicsForDatasource/{datasourceName:.+}" ,
@@ -44,7 +44,7 @@ public class BrokerController{
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     List<BrowseEntry> getTopicsForDatasource(@PathVariable("datasourceName")  String datasourceName) throws BrokerException{
-        return brokerApi.getTopicsForDatasource(datasourceName);
+        return brokerService.getTopicsForDatasource(datasourceName);
     }
 
     @RequestMapping(value = "/advancedShowEvents/{page}/{size}" ,
@@ -55,7 +55,7 @@ public class BrokerController{
     EventsPage advancedShowEvents(@PathVariable("page") String page,
                                   @PathVariable("size") String size,
                                   @RequestBody AdvQueryObject advQueryObject) throws BrokerException, JSONException ,IOException{
-        return brokerApi.advancedShowEvents(page, size, advQueryObject);
+        return brokerService.advancedShowEvents(page, size, advQueryObject);
     }
 
     @RequestMapping(value = "/showEvents/{datasourceName:.+}/{topic}/{page}" ,
@@ -67,7 +67,7 @@ public class BrokerController{
                           @RequestParam("topic") String topic,
                           @RequestParam("page") String page,
                           @RequestParam("size") String size) throws BrokerException, JSONException{
-        return brokerApi.showEvents(datasourceName, topic, page, size);
+        return brokerService.showEvents(datasourceName, topic, page, size);
     }
 
     @RequestMapping(value = "/getSimpleSubscriptionsOfUser/{userEmail}" ,
@@ -76,7 +76,7 @@ public class BrokerController{
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
     Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser(@PathVariable("userEmail")  String userEmail) throws BrokerException{
-        return brokerApi.getSimpleSubscriptionsOfUser(userEmail);
+        return brokerService.getSimpleSubscriptionsOfUser(userEmail);
     }
 
     @RequestMapping(value = "/subscribe" , method = RequestMethod.POST,
@@ -85,7 +85,7 @@ public class BrokerController{
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER') ")
     Subscription subscribe(@RequestBody OpenaireSubscription obj) throws BrokerException{
-        return brokerApi.subscribe(obj);
+        return brokerService.subscribe(obj);
     }
 
     @RequestMapping(value = "/unsubscribe/{subscriptionId}" , method = RequestMethod.POST,
@@ -94,7 +94,7 @@ public class BrokerController{
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
     ResponseEntity<Object> unsubscribe(@PathVariable("subscriptionId") String subscriptionId) throws BrokerException{
-        return brokerApi.unsubscribe(subscriptionId);
+        return brokerService.unsubscribe(subscriptionId);
     }
 
     @RequestMapping(value = "/getSubscription/{subscriptionId}" , method = RequestMethod.GET,
@@ -102,7 +102,7 @@ public class BrokerController{
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
     Subscription getSubscription(@PathVariable("subscriptionId") String subscriptionId) throws BrokerException{
-        return brokerApi.getSubscription(subscriptionId);
+        return brokerService.getSubscription(subscriptionId);
     }
 
 
@@ -110,7 +110,7 @@ public class BrokerController{
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     Map<String, Term> getDnetTopics() throws BrokerException{
-        return brokerApi.getDnetTopics();
+        return brokerService.getDnetTopics();
     }
 
     @RequestMapping(value = "/getNotificationsBySubscriptionId/{subscriptionId}/{page}/{size}" , method = RequestMethod.GET
@@ -120,14 +120,14 @@ public class BrokerController{
     EventsPage getNotificationsBySubscriptionId(@PathVariable("subscriptionId") String subscriptionId,
                                                 @PathVariable("page") String page,
                                                 @PathVariable("size") String size) throws BrokerException{
-        return brokerApi.getNotificationsBySubscriptionId(subscriptionId, page, size);
+        return brokerService.getNotificationsBySubscriptionId(subscriptionId, page, size);
     }
 
     /*@RequestMapping(value = "/getSubscriptionsOfUser/{userEmail}" , method = RequestMethod.GET
             ,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody*/
     Map<String, List<Subscription>> getSubscriptionsOfUser(String userEmail) throws BrokerException{
-        return brokerApi.getSubscriptionsOfUser(userEmail);
+        return brokerService.getSubscriptionsOfUser(userEmail);
     }
 
 

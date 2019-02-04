@@ -2,7 +2,7 @@ package eu.dnetlib.repo.manager.controllers;
 
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
-import eu.dnetlib.repo.manager.service.MonitorApiImpl;
+import eu.dnetlib.repo.manager.service.MonitorServiceImpl;
 import eu.dnetlib.repo.manager.shared.JobsOfUser;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiParam;
@@ -22,7 +22,7 @@ public class MonitorController {
             .getLogger(MonitorController.class);
 
     @Autowired
-    MonitorApiImpl monitorApi;
+    MonitorServiceImpl monitorService;
 
     @RequestMapping(value = "/getJobsOfUser" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -38,7 +38,7 @@ public class MonitorController {
                                     @RequestParam("validationStatus") @ApiParam(value = "Equals to filter validation jobs", required = false) String validationStatus,
                                     @RequestParam("includeJobsTotal") @ApiParam(value = "Always true", required = true) String includeJobsTotal) throws JSONException, ValidatorServiceException {
 
-        return monitorApi.getJobsOfUser(user, jobType, offset, limit, dateFrom, dateTo, validationStatus, includeJobsTotal);
+        return monitorService.getJobsOfUser(user, jobType, offset, limit, dateFrom, dateTo, validationStatus, includeJobsTotal);
     }
 
     @RequestMapping(value = "/getJobsOfUserPerValidationStatus" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
@@ -47,14 +47,14 @@ public class MonitorController {
     public int getJobsOfUserPerValidationStatus(@RequestBody String user,
                                                 @RequestBody String jobType,
                                                 @RequestBody String validationStatus) throws JSONException {
-        return monitorApi.getJobsOfUserPerValidationStatus(user, jobType, validationStatus);
+        return monitorService.getJobsOfUserPerValidationStatus(user, jobType, validationStatus);
     }
 
     @RequestMapping(value = "/getJobSummary" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public StoredJob getJobSummary(@RequestBody String jobId,
                                    @RequestBody String groupBy) throws JSONException {
-        return monitorApi.getJobSummary(jobId, groupBy);
+        return monitorService.getJobSummary(jobId, groupBy);
     }
 
 }

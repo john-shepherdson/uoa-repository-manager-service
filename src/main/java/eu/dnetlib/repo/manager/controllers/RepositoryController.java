@@ -4,7 +4,7 @@ import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.repo.manager.domain.RepositorySnippet;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
-import eu.dnetlib.repo.manager.service.RepositoryApiImpl;
+import eu.dnetlib.repo.manager.service.RepositoryServiceImpl;
 import eu.dnetlib.repo.manager.shared.*;
 import io.swagger.annotations.Api;
 import org.json.JSONException;
@@ -24,12 +24,12 @@ import java.util.Map;
 public class RepositoryController {
 
     @Autowired
-    RepositoryApiImpl repositoryApi;
+    RepositoryServiceImpl repositoryService;
 
     @RequestMapping(value = "/getCountries", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Country[] getCountries() {
-        return repositoryApi.getCountries();
+        return repositoryService.getCountries();
     }
 
     @RequestMapping(value = "/getRepositoriesByCountry/{country}/{mode}", method = RequestMethod.GET,
@@ -38,7 +38,7 @@ public class RepositoryController {
     public List<RepositorySnippet> getRepositoriesByCountry(@PathVariable("country") String country,
                                                             @PathVariable("mode") String mode,
                                                             @RequestParam(value = "managed",required=false) Boolean managed) throws JSONException, IOException {
-        return repositoryApi.getRepositoriesByCountry(country, mode, managed);
+        return repositoryService.getRepositoriesByCountry(country, mode, managed);
     }
 
     @RequestMapping(value = "/getRepositoriesOfUser/{userEmail}/{page}/{size}",method = RequestMethod.GET,
@@ -48,28 +48,28 @@ public class RepositoryController {
     public List<Repository> getRepositoriesOfUser(@PathVariable("userEmail") String userEmail,
                                                   @PathVariable("page") String page,
                                                   @PathVariable("size") String size) throws JSONException {
-       return repositoryApi.getRepositoriesOfUser(userEmail, page, size);
+       return repositoryService.getRepositoriesOfUser(userEmail, page, size);
     }
 
     @RequestMapping(value = "/getRepositoryById/{id}", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Repository getRepositoryById(@PathVariable("id") String id) throws JSONException,ResourceNotFoundException {
-        return repositoryApi.getRepositoryById(id);
+        return repositoryService.getRepositoryById(id);
     }
 
     @RequestMapping(value = "/getRepositoryAggregations/{id}", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<AggregationDetails> getRepositoryAggregations(@PathVariable("id") String id) throws JSONException {
-        return repositoryApi.getRepositoryAggregations(id);
+        return repositoryService.getRepositoryAggregations(id);
     }
 
     @RequestMapping(value = "/getRepositoryAggregationsByYear/{id}", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Map<String, List<AggregationDetails>> getRepositoryAggregationsByYear(@PathVariable("id") String id) throws JSONException {
-        return repositoryApi.getRepositoryAggregationsByYear(id);
+        return repositoryService.getRepositoryAggregationsByYear(id);
     }
 
     @RequestMapping(value = "/getRepositoriesByName/{name:.+}/{page}/{size}/", method = RequestMethod.GET,
@@ -78,45 +78,45 @@ public class RepositoryController {
     public List<Repository> getRepositoriesByName(@PathVariable("name") String name,
                                                   @PathVariable("page") String page,
                                                   @PathVariable("size") String size) throws JSONException {
-        return repositoryApi.getRepositoriesByName(name, page, size);
+        return repositoryService.getRepositoriesByName(name, page, size);
     }
 
     @RequestMapping(value = "/getRepositoryInterface/{id}", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<RepositoryInterface> getRepositoryInterface(@PathVariable("id") String id) throws JSONException {
-        return repositoryApi.getRepositoryInterface(id);
+        return repositoryService.getRepositoryInterface(id);
     }
 
     @RequestMapping(value = "/addRepository", method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasRole('ROLE_USER') and #repository.registeredBy == authentication.userInfo.email")
+//    @PreAuthorize("hasRole('ROLE_USER') and #repository.registeredBy == authentication.userInfo.email")
     public Repository addRepository(@RequestParam("datatype") String datatype,
                                     @RequestBody Repository repository) throws Exception {
 
-        return repositoryApi.addRepository(datatype, repository);
+        return repositoryService.addRepository(datatype, repository);
     }
 
     @RequestMapping(value = "/getDnetCountries", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     List<String> getDnetCountries(){
-        return repositoryApi.getDnetCountries();
+        return repositoryService.getDnetCountries();
     }
 
     @RequestMapping(value = "/getTypologies", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     List<String> getTypologies(){
-        return repositoryApi.getTypologies();
+        return repositoryService.getTypologies();
     }
 
     @RequestMapping(value = "/getTimezones", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     List<Timezone> getTimezones(){
-        return repositoryApi.getTimezones();
+        return repositoryService.getTimezones();
     }
 
     @RequestMapping(value = "/updateRepository", method = RequestMethod.POST,
@@ -124,14 +124,14 @@ public class RepositoryController {
     @ResponseBody
     //@PreAuthorize("hasRole('ROLE_USER') and #repository.registeredBy == authentication.userInfo.email")
     public Repository updateRepository(@RequestBody Repository repository,Authentication authentication) throws Exception {
-        return repositoryApi.updateRepository(repository, authentication);
+        return repositoryService.updateRepository(repository, authentication);
     }
 
     @RequestMapping(value = "/deleteInterface/", method = RequestMethod.DELETE)
     @PreAuthorize("hasRole('ROLE_USER') and #registeredBy == authentication.userInfo.email")
     public void deleteRepositoryInterface(@RequestParam("id") String id ,
                                           @RequestParam("registeredBy") String registeredBy){
-        repositoryApi.deleteRepositoryInterface(id, registeredBy);
+        repositoryService.deleteRepositoryInterface(id, registeredBy);
     }
 
     @RequestMapping(value = "/addInterface", method = RequestMethod.POST,
@@ -142,7 +142,7 @@ public class RepositoryController {
                                                       @RequestParam("repoId") String repoId,
                                                       @RequestParam("registeredBy") String registeredBy,
                                                       @RequestBody RepositoryInterface repositoryInterface) throws JSONException,ResourceNotFoundException {
-        return repositoryApi.addRepositoryInterface(datatype, repoId, registeredBy, repositoryInterface);
+        return repositoryService.addRepositoryInterface(datatype, repoId, registeredBy, repositoryInterface);
     }
 
     @RequestMapping(value = "/getUrlsOfUserRepos/{user_email}/{page}/{size}/",method = RequestMethod.GET,
@@ -152,14 +152,14 @@ public class RepositoryController {
     public List<String> getUrlsOfUserRepos(@PathVariable("user_email") String userEmail,
                                            @PathVariable("page") String page,
                                            @PathVariable("size") String size) throws JSONException {
-        return repositoryApi.getUrlsOfUserRepos(userEmail, page, size);
+        return repositoryService.getUrlsOfUserRepos(userEmail, page, size);
     }
 
     @RequestMapping(value = "/getDatasourceVocabularies/{mode}",method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<String> getDatasourceVocabularies(@PathVariable("mode") String mode) {
-       return repositoryApi.getDatasourceVocabularies(mode);
+       return repositoryService.getDatasourceVocabularies(mode);
     }
 
     @RequestMapping(value = "/getCompatibilityClasses/{mode}",method = RequestMethod.GET,
@@ -167,28 +167,28 @@ public class RepositoryController {
     @ResponseBody
     public Map<String, String> getCompatibilityClasses(@PathVariable("mode") String mode)  {
 
-        return repositoryApi.getCompatibilityClasses(mode);
+        return repositoryService.getCompatibilityClasses(mode);
     }
 
     @RequestMapping(value = "/getDatasourceClasses/{mode}",method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Map<String, String> getDatasourceClasses(@PathVariable("mode") String mode)  {
-       return repositoryApi.getDatasourceClasses(mode);
+       return repositoryService.getDatasourceClasses(mode);
     }
 
     @RequestMapping(value = "/getMetricsInfoForRepository/{repoId}",method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public MetricsInfo getMetricsInfoForRepository(@PathVariable("repoId")  String repoId) throws RepositoryServiceException {
-        return repositoryApi.getMetricsInfoForRepository(repoId);
+        return repositoryService.getMetricsInfoForRepository(repoId);
     }
 
     @RequestMapping(value = "/getListLatestUpdate/{mode}",method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Map<String, String> getListLatestUpdate(@PathVariable("mode")  String mode) throws JSONException {
-        return repositoryApi.getListLatestUpdate(mode);
+        return repositoryService.getListLatestUpdate(mode);
     }
 
     @RequestMapping(value = "/updateRepositoryInterface", method = RequestMethod.POST,
@@ -198,6 +198,6 @@ public class RepositoryController {
     public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
                                                          @RequestParam("registeredBy") String registeredBy,
                                                          @RequestBody RepositoryInterface repositoryInterface) throws JSONException {
-        return repositoryApi.updateRepositoryInterface(repoId, registeredBy, repositoryInterface);
+        return repositoryService.updateRepositoryInterface(repoId, registeredBy, repositoryInterface);
     }
 }

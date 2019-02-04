@@ -4,7 +4,7 @@ import eu.dnetlib.usagestats.sushilite.domain.ReportResponseWrapper;
 import org.json.JSONException;
 
 
-public interface SushiliteApi {
+public interface SushiliteService {
 
 
     ReportResponseWrapper getReportResults(String page,

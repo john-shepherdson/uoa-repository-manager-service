@@ -13,7 +13,7 @@ import java.util.List;
 
 
 
-public interface ValidatorApi {
+public interface ValidatorService {
 
 
     JobForValidation submitJobForValidation(JobForValidation jobForValidation) throws ValidatorServiceException;

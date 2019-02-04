@@ -9,7 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 
-public interface MonitorApi {
+public interface MonitorService {
 
 
     JobsOfUser getJobsOfUser(String user,

@@ -2,33 +2,22 @@ package eu.dnetlib.repo.manager.controllers;
 
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
-import eu.dnetlib.repo.manager.service.ValidatorApiImpl;
-import eu.dnetlib.repo.manager.utils.OaiTools;
+import eu.dnetlib.repo.manager.service.ValidatorServiceImpl;
 import eu.dnetlib.repo.manager.shared.InterfaceInformation;
 import eu.dnetlib.repo.manager.shared.ValidationServiceException;
-import gr.uoa.di.driver.util.ServiceLocator;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.domain.functionality.validator.RuleSet;
-import eu.dnetlib.repo.manager.shared.Constants;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import eu.dnetlib.api.functionality.ValidatorService;
+
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiParam;
-import org.apache.log4j.Logger;
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
-
-import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
 
 
 @RestController
@@ -37,7 +26,7 @@ import javax.annotation.Resource;
 public class ValidatorController {
 
     @Autowired
-    ValidatorApiImpl validatorApi;
+    ValidatorServiceImpl validatorService;
 
     @RequestMapping(value = "/submitJobForValidation",method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -45,7 +34,7 @@ public class ValidatorController {
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER') and #jobForValidation.userEmail == authentication.userInfo.email")
     public JobForValidation submitJobForValidation(@RequestBody JobForValidation jobForValidation) throws ValidatorServiceException {
-        return validatorApi.submitJobForValidation(jobForValidation);
+        return validatorService.submitJobForValidation(jobForValidation);
     }
 
     @RequestMapping(value = "/reSubmitJobForValidation/{email}/{jobId}",method = RequestMethod.POST,
@@ -55,31 +44,31 @@ public class ValidatorController {
     @PreAuthorize("hasRole('ROLE_USER') and #email == authentication.userInfo.email")
     public ResponseEntity<Object> reSubmitJobForValidation(@PathVariable("email") String email,
                                                            @PathVariable("jobId") String jobId) throws JSONException, ValidatorServiceException {
-        return validatorApi.reSubmitJobForValidation(email, jobId);
+        return validatorService.reSubmitJobForValidation(email, jobId);
     }
 
     @RequestMapping(value = "/getRuleSets/{mode}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<RuleSet> getRuleSets(@PathVariable("mode") String mode) {
-        return validatorApi.getRuleSets(mode);
+        return validatorService.getRuleSets(mode);
     }
 
     @RequestMapping(value = "/getSetsOfRepository" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<String> getSetsOfRepository(@RequestParam(value = "url", required = true) String url) {
-        return validatorApi.getSetsOfRepository(url);
+        return validatorService.getSetsOfRepository(url);
     }
 
     @RequestMapping(value = "/identifyRepository" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public boolean identifyRepo(@RequestParam(value = "url", required = true) String url) {
-        return validatorApi.identifyRepo(url);
+        return validatorService.identifyRepo(url);
     }
 
     @RequestMapping(value = "/getRuleSet/{acronym}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public RuleSet getRuleSet(@PathVariable("acronym") String acronym) {
-        return validatorApi.getRuleSet(acronym);
+        return validatorService.getRuleSet(acronym);
     }
 
     @RequestMapping(value = "/getStoredJobsNew" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
@@ -94,19 +83,19 @@ public class ValidatorController {
                                             @RequestParam(value = "dateTo", required = false) @ApiParam(value = "Null value") String dateTo,
                                             @RequestParam("validationStatus") @ApiParam(value = "Equals to filter validation jobs", required = true) String validationStatus
                                             ) throws ValidatorServiceException {
-        return validatorApi.getStoredJobsNew(user, jobType, offset, limit, dateFrom, dateTo, validationStatus);
+        return validatorService.getStoredJobsNew(user, jobType, offset, limit, dateFrom, dateTo, validationStatus);
     }
 
     @RequestMapping(value = "/getStoredJobsTotalNumberNew" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public int getStoredJobsTotalNumberNew(String user, String jobType, String validationStatus) throws  ValidatorServiceException {
-        return validatorApi.getStoredJobsTotalNumberNew(user, jobType, validationStatus);
+        return validatorService.getStoredJobsTotalNumberNew(user, jobType, validationStatus);
     }
 
     @RequestMapping(value = "/getInterfaceInformation" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public InterfaceInformation getInterfaceInformation(@RequestParam(value = "baseUrl", required = true) String baseUrl) throws ValidationServiceException {
-        return validatorApi.getInterfaceInformation(baseUrl);
+        return validatorService.getInterfaceInformation(baseUrl);
     }
 
 

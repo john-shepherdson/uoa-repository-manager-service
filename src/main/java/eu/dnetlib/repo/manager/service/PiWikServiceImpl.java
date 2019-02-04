@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service("piwikService")
-public class PiWikApiImpl implements PiWikApi {
+public class PiWikServiceImpl implements PiWikService {
 
     @Qualifier("repomanager.dataSource")
     @Autowired
@@ -45,7 +45,7 @@ public class PiWikApiImpl implements PiWikApi {
     EmailUtils emailUtils;
 
     private static final Logger LOGGER = Logger
-            .getLogger(PiWikApiImpl.class);
+            .getLogger(PiWikServiceImpl.class);
 
     private final static String GET_PIWIK_SITE = "select repositoryid, siteid, authenticationtoken, creationdate, requestorname, requestoremail, validated, validationdate, comment, repositoryname, country from piwik_site where repositoryid = ?;";
 

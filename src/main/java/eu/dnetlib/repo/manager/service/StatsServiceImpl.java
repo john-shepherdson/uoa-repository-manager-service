@@ -10,25 +10,23 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.annotation.PostConstruct;
-import java.rmi.ServerError;
 import java.util.HashMap;
 import java.util.Map;
 
 @Service("statsService")
-public class StatsApiImpl implements StatsApi {
+public class StatsServiceImpl implements StatsService {
 
     private RestTemplate restTemplate = null;
 
     private HttpHeaders httpHeaders;
 
-    private static final Logger LOGGER = Logger.getLogger(RepositoryApiImpl.class);
+    private static final Logger LOGGER = Logger.getLogger(RepositoryServiceImpl.class);
 
     @Value("${search.api.baseAddress}")
     private String baseAddress;

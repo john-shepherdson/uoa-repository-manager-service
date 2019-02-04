@@ -283,6 +283,7 @@ public class Converter {
         jsonObject.put("identities",identities);
 
 
+        jsonObject.put("subjects","");
 
         //TODO check fields
        /* jsonObject.put("certificates",repository.getCertificates());

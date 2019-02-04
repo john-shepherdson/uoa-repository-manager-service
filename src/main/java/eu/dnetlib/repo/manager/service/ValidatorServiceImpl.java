@@ -1,6 +1,5 @@
 package eu.dnetlib.repo.manager.service;
 
-import eu.dnetlib.api.functionality.ValidatorService;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.domain.functionality.validator.RuleSet;
@@ -18,7 +17,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,30 +29,30 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 @Service("validatorService")
-public class ValidatorApiImpl implements ValidatorApi {
+public class ValidatorServiceImpl implements ValidatorService {
 
     @Autowired
-    private MonitorApiImpl monitorApi;
+    private MonitorServiceImpl monitorApi;
 
     @Resource(name = "validatorServiceLocator")
-    private ServiceLocator<ValidatorService> validatorServiceLocator;
+    private ServiceLocator<eu.dnetlib.api.functionality.ValidatorService> validatorServiceLocator;
 
-    private ValidatorService getValidationService() {
+    private eu.dnetlib.api.functionality.ValidatorService getValidationService() {
         return this.validatorServiceLocator.getService();
     }
 
-    public ServiceLocator<ValidatorService> getValidatorServiceLocator() {
+    public ServiceLocator<eu.dnetlib.api.functionality.ValidatorService> getValidatorServiceLocator() {
         return validatorServiceLocator;
     }
 
-    public void setValidatorServiceLocator(ServiceLocator<ValidatorService> validatorServiceLocator) {
+    public void setValidatorServiceLocator(ServiceLocator<eu.dnetlib.api.functionality.ValidatorService> validatorServiceLocator) {
         this.validatorServiceLocator = validatorServiceLocator;
     }
 
     private Map<String, List<RuleSet>> rulesetMap = new ConcurrentHashMap<String, List<RuleSet>>();
 
     private static final Logger LOGGER = Logger
-            .getLogger(ValidatorApiImpl.class);
+            .getLogger(ValidatorServiceImpl.class);
 
     @Autowired
     private EmailUtils emailUtils;

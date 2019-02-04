@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 
-public interface BrokerApi {
+public interface BrokerService {
 
     DatasourcesBroker getDatasourcesOfUser(String user, String includeShared, String includeByOthers) throws BrokerException, JSONException;
 

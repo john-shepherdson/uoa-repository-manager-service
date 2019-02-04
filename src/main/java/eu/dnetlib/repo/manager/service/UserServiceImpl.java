@@ -4,10 +4,8 @@ import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -16,10 +14,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service("userService")
-public class UserApiImpl implements UserApi {
+public class UserServiceImpl implements UserService {
 
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger
-            .getLogger(UserApiImpl.class);
+            .getLogger(UserServiceImpl.class);
 
     @Value("${oidc.issuer}")
     private String oidc_issuer;

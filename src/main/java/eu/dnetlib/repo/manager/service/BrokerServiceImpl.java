@@ -7,21 +7,15 @@ import eu.dnetlib.repo.manager.shared.BrokerException;
 import eu.dnetlib.repo.manager.shared.Term;
 import eu.dnetlib.repo.manager.shared.Tuple;
 import eu.dnetlib.repo.manager.shared.broker.*;
-import io.swagger.annotations.ApiParam;
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
@@ -34,10 +28,10 @@ import java.net.URL;
 import java.util.*;
 
 @Service("brokerService")
-public class BrokerApiImpl implements BrokerApi {
+public class BrokerServiceImpl implements BrokerService {
 
     @Autowired
-    private RepositoryApiImpl repoAPI;
+    private RepositoryServiceImpl repoAPI;
     @Value("${services.broker.url}:${services.broker.port}/${services.broker.api}${services.broker.openaire}")
     private String openairePath;
     @Value("${services.broker.url}:${services.broker.port}/${services.broker.api}")
@@ -46,7 +40,7 @@ public class BrokerApiImpl implements BrokerApi {
     private String topicsURL;
 
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger
-            .getLogger(BrokerApiImpl.class);
+            .getLogger(BrokerServiceImpl.class);
 
     private RestTemplate restTemplate = null;
 

@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service("sushiliteService")
-public class SushiliteApiImpl implements SushiliteApi {
+public class SushiliteServiceImpl implements SushiliteService {
 
 
     @Value("${services.repomanager.usagestats.sushiliteEndpoint}")
@@ -29,7 +29,7 @@ public class SushiliteApiImpl implements SushiliteApi {
     @Autowired
     private EmailUtils emailUtils;
 
-    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(SushiliteApiImpl.class);
+    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(SushiliteServiceImpl.class);
 
 
     @Override

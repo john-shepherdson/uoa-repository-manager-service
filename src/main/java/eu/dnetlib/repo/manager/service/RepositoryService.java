@@ -67,6 +67,6 @@ public interface RepositoryService {
 
     Map<String, String> getListLatestUpdate(String mode) throws RepositoryServiceException, JSONException;
 
-    RepositoryInterface updateRepositoryInterface(String repositoryId, String registeredBy, RepositoryInterface repositoryInterface) throws JSONException;
+    RepositoryInterface updateRepositoryInterface(String repositoryId, String registeredBy, RepositoryInterface repositoryInterface) throws Exception;
 
 }

@@ -2,6 +2,7 @@ package eu.dnetlib.repo.manager.utils;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.repo.manager.domain.RepositorySnippet;
@@ -225,65 +226,65 @@ public class Converter {
 
     public static String repositoryObjectToJson(Repository repository) throws JSONException, JsonProcessingException {
 
-        JSONObject jsonObject = new JSONObject();
+        HashMap<String,Object> repositoryMap = new HashMap<>();
+        ObjectMapper mapper = new ObjectMapper();
 
-        jsonObject.put("id",repository.getId());
-        jsonObject.put("openaireId",getOpenaireId(repository.getId()));
-        jsonObject.put("officialname",repository.getOfficialName());
-        jsonObject.put("englishname",repository.getEnglishName());
-        jsonObject.put("websiteurl",repository.getWebsiteUrl());
-        jsonObject.put("logourl",repository.getLogoUrl());
-        jsonObject.put("contactemail",repository.getContactEmail());
-        jsonObject.put("longitude",repository.getLongitude().toString());
-        jsonObject.put("latitude",repository.getLatitude().toString());
-        jsonObject.put("timezone",repository.getTimezone());
+        repositoryMap.put("id",repository.getId());
+        repositoryMap.put("openaireId",getOpenaireId(repository.getId()));
+        repositoryMap.put("officialname",repository.getOfficialName());
+        repositoryMap.put("englishname",repository.getEnglishName());
+        repositoryMap.put("websiteurl",repository.getWebsiteUrl());
+        repositoryMap.put("logourl",repository.getLogoUrl());
+        repositoryMap.put("contactemail",repository.getContactEmail());
+        repositoryMap.put("longitude",repository.getLongitude().toString());
+        repositoryMap.put("latitude",repository.getLatitude().toString());
+        repositoryMap.put("timezone",repository.getTimezone());
 
-        jsonObject.put("namespaceprefix",repository.getNamespacePrefix()!=null?repository.getNamespacePrefix():"");
-        jsonObject.put("languages",repository.getOdLanguages()!=null?repository.getOdLanguages():"");
+        repositoryMap.put("namespaceprefix",repository.getNamespacePrefix()!=null?repository.getNamespacePrefix():"");
+        repositoryMap.put("languages",repository.getOdLanguages()!=null?repository.getOdLanguages():"");
 
-        jsonObject.put("dateofcollection",repository.getDateOfCollection()!=null?convertDateToString(repository.getDateOfCollection()):"");
+        repositoryMap.put("dateofcollection",repository.getDateOfCollection()!=null?convertDateToString(repository.getDateOfCollection()):"");
 
         /*
         * typology -> platform
         * datasource class -> typology
         * */
-        jsonObject.put("typology",repository.getDatasourceClass());
-        jsonObject.put("platform",repository.getTypology());
+        repositoryMap.put("typology",repository.getDatasourceClass());
+        repositoryMap.put("platform",repository.getTypology());
 
-        jsonObject.put("dateofvalidation",repository.getDateOfCollection()!=null?convertDateToString(repository.getDateOfCollection()):"");
-        jsonObject.put("activationId",repository.getActivationId()!=null?repository.getActivationId():"");
+        repositoryMap.put("dateofvalidation",repository.getDateOfCollection()!=null?convertDateToString(repository.getDateOfCollection()):"");
+        repositoryMap.put("activationId",repository.getActivationId()!=null?repository.getActivationId():"");
 
-        jsonObject.put("description",repository.getDescription());
+        repositoryMap.put("description",repository.getDescription());
 
-        jsonObject.put("eissn",repository.getEissn()!=null?repository.getEissn():"");
-        jsonObject.put("issn",repository.getIssn()!=null?repository.getIssn():"");
-        jsonObject.put("lissn",repository.getLissn()!=null?repository.getLissn():"");
+        repositoryMap.put("eissn",repository.getEissn()!=null?repository.getEissn():"");
+        repositoryMap.put("issn",repository.getIssn()!=null?repository.getIssn():"");
+        repositoryMap.put("lissn",repository.getLissn()!=null?repository.getLissn():"");
 
-        jsonObject.put("registeredby",repository.getRegisteredBy());
+        repositoryMap.put("registeredby",repository.getRegisteredBy());
 
-        jsonObject.put("aggregator",repository.getAggregator()!=null?repository.getAggregator():"");
-        jsonObject.put("collectedfrom",repository.getCollectedFrom()!=null?repository.getCollectedFrom():"");
+        repositoryMap.put("aggregator",repository.getAggregator()!=null?repository.getAggregator():"");
+        repositoryMap.put("collectedfrom",repository.getCollectedFrom()!=null?repository.getCollectedFrom():"");
 
-        jsonObject.put("managed",repository.isRegistered());
+        repositoryMap.put("managed",repository.isRegistered());
 
-        JSONObject organization = new JSONObject();
+        Map<String,String> organization = new HashMap<>();
         organization.put("legalname",repository.getOrganization());
         organization.put("country",repository.getCountryCode());
         organization.put("legalshortname","");
         organization.put("websiteurl","");
         organization.put("logourl","");
 
-        JSONArray organizations = new JSONArray();
-        organizations.put(organization);
-        jsonObject.put("organizations",organizations);
+        List organizations = new ArrayList();
+        organizations.add(organization);
+        repositoryMap.put("organizations",organizations);
 
         //TODO check identitites
-        JSONArray identities = new JSONArray();
-        identities.put(identities);
-        jsonObject.put("identities",identities);
-
-
-        jsonObject.put("subjects","");
+        //Map<String,String> identity = new HashMap<>();
+        List identities = new ArrayList();
+//        identities.add(identities);
+        repositoryMap.put("identities",identities);
+        repositoryMap.put("subjects","");
 
         //TODO check fields
        /* jsonObject.put("certificates",repository.getCertificates());
@@ -305,8 +306,7 @@ public class Converter {
         //datasource.get("platform");
         //datasource.get("subjects");*/
 
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.writeValueAsString(jsonObject);
+        return mapper.writeValueAsString(repositoryMap);
     }
 
     public static String repositoryInterfaceObjectToJson(Repository repository,RepositoryInterface repositoryInterface) throws JSONException {

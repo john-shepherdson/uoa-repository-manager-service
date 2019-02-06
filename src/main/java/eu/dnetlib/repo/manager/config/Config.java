@@ -7,6 +7,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.session.data.redis.config.annotation.web.http.EnableRedisHttpSession;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.session.web.http.DefaultCookieSerializer;
@@ -16,8 +17,7 @@ import javax.annotation.PostConstruct;
 @Configuration
 @EnableRedisHttpSession
 @PropertySource(value = {"classpath:application.properties"} )
-@ComponentScan(basePackages = "eu.dnetlib.repo.manager.controllers")
-
+@ComponentScan(basePackages = "eu.dnetlib.repo.manager.*")
 public class Config {
 
     private static Logger LOGGER = Logger.getLogger(Config.class);

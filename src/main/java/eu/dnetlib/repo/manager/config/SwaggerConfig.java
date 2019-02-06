@@ -1,5 +1,6 @@
 package eu.dnetlib.repo.manager.config;
 
+import eu.dnetlib.repo.manager.controllers.*;
 import eu.dnetlib.repo.manager.service.MonitorService;
 import eu.dnetlib.repo.manager.service.PiWikService;
 import eu.dnetlib.repo.manager.service.RepositoryService;
@@ -27,11 +28,15 @@ import java.util.ArrayList;
 @EnableSwagger2
 @EnableWebMvc
 @ComponentScan(basePackageClasses = {
-        RepositoryService.class,
-        MonitorService.class,
-        ValidatorService.class,
-        PiWikService.class
-})
+        RepositoryController.class,
+        MonitorController.class,
+        ValidatorController.class,
+        PiWikController.class,
+        BrokerController.class,
+        StatsController.class,
+        UserController.class,
+        SushiliteController.class
+},basePackages = "eu.dnetlib.repo.manager.*")
 public class SwaggerConfig  {
 
     @Bean

@@ -9,8 +9,8 @@ import eu.dnetlib.domain.enabling.Vocabulary;
 import eu.dnetlib.repo.manager.domain.RepositorySnippet;
 import eu.dnetlib.repo.manager.domain.RequestFilter;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
-import eu.dnetlib.repo.manager.utils.Converter;
 import eu.dnetlib.repo.manager.shared.*;
+import eu.dnetlib.repo.manager.utils.Converter;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.log4j.Logger;
@@ -22,7 +22,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -69,6 +68,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
     @Autowired
     private EmailUtils emailUtils;
+
 
     private Map<String, Vocabulary> vocabularyMap = new ConcurrentHashMap<String, Vocabulary>();
 
@@ -489,18 +489,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .fromHttpUrl(baseAddress + "/ds/add/")
                 .build()
                 .encode();
-
-        
         String json_repository = Converter.repositoryObjectToJson(repository);
-
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.enable(SerializationFeature.INDENT_OUTPUT);
-        try {
-            LOGGER.debug(mapper.writeValueAsString(json_repository));
-        } catch (JsonProcessingException e) {
-            e.printStackTrace();
-        }
-
         HttpEntity<String> httpEntity = new HttpEntity <String> (json_repository,httpHeaders);
         ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(),HttpMethod.POST, httpEntity, ResponseEntity.class);
 
@@ -751,7 +740,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
                                                          @RequestParam("registeredBy") String registeredBy,
-                                                         @RequestBody RepositoryInterface repositoryInterface) throws JSONException {
+                                                         @RequestBody RepositoryInterface repositoryInterface) throws Exception {
 
         this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());
         this.updateCompliance(repoId,repositoryInterface.getId(),repositoryInterface.getCompliance());
@@ -759,14 +748,15 @@ public class RepositoryServiceImpl implements RepositoryService {
         return repositoryInterface;
     }
 
-    private void updateValidationSet(String repositoryId, String repositoryInterfaceId, String validationSet) {
+    private void updateValidationSet(String repositoryId, String repositoryInterfaceId, String validationSet) throws Exception {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/oaiset")
                 .queryParam("dsId",repositoryId)
                 .queryParam("apiId",repositoryInterfaceId)
                 .queryParam("oaiSet",validationSet)
                 .build().encode();
-        restTemplate.postForObject(uriComponents.toUri(),null,String.class);
+       restTemplate.exchange(uriComponents.toUri(),HttpMethod.POST, null, ResponseEntity.class);
+
     }
 
 

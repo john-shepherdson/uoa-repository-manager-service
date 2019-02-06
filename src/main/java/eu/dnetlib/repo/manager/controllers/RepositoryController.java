@@ -197,7 +197,7 @@ public class RepositoryController {
     @PreAuthorize("hasRole('ROLE_USER') and #registeredBy == authentication.userInfo.email")
     public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
                                                          @RequestParam("registeredBy") String registeredBy,
-                                                         @RequestBody RepositoryInterface repositoryInterface) throws JSONException {
+                                                         @RequestBody RepositoryInterface repositoryInterface) throws Exception {
         return repositoryService.updateRepositoryInterface(repoId, registeredBy, repositoryInterface);
     }
 }

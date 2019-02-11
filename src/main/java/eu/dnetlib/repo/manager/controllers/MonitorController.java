@@ -52,8 +52,8 @@ public class MonitorController {
 
     @RequestMapping(value = "/getJobSummary" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public StoredJob getJobSummary(@RequestBody String jobId,
-                                   @RequestBody String groupBy) throws JSONException {
+    public StoredJob getJobSummary(@RequestParam String jobId,
+                                   @RequestParam String groupBy) throws JSONException {
         return monitorService.getJobSummary(jobId, groupBy);
     }
 

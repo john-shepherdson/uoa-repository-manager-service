@@ -281,6 +281,9 @@ public class RepositoryServiceImpl implements RepositoryService {
         try {
             String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
             JSONObject repository = new JSONObject(rs);
+
+            if(repository.getJSONArray("datasourceInfo").length() == 0)
+                return aggregationHistory;
             aggregationHistory.addAll(Converter.getAggregationHistoryFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
             return aggregationHistory.size() == 0? aggregationHistory : aggregationHistory.stream()
                                                     .sorted(Comparator.comparing(AggregationDetails::getDate).reversed())
@@ -306,6 +309,10 @@ public class RepositoryServiceImpl implements RepositoryService {
         try {
             String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
             JSONObject repository = new JSONObject(rs);
+
+            if(repository.getJSONArray("datasourceInfo").length() == 0)
+                return aggregationByYear;
+
             aggregationHistory.addAll(Converter.getAggregationHistoryFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
             return aggregationHistory.size() == 0? aggregationByYear:createYearMap(aggregationHistory);
 

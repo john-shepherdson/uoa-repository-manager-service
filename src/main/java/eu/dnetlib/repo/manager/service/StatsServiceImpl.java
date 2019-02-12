@@ -96,8 +96,8 @@ public class StatsServiceImpl implements StatsService {
         stats.put("software",software);
         stats.put("lastYearUsagestats", lastYearUsagestats != null ? lastYearUsagestats.toString() : null);
 
-        Integer usagestats = getUsageStatsTotal();
-        stats.put("usagestats",usagestats);
+//        Integer usagestats = getUsageStatsTotal();
+        stats.put("usagestats","N/A");
         return stats;
     }
 

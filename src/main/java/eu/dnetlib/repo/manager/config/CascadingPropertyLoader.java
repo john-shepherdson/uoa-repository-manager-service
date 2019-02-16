@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.service.config;
+package eu.dnetlib.repo.manager.config;
 
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;

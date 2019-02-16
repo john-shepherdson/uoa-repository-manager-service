@@ -2,6 +2,8 @@ package eu.dnetlib.repo.manager.shared.broker;
 
 import com.google.gwt.user.client.rpc.IsSerializable;
 
+import java.util.Date;
+
 /**
  * Created by stefanos on 10-Mar-17.
  */
@@ -11,6 +13,8 @@ public class SimpleSubscriptionDesc implements IsSerializable {
     private String datasource;
     private String topic;
     private long count;
+    private Date creationDate;
+    private Date lastNotificationDate;
 
     public SimpleSubscriptionDesc() {
     }
@@ -54,4 +58,19 @@ public class SimpleSubscriptionDesc implements IsSerializable {
         this.count = count;
     }
 
+    public Date getCreationDate() {
+        return creationDate;
+    }
+
+    public void setCreationDate(Date creationDate) {
+        this.creationDate = creationDate;
+    }
+
+    public Date getLastNotificationDate() {
+        return lastNotificationDate;
+    }
+
+    public void setLastNotificationDate(Date lastNotificationDate) {
+        this.lastNotificationDate = lastNotificationDate;
+    }
 }

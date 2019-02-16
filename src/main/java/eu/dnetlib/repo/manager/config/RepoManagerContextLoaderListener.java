@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.service.config;
+package eu.dnetlib.repo.manager.config;
 
 import org.apache.commons.lang.ArrayUtils;
 import org.apache.log4j.Logger;
@@ -32,7 +32,7 @@ public class RepoManagerContextLoaderListener extends ContextLoaderListener {
 		String repoMode = props.getProperty("services.validator.mode.repo");
 		String userMode = props.getProperty("services.validator.mode.user");
 		Boolean standaloneMode = Boolean.parseBoolean(props.getProperty("services.validator.mode.standalone"));
-		
+
 		logger.info("User mode: " + userMode);
 		logger.info("Repo mode: " + repoMode);
 		logger.info("Standalone mode: " + standaloneMode);
@@ -77,7 +77,7 @@ public class RepoManagerContextLoaderListener extends ContextLoaderListener {
 				"classpath*:/gr/uoa/di/driver/app/springContext-commons.xml",
 				"classpath*:/gr/uoa/di/driver/app/springContext-registrator.xml"
 		};
-		
+
 		if (standaloneMode) {
 			logger.debug("Loading contexts for standalone mode");
 			ctx.setConfigLocations((String[])ArrayUtils.addAll(springContextCore,springContextForStandalone));
@@ -85,22 +85,22 @@ public class RepoManagerContextLoaderListener extends ContextLoaderListener {
 			logger.debug("Loading contexts for dnet");
 			ctx.setConfigLocations((String[])ArrayUtils.addAll(springContextCore,springContextForIS));
 		}
-		
+
 		ctx.refresh();
-		
+
 		logger.debug("done");
-		
+
 		return ctx;
-	}	
-	
+	}
+
 	private Properties loadProperties() {
 		ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext(new String[] {
 				"classpath*:/eu/dnetlib/repo/manager/server/config/springContext-repo-manager-config.xml"
 		});
-		
+
 		CascadingPropertyLoader pLoader = (CascadingPropertyLoader) ctx.getBean("propertyLoader");
 		Properties props = pLoader.getProperties();
-		
+
 		ctx.destroy();
 		ctx.close();
 		return props;

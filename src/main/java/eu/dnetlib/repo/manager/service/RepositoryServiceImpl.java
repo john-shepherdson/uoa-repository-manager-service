@@ -46,7 +46,8 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Value("${api.baseAddress}")
     private String baseAddress;
 
-    private RestTemplate restTemplate = null;
+    @Autowired
+    RestTemplate restTemplate;
 
     private HttpHeaders httpHeaders;
 
@@ -116,11 +117,6 @@ public class RepositoryServiceImpl implements RepositoryService {
         LOGGER.debug("Initialization method of repository api!");
         LOGGER.debug("Updated version!");
 
-        restTemplate = new RestTemplate();
-        restTemplate.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
-
-        httpHeaders = new HttpHeaders();
-        httpHeaders.set("Content-Type", "application/json;charset=UTF-8");
 
         for (String vocName : vocabularyNames) {
             vocabularyMap.put(vocName, vocabularyLoader.getVocabulary(vocName, Locale.ENGLISH, Locale.ROOT));

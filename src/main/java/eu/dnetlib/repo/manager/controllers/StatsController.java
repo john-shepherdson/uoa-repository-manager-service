@@ -23,7 +23,7 @@ public class StatsController {
     @RequestMapping(value = "/getStatistics" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public Map<String, Object> getStatistics() throws JSONException {
+    public Map getStatistics() throws JSONException {
        return statsService.getStatistics();
     }
 }

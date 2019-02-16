@@ -42,7 +42,8 @@ public class BrokerServiceImpl implements BrokerService {
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger
             .getLogger(BrokerServiceImpl.class);
 
-    private RestTemplate restTemplate = null;
+    @Autowired
+    RestTemplate restTemplate ;
 
     private HttpHeaders httpHeaders;
 
@@ -53,9 +54,6 @@ public class BrokerServiceImpl implements BrokerService {
 
     @PostConstruct
     private void initDnetTopicsMap() {
-
-        restTemplate = new RestTemplate();
-        restTemplate.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
 
         httpHeaders = new HttpHeaders();
         httpHeaders.set("Content-Type", "application/json");

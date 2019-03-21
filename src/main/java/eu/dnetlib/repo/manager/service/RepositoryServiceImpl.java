@@ -118,7 +118,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         LOGGER.debug("Updated version!");
 
         httpHeaders = new HttpHeaders();
-        httpHeaders.set("Content-Type", "application/json");
+        httpHeaders.setContentType(MediaType.APPLICATION_JSON_UTF8);
 
         for (String vocName : vocabularyNames) {
             vocabularyMap.put(vocName, vocabularyLoader.getVocabulary(vocName, Locale.ENGLISH, Locale.ROOT));

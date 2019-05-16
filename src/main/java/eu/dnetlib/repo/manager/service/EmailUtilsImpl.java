@@ -44,6 +44,9 @@ public class EmailUtilsImpl implements EmailUtils {
     @Value("${services.repomanager.usagestats.adminEmail}")
     private String usageStatsAdminEmail;
 
+    @Value("${services.provide.adminEmail}")
+    private String provideAdminEmail;
+
 
     @PostConstruct
     public void init(){
@@ -191,7 +194,33 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendUserRegistrationEmail(Repository repository, Authentication authentication) throws Exception{
+    public void sendAdminRegistrationEmail(Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE content provider registration request started for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+
+            String message = "Dear administrator" + ",\n" +
+                    "\n" +
+                    "We received a request to register the " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "]" +
+                    " to the OpenAIRE compliant list of content providers. " +
+                    "A validation process against the OpenAIRE guidelines compatibility " +
+                    "has been started. You will be informed in another message once the process is finished." +
+                    "\n\n" +
+                    "Please do not reply to this message\n" +
+                    "This message has been generated automatically.\n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to the administrator", e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendUserRegistrationEmail(Repository repository, Authentication authentication) throws Exception {
         try {
             String subject = "OpenAIRE content provider registration request started for " +
                     repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
@@ -199,12 +228,12 @@ public class EmailUtilsImpl implements EmailUtils {
             String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
                     "\n" +
                     "We received a request to register the " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "]" +
-                    " to the OpenAIRE compliant list of content providers.\n " +
+                    " to the OpenAIRE compliant list of content providers. " +
                     "A validation process against the OpenAIRE guidelines compatibility " +
                     "has been started. You will be informed in another message once the process is finished." +
-                    "\n" +
-                    "Please do not reply to this message.\n" +
-                    "This message has been generated automatically.\n" +
+                    "\n\n" +
+                    "Please do not reply to this message\n" +
+                    "This message has been generated automatically.\n\n" +
                     "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
@@ -218,6 +247,29 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
+    public void sendAdminUpdateRepositoryEmail(Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE content provider update request started for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+
+            String message = "Dear administrator" + ",\n" +
+                    "\n" +
+                    "We received a request to update the " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "]." +
+                    "A new iteration process of the validation against the OpenAIRE guidelines compatibility has been started.\n\n" +
+                    "Please do not reply to this message\n" +
+                    "This message has been generated automatically.\n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to the administrator", e);
+            throw e;
+        }
+    }
+
+    @Override
     public void sendUserUpdateRepositoryEmail(Repository repository, Authentication authentication) throws Exception {
         try {
             String subject = "OpenAIRE content provider update request started for " +
@@ -225,10 +277,10 @@ public class EmailUtilsImpl implements EmailUtils {
 
             String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
                     "\n" +
-                    "We received a request to update the " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "].\n" +
-                    "A new iteration process of the validation against the OpenAIRE guidelines compatibility has been started.\n" +
-                    "Please do not reply to this message.\n" +
-                    "This message has been generated automatically.\n" +
+                    "We received a request to update the " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "]." +
+                    "A new iteration process of the validation against the OpenAIRE guidelines compatibility has been started.\n\n" +
+                    "Please do not reply to this message\n" +
+                    "This message has been generated automatically.\n\n" +
                     "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";

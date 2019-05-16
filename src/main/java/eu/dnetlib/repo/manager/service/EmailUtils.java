@@ -18,7 +18,11 @@ public interface EmailUtils {
 
     void sendUserMetricsEnabled(PiwikInfo piwikInfo) throws Exception;
 
+    void sendAdminRegistrationEmail(Repository repository, Authentication authentication) throws Exception;
+
     void sendUserRegistrationEmail(Repository repository, Authentication authentication) throws Exception;
+
+    void sendAdminUpdateRepositoryEmail(Repository repository, Authentication authentication) throws Exception;
 
     void sendUserUpdateRepositoryEmail(Repository repository, Authentication authentication) throws Exception;
 

@@ -32,6 +32,10 @@ public interface RepositoryService {
                                            String page,
                                            String size) throws JSONException;
 
+    List<RepositorySnippet> searchRegisteredRepositories(String country, String typology, String englishName,
+                                                                String officialName, String requestSortBy, String order,
+                                                                int page, int pageSize) throws Exception;
+
     List<RepositoryInterface> getRepositoryInterface(String id) throws JSONException;
 
     Repository addRepository(String datatype, Repository repository) throws Exception;

@@ -3,15 +3,18 @@ package eu.dnetlib.repo.manager.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.enabling.Vocabulary;
+import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.repo.manager.domain.RepositorySnippet;
 import eu.dnetlib.repo.manager.domain.RequestFilter;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.shared.*;
 import eu.dnetlib.repo.manager.utils.Converter;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
+import gr.uoa.di.driver.xml.repository.INTERFACE;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -46,6 +49,9 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Value("${api.baseAddress}")
     private String baseAddress;
 
+    @Value("${services.repo-manager.adminEmail}")
+    private String adminEmail;
+
     @Autowired
     RestTemplate restTemplate;
 
@@ -69,6 +75,9 @@ public class RepositoryServiceImpl implements RepositoryService {
 
     @Autowired
     private EmailUtils emailUtils;
+
+    @Autowired
+    ValidatorService validatorService;
 
 
     private Map<String, Vocabulary> vocabularyMap = new ConcurrentHashMap<String, Vocabulary>();
@@ -186,8 +195,35 @@ public class RepositoryServiceImpl implements RepositoryService {
 //            emailUtils.reportException(e);
             throw e;
         }
+    }
 
+    public List<RepositorySnippet> searchRegisteredRepositories(String country, String typology, String englishName,
+            String officialName, String requestSortBy, String order, int page, int pageSize) throws Exception {
 
+        LOGGER.debug("Searching registered repositories");
+
+        List<RepositorySnippet> resultSet = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
+
+        UriComponents uriComponents = searchRegisteredDatasource(requestSortBy, order, Integer.toString(page), Integer.toString(pageSize));
+
+        RequestFilter requestFilter = new RequestFilter();
+        requestFilter.setCountry(country);
+        requestFilter.setTypology(typology);
+        requestFilter.setOfficialname(officialName);
+        requestFilter.setEnglishname(englishName);
+
+        try {
+            String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+            JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
+
+            resultSet.addAll(mapper.readValue(String.valueOf(jsonArray),  mapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class)));
+
+             return resultSet;
+        }catch (Exception e){
+            LOGGER.error("Error searching registered datasources" , e);
+            throw e;
+        }
     }
 
     private Repository updateRepositoryInfo(Repository r) throws JSONException {
@@ -552,6 +588,38 @@ public class RepositoryServiceImpl implements RepositoryService {
         }
     }
 
+    @Override
+    public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
+                                                         @RequestParam("registeredBy") String registeredBy,
+                                                         @RequestBody RepositoryInterface repositoryInterface) throws Exception {
+
+        this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());
+        this.updateCompliance(repoId,repositoryInterface.getId(),repositoryInterface.getCompliance());
+        this.updateValidationSet(repoId,repositoryInterface.getId(),repositoryInterface.getAccessSet());
+        return repositoryInterface;
+    }
+
+    private void submitInterfaceValidation(Repository repo, String repoType, String userEmail, RepositoryInterface iFace) throws ValidatorServiceException {
+        JobForValidation job = new JobForValidation();
+
+        job.setActivationId(UUID.randomUUID().toString());
+        job.setAdminEmails(Collections.singletonList(this.adminEmail));
+        job.setBaseUrl(iFace.getBaseUrl());
+        job.setDatasourceId(repo.getId());
+        job.setDesiredCompatibilityLevel(iFace.getDesiredCompatibilityLevel());
+        job.setInterfaceId(iFace.getId());
+//        job.setInterfaceIdOld(null);
+        job.setOfficialName(repo.getOfficialName());
+        job.setRepoType(repoType);
+        job.setUserEmail(userEmail);
+        job.setValidationSet(iFace.getAccessSet());
+        job.setRecords(-1);
+        job.setRegistration(true);
+        job.setUpdateExisting(false);
+
+        this.validatorService.submitJobForValidation(job);
+    }
+
     private RepositoryInterface createRepositoryInterface(Repository repo, RepositoryInterface iFace, String datatype) {
 
         iFace.setContentDescription("metadata");
@@ -752,17 +820,6 @@ public class RepositoryServiceImpl implements RepositoryService {
             return Collections.singletonMap("lastCollectionDate", getRepositoryInterface("openaire____::"+mode).get(1).getLastCollectionDate());
     }
 
-    @Override
-    public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
-                                                         @RequestParam("registeredBy") String registeredBy,
-                                                         @RequestBody RepositoryInterface repositoryInterface) throws Exception {
-
-        this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());
-        this.updateCompliance(repoId,repositoryInterface.getId(),repositoryInterface.getCompliance());
-        this.updateValidationSet(repoId,repositoryInterface.getId(),repositoryInterface.getAccessSet());
-        return repositoryInterface;
-    }
-
     private void updateValidationSet(String repositoryId, String repositoryInterfaceId, String validationSet) throws Exception {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/oaiset")
@@ -847,6 +904,16 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .path("/{page}/{size}/")
                 .queryParam("requestSortBy","officialname")
                 .queryParam("order","ASCENDING")
+                .build().expand(page, size).encode();
+    }
+
+    private UriComponents searchRegisteredDatasource(String requestSortBy, String order, String page,String size){
+
+        return UriComponentsBuilder
+                .fromHttpUrl(baseAddress + "/ds/searchregistered/")
+                .path("/{page}/{size}/")
+                .queryParam("requestSortBy",requestSortBy)
+                .queryParam("order",order)
                 .build().expand(page, size).encode();
     }
 

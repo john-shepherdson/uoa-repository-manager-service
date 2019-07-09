@@ -10,7 +10,10 @@ public class RequestFilter{
     private String country = null;
     private String id = null;
     private String officialname = null;
+    private String englishname = null;
     private String collectedfrom = null;
+
+
 
 
     public RequestFilter() {
@@ -63,5 +66,13 @@ public class RequestFilter{
 
     public void setCollectedfrom(String collectedfrom) {
         this.collectedfrom = collectedfrom;
+    }
+
+    public String getEnglishname() {
+        return englishname;
+    }
+
+    public void setEnglishname(String englishname) {
+        this.englishname = englishname;
     }
 }

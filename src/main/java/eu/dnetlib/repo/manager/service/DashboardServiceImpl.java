@@ -10,11 +10,14 @@ import eu.dnetlib.repo.manager.shared.broker.BrowseEntry;
 import org.apache.log4j.Logger;
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import javax.xml.ws.ServiceMode;
 import java.util.ArrayList;
 import java.util.List;
 
+@Service("dashboardService")
 public class DashboardServiceImpl implements DashboardService {
 
     private static final Logger logger = Logger.getLogger(DashboardServiceImpl.class);

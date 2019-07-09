@@ -8,8 +8,10 @@ public class RepositorySnippet implements IsSerializable {
     private String officialname;
     private String englishname;
     private String websiteurl;
+    private String typology;
     private String registeredby;
-
+    private Organization[] organizations;
+    private String registrationdate;
 
     public RepositorySnippet() {}
 
@@ -51,5 +53,29 @@ public class RepositorySnippet implements IsSerializable {
 
     public void setRegisteredby(String registeredby) {
         this.registeredby = registeredby;
+    }
+
+    public String getTypology() {
+        return typology;
+    }
+
+    public void setTypology(String typology) {
+        this.typology = typology;
+    }
+
+    public Organization[] getOrganizations() {
+        return organizations;
+    }
+
+    public void setOrganizations(Organization[] organizations) {
+        this.organizations = organizations;
+    }
+
+    public String getRegistrationdate() {
+        return registrationdate;
+    }
+
+    public void setRegistrationdate(String registrationdate) {
+        this.registrationdate = registrationdate;
     }
 }

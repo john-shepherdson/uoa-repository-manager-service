@@ -56,13 +56,13 @@ public class RepositoryController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public List<RepositorySnippet> searchRegisteredRepositories(@RequestParam("country") String country,
-                                                                @RequestParam("typology") String typology,
-                                                                @RequestParam("englishName") String englishName,
-                                                                @RequestParam("officialName") String officialName,
+    public List<RepositorySnippet> searchRegisteredRepositories(@RequestParam(name="country", required=false) String country,
+                                                                @RequestParam(name="typology", required=false) String typology,
+                                                                @RequestParam(name="englishName", required=false) String englishName,
+                                                                @RequestParam(name="officialName", required=false) String officialName,
                                                                 @RequestParam("requestSortBy") String requestSortBy,
                                                                 @RequestParam("order") String order,
-                                                                @PathVariable("page)") int page,
+                                                                @PathVariable("page") int page,
                                                                 @PathVariable("size") int pageSize) throws Exception {
 
         return repositoryService.searchRegisteredRepositories(country, typology, englishName, officialName, requestSortBy, order, page, pageSize);

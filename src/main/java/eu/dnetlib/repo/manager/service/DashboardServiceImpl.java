@@ -38,6 +38,8 @@ public class DashboardServiceImpl implements DashboardService {
 
         List<RepositorySummaryInfo> repositorySummaryInfoList = new ArrayList<>();
 
+try {
+
         List<Repository> repositoriesOfUser = repositoryService.getRepositoriesOfUser(userEmail, page, size);
         for(Repository repository: repositoriesOfUser) {
 
@@ -81,6 +83,11 @@ public class DashboardServiceImpl implements DashboardService {
 
             repositorySummaryInfoList.add(repositorySummaryInfo);
         }
+
+} catch (Exception e) {
+	logger.error("Something baad happened!", e);
+	e.printStackTrace();
+}
 
         return repositorySummaryInfoList;
     }

@@ -368,11 +368,16 @@ public class Converter {
     }
 
     public static List<AggregationDetails> getAggregationHistoryFromJson(JSONObject datasourceInfo) throws JSONException {
-
-        JSONArray rs = new JSONArray(datasourceInfo.get("aggregationHistory").toString());
+        JSONArray rs;
         List<AggregationDetails> aggregationDetailsList = new ArrayList<>();
-        for(int i=0;i<rs.length();i++)
-            aggregationDetailsList.add(jsonToAggregationDetails(rs.getJSONObject(i)));
+
+        if (datasourceInfo.get("aggregationHistory") != null && !datasourceInfo.get("aggregationHistory").toString().equals("null")) {
+            rs = new JSONArray(datasourceInfo.get("aggregationHistory").toString());
+
+            for (int i = 0; i < rs.length(); i++)
+                aggregationDetailsList.add(jsonToAggregationDetails(rs.getJSONObject(i)));
+        }
+
         return aggregationDetailsList;
     }
 

@@ -14,6 +14,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import javax.ws.rs.Path;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +50,22 @@ public class RepositoryController {
                                                   @PathVariable("page") String page,
                                                   @PathVariable("size") String size) throws JSONException {
        return repositoryService.getRepositoriesOfUser(userEmail, page, size);
+    }
+
+    @RequestMapping(value = "/searchRegisteredRepositories/{page}/{size}",method = RequestMethod.GET,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_PROVIDE_ADMIN')")
+    public List<RepositorySnippet> searchRegisteredRepositories(@RequestParam(name="country", required=false) String country,
+                                                                @RequestParam(name="typology", required=false) String typology,
+                                                                @RequestParam(name="englishName", required=false) String englishName,
+                                                                @RequestParam(name="officialName", required=false) String officialName,
+                                                                @RequestParam("requestSortBy") String requestSortBy,
+                                                                @RequestParam("order") String order,
+                                                                @PathVariable("page") int page,
+                                                                @PathVariable("size") int pageSize) throws Exception {
+
+        return repositoryService.searchRegisteredRepositories(country, typology, englishName, officialName, requestSortBy, order, page, pageSize);
     }
 
     @RequestMapping(value = "/getRepositoryById/{id}", method = RequestMethod.GET,

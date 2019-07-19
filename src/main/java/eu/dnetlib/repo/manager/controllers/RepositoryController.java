@@ -55,7 +55,7 @@ public class RepositoryController {
     @RequestMapping(value = "/searchRegisteredRepositories/{page}/{size}",method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_PROVIDE_ADMIN')")
     public List<RepositorySnippet> searchRegisteredRepositories(@RequestParam(name="country", required=false) String country,
                                                                 @RequestParam(name="typology", required=false) String typology,
                                                                 @RequestParam(name="englishName", required=false) String englishName,

@@ -1,6 +1,8 @@
 package eu.dnetlib.repo.manager.controllers;
 
 import eu.dnetlib.domain.data.PiwikInfo;
+import eu.dnetlib.repo.manager.domain.OrderByField;
+import eu.dnetlib.repo.manager.domain.OrderByType;
 import eu.dnetlib.repo.manager.service.PiWikServiceImpl;
 import eu.dnetlib.repo.manager.shared.RepositoryServiceException;
 import io.swagger.annotations.Api;
@@ -18,7 +20,7 @@ import java.util.List;
 public class PiWikController {
 
     @Autowired
-    PiWikServiceImpl piWikService;
+    private PiWikServiceImpl piWikService;
 
 
     @RequestMapping(value = "/getPiwikSiteForRepo/{repositoryId}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
@@ -35,8 +37,15 @@ public class PiWikController {
     }
 
     @RequestMapping(value = "/getPiwikSitesForRepos" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
-    List<PiwikInfo> getPiwikSitesForRepos(){
-        return piWikService.getPiwikSitesForRepos();
+    public List<PiwikInfo> getPiwikSitesForRepos(
+            @RequestParam(value = "from",required=false,defaultValue = "0") int from,
+            @RequestParam(value = "quantity",required=false,defaultValue = "100") int quantity,
+            @RequestParam(value = "order",required=false,defaultValue = "ASC") OrderByType orderType,
+            @RequestParam(value = "orderField", required = false, defaultValue = "REPOSITORY_NAME") OrderByField orderField,
+            @RequestParam(value = "searchField", required = false, defaultValue = "") String searchField
+
+    ){
+        return piWikService.getPiwikSitesForRepos(orderField,orderType,from,quantity,searchField);
     }
 
     @RequestMapping(value = "/approvePiwikSite/{repositoryId}" , method = RequestMethod.GET)
@@ -48,7 +57,7 @@ public class PiWikController {
 
     @RequestMapping(value = "/getOpenaireId/{repositoryId}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    String getOpenaireId(String repositoryid){
+    public String getOpenaireId(String repositoryid){
         return piWikService.getOpenaireId(repositoryid);
     }
 

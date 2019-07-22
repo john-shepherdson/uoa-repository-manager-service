@@ -2,6 +2,9 @@ package eu.dnetlib.repo.manager.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.PiwikInfo;
+import eu.dnetlib.domain.data.Repository;
+import eu.dnetlib.repo.manager.domain.OrderByField;
+import eu.dnetlib.repo.manager.domain.OrderByType;
 import eu.dnetlib.repo.manager.shared.RepositoryServiceException;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.log4j.Logger;
@@ -12,8 +15,11 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.PreparedStatementSetter;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,9 +30,13 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.sql.Types;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service("piwikService")
 public class PiWikServiceImpl implements PiWikService {
@@ -41,6 +51,9 @@ public class PiWikServiceImpl implements PiWikService {
 
 
     @Autowired
+    private RepositoryService repositoryService;
+
+    @Autowired
     @Qualifier("emailUtils")
     EmailUtils emailUtils;
 
@@ -51,7 +64,7 @@ public class PiWikServiceImpl implements PiWikService {
 
     private final static String INSERT_PIWIK_INFO = "insert into piwik_site (repositoryid, siteid, creationdate, requestorname, requestoremail, validated, repositoryname, country, authenticationtoken) values (?, ?, now(), ?, ?, ?, ?, ?, ?)";
 
-    private final static String GET_PIWIK_SITES = "select repositoryid, siteid, authenticationtoken, creationdate, requestorname, requestoremail, validated, validationdate, comment, repositoryname, country from piwik_site order by repositoryname";
+    private final static String GET_PIWIK_SITES = "select repositoryid, siteid, authenticationtoken, creationdate, requestorname, requestoremail, validated, validationdate, comment, repositoryname, country from piwik_site ";
 
     private final static String APPROVE_PIWIK_SITE = "update piwik_site set validated=true, validationdate=now() where repositoryid = ?;";
 
@@ -63,7 +76,7 @@ public class PiWikServiceImpl implements PiWikService {
 
 
     @Override
-    public PiwikInfo getPiwikSiteForRepo(@PathVariable("repositoryId") String repositoryId) {
+    public PiwikInfo getPiwikSiteForRepo(String repositoryId) {
         try{
             return new JdbcTemplate(dataSource).queryForObject(GET_PIWIK_SITE, new String[]{repositoryId}, new int[]{Types.VARCHAR}, piwikRowMapper);
         }catch (EmptyResultDataAccessException e){
@@ -73,7 +86,7 @@ public class PiWikServiceImpl implements PiWikService {
 
     @Override
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_PROVIDE_ADMIN') or (hasRole('ROLE_USER') and #piwikInfo.requestorEmail == authentication.userInfo.email)")
-    public PiwikInfo savePiwikInfo(@RequestBody PiwikInfo piwikInfo) {
+    public PiwikInfo savePiwikInfo(PiwikInfo piwikInfo) {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         jdbcTemplate.update(INSERT_PIWIK_INFO, new Object[]{piwikInfo.getRepositoryId(), piwikInfo.getSiteId(), piwikInfo.getRequestorName(),
                         piwikInfo.getRequestorEmail(), piwikInfo.isValidated(), piwikInfo.getRepositoryName(), piwikInfo.getCountry(), piwikInfo.getAuthenticationToken()},
@@ -82,10 +95,30 @@ public class PiWikServiceImpl implements PiWikService {
     }
 
     @Override
-    public List<PiwikInfo> getPiwikSitesForRepos() {
+    public List<PiwikInfo> getPiwikSitesForRepos(OrderByField orderByField, OrderByType orderByType, int from, int quantity, String searchField) {
         LOGGER.debug("Getting piwik sites for repos! ");
         try{
-            return new JdbcTemplate(dataSource).query(GET_PIWIK_SITES, piwikRowMapper);
+            String finalizedQuery = GET_PIWIK_SITES + " where ("+
+                    " repositoryid ilike ? " +
+                    " or siteid ilike ?" +
+                    " or requestorname ilike ?" +
+                    " or requestoremail ilike ?" +
+                    " or comment ilike ?" +
+                    " or repositoryname ilike ?"+
+                    " or country ilike ?"
+                    +") order by "+orderByField + " " + orderByType + " offset ? limit ?";
+
+            return new JdbcTemplate(dataSource).query(finalizedQuery, preparedStatement -> {
+                preparedStatement.setString(1,"%"+searchField+"%");
+                preparedStatement.setString(2,"%"+searchField+"%");
+                preparedStatement.setString(3,"%"+searchField+"%");
+                preparedStatement.setString(4,"%"+searchField+"%");
+                preparedStatement.setString(5,"%"+searchField+"%");
+                preparedStatement.setString(6,"%"+searchField+"%");
+                preparedStatement.setString(7,"%"+searchField+"%");
+                preparedStatement.setInt(8,from);
+                preparedStatement.setInt(9,quantity);
+            }, piwikRowMapper);
         }catch (EmptyResultDataAccessException e){
             return null;
         }
@@ -94,13 +127,13 @@ public class PiWikServiceImpl implements PiWikService {
 
     @Override
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_PROVIDE_ADMIN')")
-    public ResponseEntity<Object> approvePiwikSite(@PathVariable("repositoryId") String repositoryId) {
+    public ResponseEntity<Object> approvePiwikSite(String repositoryId) {
         new JdbcTemplate(dataSource).update(APPROVE_PIWIK_SITE, new Object[] {repositoryId}, new int[] {Types.VARCHAR});
         return new ResponseEntity<>("OK",HttpStatus.OK);
     }
 
     @Override
-    public String getOpenaireId(@PathVariable("repositoryId") String repositoryId) {
+    public String getOpenaireId(String repositoryId) {
         if (repositoryId != null && repositoryId.contains("::"))
             return repositoryId.split("::")[0] + "::" + DigestUtils.md5Hex(repositoryId.split("::")[1]);
         return null;
@@ -108,7 +141,7 @@ public class PiWikServiceImpl implements PiWikService {
 
     @Override
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_PROVIDE_ADMIN')")
-    public ResponseEntity<Object> markPiwikSiteAsValidated(@PathVariable("repositoryId") String repositoryId) throws RepositoryServiceException {
+    public ResponseEntity<Object> markPiwikSiteAsValidated(String repositoryId) throws RepositoryServiceException {
         try {
             approvePiwikSite(repositoryId);
 
@@ -129,9 +162,9 @@ public class PiWikServiceImpl implements PiWikService {
 
     @Override
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_PROVIDE_ADMIN') or (hasRole('ROLE_USER') and #piwikInfo.requestorEmail == authentication.userInfo.email)")
-    public PiwikInfo enableMetricsForRepository(@RequestParam("officialName") String officialName,
-                                                @RequestParam("repoWebsite") String repoWebsite,
-                                                @RequestBody PiwikInfo piwikInfo) throws RepositoryServiceException {
+    public PiwikInfo enableMetricsForRepository(String officialName,
+                                                String repoWebsite,
+                                                PiwikInfo piwikInfo) throws RepositoryServiceException {
         try {
             String URL = analyticsURL + "siteName=" + URLEncoder.encode(officialName, "UTF-8") + "&url="
                     + URLEncoder.encode(repoWebsite, "UTF-8");
@@ -143,6 +176,12 @@ public class PiWikServiceImpl implements PiWikService {
             piwikInfo.setSiteId(siteId);
 
             savePiwikInfo(piwikInfo);
+
+            Repository repository = repositoryService.getRepositoryById(piwikInfo.getRepositoryId());
+            repository.setPiwikInfo(piwikInfo);
+
+            repositoryService.updateRepository(repository, SecurityContextHolder.getContext().getAuthentication());
+
             emailUtils.sendAdministratorRequestToEnableMetrics(piwikInfo);
             emailUtils.sendUserRequestToEnableMetrics(piwikInfo);
         } catch (UnsupportedEncodingException uee) {

@@ -25,7 +25,7 @@ import java.util.Map;
 public class RepositoryController {
 
     @Autowired
-    RepositoryServiceImpl repositoryService;
+    private RepositoryServiceImpl repositoryService;
 
     @RequestMapping(value = "/getCountries", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -118,21 +118,21 @@ public class RepositoryController {
     @RequestMapping(value = "/getDnetCountries", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    List<String> getDnetCountries(){
+    public List<String> getDnetCountries(){
         return repositoryService.getDnetCountries();
     }
 
     @RequestMapping(value = "/getTypologies", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    List<String> getTypologies(){
+    public List<String> getTypologies(){
         return repositoryService.getTypologies();
     }
 
     @RequestMapping(value = "/getTimezones", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    List<Timezone> getTimezones(){
+    public List<Timezone> getTimezones(){
         return repositoryService.getTimezones();
     }
 

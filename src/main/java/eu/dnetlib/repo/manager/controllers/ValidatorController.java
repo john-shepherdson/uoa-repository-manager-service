@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.*;
 public class ValidatorController {
 
     @Autowired
-    ValidatorServiceImpl validatorService;
+    private ValidatorServiceImpl validatorService;
 
     @RequestMapping(value = "/submitJobForValidation",method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE,

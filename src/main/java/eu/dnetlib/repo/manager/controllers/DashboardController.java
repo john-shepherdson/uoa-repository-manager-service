@@ -17,7 +17,7 @@ import java.util.List;
 public class DashboardController {
 
     @Autowired
-    DashboardService dashboardService;
+    private DashboardService dashboardService;
 
     @RequestMapping(value = "/getRepositoriesSummary/{userEmail}/{page}/{size}" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)

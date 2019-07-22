@@ -59,9 +59,7 @@ public class BrokerServiceImpl implements BrokerService {
         httpHeaders.set("Content-Type", "application/json");
 
         LOGGER.debug("Init dnet topics!");
-        InputStream is = null;
-        try {
-            is = new URL(topicsURL).openStream();
+        try (InputStream is = new URL(topicsURL).openStream() ){
             ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(is);
             for (JsonNode term : root.path("terms") )

@@ -15,7 +15,7 @@ public class SushiliteController {
 
 
     @Autowired
-    SushiliteServiceImpl sushiliteService;
+    private SushiliteServiceImpl sushiliteService;
 
     @RequestMapping(value = "/getReportResults/{page}/{pageSize}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody

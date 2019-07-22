@@ -22,7 +22,7 @@ public class MonitorController {
             .getLogger(MonitorController.class);
 
     @Autowired
-    MonitorServiceImpl monitorService;
+    private MonitorServiceImpl monitorService;
 
     @RequestMapping(value = "/getJobsOfUser" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)

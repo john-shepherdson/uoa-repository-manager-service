@@ -281,8 +281,9 @@ public class Converter {
 
         //TODO check identitites
         //Map<String,String> identity = new HashMap<>();
-        List identities = new ArrayList();
-//        identities.add(identities);
+        Map<String, Object> identities = new HashMap<>();
+        identities.put("issuertype", "piwik");
+        identities.put("pid","piwik:"+repository.getPiwikInfo().getSiteId());
         repositoryMap.put("identities",identities);
         repositoryMap.put("subjects","");
 

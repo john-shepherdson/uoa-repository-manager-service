@@ -18,12 +18,12 @@ import java.util.Map;
 public class StatsController {
 
     @Autowired
-    StatsServiceImpl statsService;
+    private StatsServiceImpl statsService;
 
     @RequestMapping(value = "/getStatistics" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public Map getStatistics() throws JSONException {
+    public Map getStatistics(){
        return statsService.getStatistics();
     }
 }

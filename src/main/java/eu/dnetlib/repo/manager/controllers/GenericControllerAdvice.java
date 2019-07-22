@@ -29,37 +29,36 @@ public class GenericControllerAdvice {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ExceptionHandler(ResourceNotFoundException.class)
     @ResponseBody
-    ServerError securityException(HttpServletRequest req, Exception ex) {
+    public ServerError securityException(HttpServletRequest req, Exception ex) {
         return new ServerError(req.getRequestURL().toString(),ex);
     }
 
     @ResponseStatus(HttpStatus.FORBIDDEN)
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseBody
-    ServerError accessDeniedException(HttpServletRequest req, Exception ex) {
+    public ServerError accessDeniedException(HttpServletRequest req, Exception ex) {
         return new ServerError(req.getRequestURL().toString(),ex);
     }
 
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ExceptionHandler(UnknownHostException.class)
     @ResponseBody
-    ServerError unknownHostException(HttpServletRequest req, Exception ex) {
+    public ServerError unknownHostException(HttpServletRequest req, Exception ex) {
         return new ServerError(req.getRequestURL().toString(),ex);
     }
 
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler({JSONException.class,BrokerException.class,ValidatorServiceException.class})
     @ResponseBody
-    ServerError internalException(HttpServletRequest req, Exception ex) {
+    public ServerError internalException(HttpServletRequest req, Exception ex) {
         return new ServerError(req.getRequestURL().toString(),ex);
     }
 
     @ResponseStatus(HttpStatus.GATEWAY_TIMEOUT)
     @ExceptionHandler(EndPointException.class)
     @ResponseBody
-    ServerError endPointException(HttpServletRequest req, Exception ex) {
+    public ServerError endPointException(HttpServletRequest req, Exception ex) {
         return new ServerError(req.getRequestURL().toString(),ex);
     }
-
 
 }

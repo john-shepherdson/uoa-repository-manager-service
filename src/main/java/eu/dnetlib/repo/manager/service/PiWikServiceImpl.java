@@ -15,28 +15,19 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.PreparedStatementSetter;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URL;
 import java.net.URLEncoder;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
 import java.sql.Types;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service("piwikService")
 public class PiWikServiceImpl implements PiWikService {
@@ -57,7 +48,7 @@ public class PiWikServiceImpl implements PiWikService {
     @Qualifier("emailUtils")
     private EmailUtils emailUtils;
 
-    private static final Logger LOGGER = Logger
+    private static final Logger logger = Logger
             .getLogger(PiWikServiceImpl.class);
 
     private final static String GET_PIWIK_SITE = "select repositoryid, siteid, authenticationtoken, creationdate, requestorname, requestoremail, validated, validationdate, comment, repositoryname, country from piwik_site where repositoryid = ?;";
@@ -96,7 +87,7 @@ public class PiWikServiceImpl implements PiWikService {
 
     @Override
     public List<PiwikInfo> getPiwikSitesForRepos(OrderByField orderByField, OrderByType orderByType, int from, int quantity, String searchField) {
-        LOGGER.debug("Getting piwik sites for repos! ");
+        logger.debug("Getting piwik sites for repos! ");
         try{
             String finalizedQuery = GET_PIWIK_SITES + " where ("+
                     " repositoryid ilike ? " +
@@ -159,11 +150,11 @@ public class PiWikServiceImpl implements PiWikService {
             emailUtils.sendUserMetricsEnabled(piwikInfo);
 
         } catch (EmptyResultDataAccessException e) {
-            LOGGER.error("Error while approving piwik site: ", e);
+            logger.error("Error while approving piwik site: ", e);
             emailUtils.reportException(e);
             throw new RepositoryServiceException("General error", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         } catch (Exception e) {
-            LOGGER.error("Error while sending email to administrator or user about the enabling of metrics", e);
+            logger.error("Error while sending email to administrator or user about the enabling of metrics", e);
             emailUtils.reportException(e);
         }
         return new ResponseEntity<>("OK",HttpStatus.OK);
@@ -194,15 +185,15 @@ public class PiWikServiceImpl implements PiWikService {
             emailUtils.sendAdministratorRequestToEnableMetrics(piwikInfo);
             emailUtils.sendUserRequestToEnableMetrics(piwikInfo);
         } catch (UnsupportedEncodingException uee) {
-            LOGGER.error("Error while creating piwikScript URL", uee);
+            logger.error("Error while creating piwikScript URL", uee);
             emailUtils.reportException(uee);
             throw new RepositoryServiceException("login.generalError", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         } catch (IOException ioe) {
-            LOGGER.error("Error while creating piwik site", ioe);
+            logger.error("Error while creating piwik site", ioe);
             emailUtils.reportException(ioe);
             throw new RepositoryServiceException("login.generalError", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         } catch (Exception e) {
-            LOGGER.error("Error while sending email to administrator or user about the request to enable metrics", e);
+            logger.error("Error while sending email to administrator or user about the request to enable metrics", e);
             emailUtils.reportException(e);
         }
         return piwikInfo;

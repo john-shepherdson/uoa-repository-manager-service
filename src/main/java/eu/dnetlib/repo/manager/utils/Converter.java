@@ -24,16 +24,13 @@ import java.util.*;
 
 public class Converter {
 
-    private static final Logger LOGGER = Logger.getLogger(Converter.class);
+    private static final Logger logger = Logger.getLogger(Converter.class);
 
     public static Repository jsonToRepositoryObject(JSONObject repositoryObject) throws JSONException {
 
         Repository repository = new Repository();
         
         JSONObject datasource = repositoryObject.getJSONObject("datasource");
-
-        //if( datasource.equals(null))
-        //    return null;
 
         repository.setId(datasource.get("id").toString());
         repository.setOfficialName(datasource.get("officialname").toString());
@@ -107,7 +104,7 @@ public class Converter {
         return repository;
     }
 
-    public static Date convertStringToDate(String date){
+    private static Date convertStringToDate(String date){
 
         if(Objects.equals(date, "null"))
             return null;
@@ -116,12 +113,12 @@ public class Converter {
         try {
             return formatter.parse(date);
         } catch (ParseException e) {
-            e.printStackTrace();
+            logger.error("Error converting string to date",e);
         }
         return null;
     }
 
-    public static String convertDateToString(Date date){
+    private static String convertDateToString(Date date){
 
         if(Objects.equals(date, null))
             return null;
@@ -130,47 +127,13 @@ public class Converter {
         return formatter.format(date);
     }
 
-    public static Double toDouble(String number){
+    private static Double toDouble(String number){
         if(Objects.equals(number, "null"))
             return 0.0;
         else
             return Double.valueOf(number);
     }
 
-    public static List<RepositorySnippet> jsonToRepositorySnippetList(JSONObject json) throws JSONException {
-
-        List<RepositorySnippet> resultSet = new ArrayList<>();
-        JSONArray rs = json.getJSONArray("datasourceInfo");
-        for(int i=0;i<rs.length();i++)
-            resultSet.add(jsonToRepositorySnippetObject( rs.getJSONObject(i)) );
-        return resultSet;
-    }
-
-    private static RepositorySnippet jsonToRepositorySnippetObject(JSONObject repositorySnippetObject) throws JSONException {
-
-
-        RepositorySnippet repositorySnippet = new RepositorySnippet();
-
-//        JSONObject datasource = repositorySnippetObject.getJSONObject("datasource");
-
-
-        repositorySnippet.setId(repositorySnippetObject.get("id").toString());
-        repositorySnippet.setOfficialname(repositorySnippetObject.get("officialname").toString());
-
-        repositorySnippet.setEnglishname( repositorySnippetObject.get("englishname").toString());
-        if(repositorySnippet.getEnglishname().equals("null"))
-            repositorySnippet.setEnglishname("");
-
-        repositorySnippet.setWebsiteurl(repositorySnippetObject.get("websiteurl").toString());
-        if(repositorySnippet.getWebsiteurl().equals("null"))
-            repositorySnippet.setWebsiteurl("");
-
-        repositorySnippet.setRegisteredby(repositorySnippetObject.get("registeredby").toString());
-        if(repositorySnippet.getRegisteredby().equals("null"))
-            repositorySnippet.setRegisteredby("");
-        return repositorySnippet;
-
-    }
 
     public static List<Repository> jsonToRepositoryList(JSONObject json) throws JSONException {
 
@@ -205,15 +168,10 @@ public class Converter {
         repositoryInterface.setRemovable(Boolean.parseBoolean(repositoryInterfaceObject.get("removable").toString()));
 
 
-       // repositoryInterface.setMetadataIdentifierPath(repositoryInterfaceObject.get("metadataIdentifierPath").toString());
         repositoryInterface.setDesiredCompatibilityLevel(repositoryInterfaceObject.get("compatibility").toString());
-        //repositoryInterface.setActive(Boolean.parseBoolean(repositoryInterfaceObject.get("active").toString()));
-
 
         Map<String, String> accessParams = new HashMap<>();
-        Map<String, String> extraFields = new HashMap<>();
 
-        ObjectMapper mapper = new ObjectMapper();
         JSONArray apiparams = repositoryInterfaceObject.getJSONArray("apiParams");
 
         for(int i=0;i<apiparams.length();i++)
@@ -224,7 +182,7 @@ public class Converter {
         return repositoryInterface;
     }
 
-    public static String repositoryObjectToJson(Repository repository) throws JSONException, JsonProcessingException {
+    public static String repositoryObjectToJson(Repository repository) throws JsonProcessingException {
 
         HashMap<String,Object> repositoryMap = new HashMap<>();
         ObjectMapper mapper = new ObjectMapper();
@@ -279,33 +237,11 @@ public class Converter {
         organizations.add(organization);
         repositoryMap.put("organizations",organizations);
 
-        //TODO check identitites
-        //Map<String,String> identity = new HashMap<>();
         Map<String, Object> identities = new HashMap<>();
         identities.put("issuertype", "piwik");
         identities.put("pid","piwik:"+repository.getPiwikInfo().getSiteId());
         repositoryMap.put("identities",identities);
         repositoryMap.put("subjects","");
-
-        //TODO check fields
-       /* jsonObject.put("certificates",repository.getCertificates());
-        jsonObject.put("citationguidelineurl",repository.getCitationGuidelineUrl());
-        jsonObject.put("databaseaccessrestriction",repository.getDatabaseAccessRestriction());
-        jsonObject.put("databaseaccesstype",repository.getDatabaseAccessType());
-        jsonObject.put("datauploadrestriction",repository.getDataUploadRestriction());
-        jsonObject.put("datauploadtype",repository.getDataUploadType());
-        jsonObject.put("missionstatementurl",repository.getMissionStatementUrl());
-        jsonObject.put("od_contenttypes",repository.getOdContentTypes());
-        jsonObject.put("officialname",repository.getOfficialname());
-        jsonObject.put("pidsystems",repository.getPidSystems());
-        jsonObject.put("provenanceaction",repository.getProvenanceActionClass());
-        jsonObject.put("qualitymanagementkind",repository.getQualityManagementKind());
-        jsonObject.put("releaseenddate",convertDateToString(repository.getReleaseEndDate()));
-        jsonObject.put("releasestartdate",convertDateToString(repository.getReleaseStartDate()));
-        jsonObject.put("serviceprovider",repository.getServiceProvider());
-        jsonObject.put("versioning",repository.getVersioning());
-        //datasource.get("platform");
-        //datasource.get("subjects");*/
 
         return mapper.writeValueAsString(repositoryMap);
     }
@@ -344,9 +280,6 @@ public class Converter {
         jsonObject.put("apiParams",apiparams);
 
 
-//        jsonObject.put("metadataIdentifierPath",repositoryInterface.getMetadataIdentifierPath());
-
-
         return jsonObject.toString();
     }
 
@@ -354,7 +287,6 @@ public class Converter {
         String line;
         ArrayList<String> list = new ArrayList<String>();
         try {
-            //InputStream in = Converter.class.getResourceAsStream("resources/eu/dnetlib/repo/manager/service/utils/"+filename);
             InputStream in = Converter.class.getClass().getResourceAsStream("/eu/**/" + filename);
             BufferedReader br = new BufferedReader(new InputStreamReader(in));
             while((line = br.readLine()) != null) {
@@ -362,8 +294,7 @@ public class Converter {
             }
             br.close();
         } catch (IOException e) {
-            LOGGER.debug("Error opening file!");
-            e.printStackTrace();
+            logger.debug("Error opening file!",e);
         }
         return list;
     }
@@ -396,21 +327,6 @@ public class Converter {
         return aggregationDetails;
     }
 
-    public static AggregationDetails getLastCollectionFromJson(JSONObject datasourceInfo) throws JSONException {
-
-        if( datasourceInfo.get("lastCollection").equals(null))
-            return null;
-
-        return jsonToAggregationDetails(datasourceInfo.getJSONObject("lastCollection"));
-    }
-
-    public static AggregationDetails getLastTransformationFromJson(JSONObject datasourceInfo) throws JSONException {
-
-        if( datasourceInfo.get("lastTransformation").equals(null))
-            return null;
-
-        return jsonToAggregationDetails(datasourceInfo.getJSONObject("lastTransformation"));
-    }
 
     public static List<Timezone> toTimezones(List<String> timezones) {
 
@@ -422,7 +338,7 @@ public class Converter {
         return tmz;
     }
 
-    public static String getOpenaireId(String repositoryId) {
+    private static String getOpenaireId(String repositoryId) {
         if (repositoryId != null && repositoryId.contains("::"))
             return repositoryId.split("::")[0] + "::" + DigestUtils.md5Hex(repositoryId.split("::")[1]);
         return null;

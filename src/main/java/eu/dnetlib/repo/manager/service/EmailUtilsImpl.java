@@ -23,11 +23,11 @@ import java.util.List;
 @Component("emailUtils")
 public class EmailUtilsImpl implements EmailUtils {
 
-    private static Logger LOGGER = Logger.getLogger(EmailUtilsImpl.class);
+    private static Logger logger = Logger.getLogger(EmailUtilsImpl.class);
 
-    private List<String> specialRecipients = new ArrayList<String>();
+    private List<String> specialRecipients = new ArrayList<>();
     private boolean override = false, logonly = false;
-    private String overrideEmail = null, from = null;
+    private String overrideEmail = null;
 
     @Autowired
     private MailLibrary mailLibrary;
@@ -50,7 +50,7 @@ public class EmailUtilsImpl implements EmailUtils {
 
     @PostConstruct
     public void init(){
-        System.out.println("url -> " + this.baseUrl);
+        logger.info(String.format("url -> %s", this.baseUrl));
     }
 
 
@@ -68,7 +68,7 @@ public class EmailUtilsImpl implements EmailUtils {
             String subject = "Automatic Bug Report";
             this.sendMail(recipients, subject, message, false, null);
         } catch (Exception e) {
-            LOGGER.error("Error sending error report", e);
+            logger.error("Error sending error report", e);
         }
     }
 
@@ -96,7 +96,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.usageStatsAdminEmail, subject, message, false, null);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending request to enable metrics email to administrator: " + this.usageStatsAdminEmail, e);
+            logger.error("Error while sending request to enable metrics email to administrator: " + this.usageStatsAdminEmail, e);
             throw e;
         }
     }
@@ -133,7 +133,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(piwikInfo.getRequestorEmail(), subject, message, false, null);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending request to enable metrics email to user: " + piwikInfo.getRequestorEmail(), e);
+            logger.error("Error while sending request to enable metrics email to user: " + piwikInfo.getRequestorEmail(), e);
             throw e;
         }
     }
@@ -160,7 +160,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.usageStatsAdminEmail, subject, message, false, null);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending metrics enabled notification email to administator: " + this.usageStatsAdminEmail, e);
+            logger.error("Error while sending metrics enabled notification email to administator: " + this.usageStatsAdminEmail, e);
             throw e;
         }
     }
@@ -188,7 +188,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(piwikInfo.getRequestorEmail(), subject, message, false, null);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending metrics enabled notification email to user: " + piwikInfo.getRequestorEmail(), e);
+            logger.error("Error while sending metrics enabled notification email to user: " + piwikInfo.getRequestorEmail(), e);
             throw e;
         }
     }
@@ -214,7 +214,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message, false, null);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to the administrator", e);
+            logger.error("Error while sending registration notification email to the administrator", e);
             throw e;
         }
     }
@@ -241,7 +241,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
             throw e;
         }
     }
@@ -264,7 +264,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message, false, null);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to the administrator", e);
+            logger.error("Error while sending registration notification email to the administrator", e);
             throw e;
         }
     }
@@ -288,7 +288,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
             throw e;
         }
     }
@@ -310,7 +310,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(jobForValidation.getUserEmail(), subject, message, false, null);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending validation submission notification email to user: " + jobForValidation.getUserEmail(), e);
+            logger.error("Error while sending validation submission notification email to user: " + jobForValidation.getUserEmail(), e);
             throw e;
         }
     }
@@ -337,50 +337,16 @@ public class EmailUtilsImpl implements EmailUtils {
             }
             if (!logonly)
                 mailLibrary.sendEmail(recipients.toArray(new String[]{}), subject, message);
-            LOGGER.debug("Sending mail to Recipients: " + recipients + " Subject: " + subject + " Message: " + message);
+            logger.debug("Sending mail to Recipients: " + recipients + " Subject: " + subject + " Message: " + message);
         } catch (Exception e) {
-            LOGGER.error("Error sending mail to Recipients: " + recipients + " Subject: " + subject + " Message: " + message, e);
+            logger.error("Error sending mail to Recipients: " + recipients + " Subject: " + subject + " Message: " + message, e);
             throw new Exception(e);
-        }
-    }
-
-    private String getEmailProperty(String key) {
-        return pLoader.getProperties().getProperty(key);
-    }
-
-    public void setSpecialRecipients(String specialRecipients) {
-        String[] recps = specialRecipients.split(",");
-
-        for (String recp : recps) {
-            recp = recp.trim();
-
-            this.specialRecipients.add(recp);
         }
     }
 
 
     public void setOverride(boolean override) {
         this.override = override;
-    }
-
-    public void setOverrideEmail(String overrideEmail) {
-        this.overrideEmail = overrideEmail;
-    }
-
-    public String getFrom() {
-        return from;
-    }
-
-    public void setFrom(String from) {
-        this.from = from;
-    }
-
-    public boolean isLogonly() {
-        return logonly;
-    }
-
-    public void setLogonly(boolean logonly) {
-        this.logonly = logonly;
     }
 
 

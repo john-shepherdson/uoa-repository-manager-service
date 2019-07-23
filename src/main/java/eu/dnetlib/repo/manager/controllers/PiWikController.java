@@ -34,7 +34,7 @@ import java.util.List;
 @Api(description = "Piwik API",  tags = {"piwik"})
 public class PiWikController {
 
-    private static final Logger LOGGER = Logger
+    private static final Logger logger = Logger
             .getLogger(PiWikController.class);
 
     @Autowired
@@ -123,7 +123,7 @@ public class PiWikController {
             writer.write(sb.toString());
 
         } catch (FileNotFoundException e) {
-            LOGGER.error(e.getMessage());
+            logger.error(e.getMessage());
         }
 
 
@@ -136,7 +136,7 @@ public class PiWikController {
 
 
         String headerKey = "Content-Disposition";
-        SimpleDateFormat sdfDate = new SimpleDateFormat("ddMMyyyy");//dd/MM/yyyy
+        SimpleDateFormat sdfDate = new SimpleDateFormat("ddMMyyyy");
         Date now = new Date();
         String strDate = sdfDate.format(now);
         String headerValue = String.format("attachment; filename=\"csv-%s.csv\"",

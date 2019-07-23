@@ -36,7 +36,6 @@ public class RepoManagerContextLoaderListener extends ContextLoaderListener {
 		logger.info("User mode: " + userMode);
 		logger.info("Repo mode: " + repoMode);
 		logger.info("Standalone mode: " + standaloneMode);
-//		logger.info("Dnet workflow enabled: " + repoMode);
 		XmlWebApplicationContext ctx = new XmlWebApplicationContext();
 
 		ctx.setServletContext(servletContext);
@@ -56,11 +55,7 @@ public class RepoManagerContextLoaderListener extends ContextLoaderListener {
 				"classpath*:/eu/dnetlib/repos/ehcacher/springContext-repos-ehcacher.xml",
 				"classpath*:/eu/dnetlib/clients/ws/springContext-locatorFactory.xml",
 				"classpath*:/eu/dnetlib/soap/cxf/applicationContext-eprbuilders.xml",
-//				"classpath*:/eu/dnetlib/validator/web/actions/springContext-validator-struts.xml",
-//				"classpath*:/eu/dnetlib/validator/web/actions/springContext-validator-emailer.xml",
-//				"classpath*:/eu/dnetlib/validator/web/config/springContext-validator.xml",
 				"classpath*:/eu/dnetlib/repo/manager/server/config/springContext-repo-manager-config.xml",
-//				"classpath*:/eu/dnetlib/validator/commons/dao/springContext-*.xml",
 				"classpath*:/eu/dnetlib/repos/springContext-repos-" + repoMode + ".xml",
 				"classpath*:/" + userApiContext
 		};

@@ -23,9 +23,6 @@ import java.net.UnknownHostException;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class GenericControllerAdvice {
 
-    private Logger logger = LogManager.getLogger(GenericControllerAdvice.class);
-
-
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ExceptionHandler(ResourceNotFoundException.class)
     @ResponseBody

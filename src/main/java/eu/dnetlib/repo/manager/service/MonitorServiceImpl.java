@@ -22,16 +22,7 @@ public class MonitorServiceImpl implements MonitorService {
         return this.validatorServiceLocator.getService();
     }
 
-    public ServiceLocator<ValidatorService> getValidatorServiceLocator() {
-        return validatorServiceLocator;
-    }
-
-    public void setValidatorServiceLocator(ServiceLocator<ValidatorService> validatorServiceLocator) {
-        this.validatorServiceLocator = validatorServiceLocator;
-    }
-
-
-    private static final Logger LOGGER = Logger
+    private static final Logger logger = Logger
             .getLogger(MonitorServiceImpl.class);
 
     @Override
@@ -42,10 +33,10 @@ public class MonitorServiceImpl implements MonitorService {
                                     String dateFrom,
                                     String dateTo,
                                     String validationStatus,
-                                    String includeJobsTotal) throws JSONException, ValidatorServiceException {
+                                    String includeJobsTotal) throws ValidatorServiceException {
 
-        LOGGER.debug("Getting jobs of user : " + user);
-        LOGGER.debug(user + "/" + jobType + "/" + offset + "/" + dateFrom + "/" + dateTo + "/" + validationStatus + "/" + includeJobsTotal);
+        logger.debug("Getting jobs of user : " + user);
+        logger.debug(user + "/" + jobType + "/" + offset + "/" + dateFrom + "/" + dateTo + "/" + validationStatus + "/" + includeJobsTotal);
         JobsOfUser retJobs = new JobsOfUser();
         retJobs.setJobs(getValidationService().getStoredJobsNew(user, jobType, Integer.parseInt(offset),
                 Integer.parseInt(limit), dateFrom, dateTo, validationStatus));
@@ -56,7 +47,6 @@ public class MonitorServiceImpl implements MonitorService {
             retJobs.setTotalJobsOngoing(this.getJobsTotalNumberOfUser(user, jobType,Constants.VALIDATION_JOB_STATUS_ONGOING));
         }
 
-        //TODO fix status with new validator version
         if(retJobs.getJobs() != null){
             for(StoredJob job :retJobs.getJobs()){
                 if (job.getContentJobStatus().equals("ongoing") || job.getUsageJobStatus().equals("ongoing")) {
@@ -86,24 +76,24 @@ public class MonitorServiceImpl implements MonitorService {
     @Override
     public int getJobsOfUserPerValidationStatus(String user,
                                                 String jobType,
-                                                String validationStatus) throws JSONException {
-        LOGGER.debug("Getting job with validation status : " + validationStatus);
+                                                String validationStatus){
+        logger.debug("Getting job with validation status : " + validationStatus);
         try {
             return getValidationService().getStoredJobsTotalNumberNew(user, jobType, validationStatus);
         } catch (ValidatorServiceException e) {
-            e.printStackTrace();
+            logger.error(e);
         }
         return 0;
     }
 
     @Override
     public StoredJob getJobSummary(String jobId,
-                                   String groupBy) throws JSONException {
-        LOGGER.debug("Getting job summary with id : " + jobId);
+                                   String groupBy){
+        logger.debug("Getting job summary with id : " + jobId);
         try {
             return getValidationService().getStoredJob(Integer.parseInt(jobId), groupBy);
         } catch (ValidatorServiceException e) {
-            e.printStackTrace();
+            logger.error(e);
         }
         return null;
     }

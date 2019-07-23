@@ -1,8 +1,6 @@
 package eu.dnetlib.repo.manager.config;
 
-import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.beans.factory.config.PropertyPlaceholderConfigurer;
 
 import java.util.Properties;
@@ -38,18 +36,12 @@ public class CascadingPropertyLoader extends PropertyPlaceholderConfigurer imple
 		logger.debug("Properties: " + properties);
 	}
 
-	@Override
-	protected void processProperties(final ConfigurableListableBeanFactory beanFactoryToProcess, final Properties props) throws BeansException {
-		super.processProperties(beanFactoryToProcess, props);
-	}
-
 	public Properties getProperties() {
 		return properties;
 	}
 
+	@Override
 	public void setProperties(final Properties properties) {
-		super.setProperties(properties);
-		
 		this.properties = properties;
 	}
 }

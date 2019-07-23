@@ -19,16 +19,18 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
 
     private String frontEndURI;
 
-    private static final Logger LOGGER = Logger
+    private static final Logger logger = Logger
             .getLogger(FrontEndLinkURIAuthenticationSuccessHandler.class);
 
     public void init(){
-        LOGGER.debug("Front end uri : " + frontEndURI);
+        logger.debug("Front end uri : " + frontEndURI);
     }
 
 
     @Value("${aai.mode}")
-    private String aai_mode;
+    private String aaiMode;
+
+    private final static String ENCODING = "UTF-8";
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
@@ -39,46 +41,48 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
         if (authOIDC.getUserInfo().getSub() == null)
             userInfo.addProperty("sub", "");
         else
-            userInfo.addProperty("sub", URLEncoder.encode(authOIDC.getUserInfo().getSub(), "UTF-8"));
+            userInfo.addProperty("sub", URLEncoder.encode(authOIDC.getUserInfo().getSub(), ENCODING));
 
 
         if(authOIDC.getUserInfo().getName() != null)
-            userInfo.addProperty("fullname", URLEncoder.encode(authOIDC.getUserInfo().getName(), "UTF-8"));
+            userInfo.addProperty("fullname", URLEncoder.encode(authOIDC.getUserInfo().getName(), ENCODING));
 
         if (authOIDC.getUserInfo().getGivenName() == null)
             userInfo.addProperty("firstname", "");
         else
-            userInfo.addProperty("firstname", URLEncoder.encode(authOIDC.getUserInfo().getGivenName(), "UTF-8") + "");
+            userInfo.addProperty("firstname", URLEncoder.encode(authOIDC.getUserInfo().getGivenName(), ENCODING) + "");
 
         if (authOIDC.getUserInfo().getFamilyName() == null)
             userInfo.addProperty("lastname",  "");
         else
-            userInfo.addProperty("lastname", URLEncoder.encode(authOIDC.getUserInfo().getFamilyName(), "UTF-8") + "");
+            userInfo.addProperty("lastname", URLEncoder.encode(authOIDC.getUserInfo().getFamilyName(), ENCODING) + "");
 
         userInfo.addProperty("email", authOIDC.getUserInfo().getEmail() + "");
         if (authOIDC.getUserInfo().getSource().getAsJsonArray("edu_person_entitlements") == null)
             userInfo.addProperty("role",  "");
         else
             userInfo.addProperty("role", URLEncoder.encode(authOIDC.getUserInfo()
-                    .getSource().getAsJsonArray("edu_person_entitlements").toString(), "UTF-8") + "");
+                    .getSource().getAsJsonArray("edu_person_entitlements").toString(), ENCODING) + "");
 
 
         Cookie openAIREUser = new Cookie("openAIREUser", new Gson().toJson(userInfo) );
         openAIREUser.setMaxAge(14400);
         openAIREUser.setPath("/");
-        if(aai_mode.equalsIgnoreCase("production") || aai_mode.equalsIgnoreCase("beta"))
+        openAIREUser.setHttpOnly(true);
+
+        if(aaiMode.equalsIgnoreCase("production") || aaiMode.equalsIgnoreCase("beta"))
             openAIREUser .setDomain(".openaire.eu");
-//        openAIREUser.setDomain(".athenarc.gr");
         response.addCookie(openAIREUser);
 
 
         Cookie accessToken = new Cookie("AccessToken", authOIDC.getAccessTokenValue());
         accessToken.setMaxAge(14400);
-        if(aai_mode.equalsIgnoreCase("production") || aai_mode.equalsIgnoreCase("beta"))
+        accessToken.setHttpOnly(true);
+
+        if(aaiMode.equalsIgnoreCase("production") || aaiMode.equalsIgnoreCase("beta"))
             accessToken.setDomain(".openaire.eu");
         accessToken.setPath("/");
 
-//        accessToken.setDomain(".athenarc.gr");
         response.addCookie(accessToken);
         response.sendRedirect(frontEndURI);
     }

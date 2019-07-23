@@ -55,13 +55,13 @@ public class ValidatorController {
 
     @RequestMapping(value = "/getSetsOfRepository" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public List<String> getSetsOfRepository(@RequestParam(value = "url", required = true) String url) {
+    public List<String> getSetsOfRepository(@RequestParam(value = "url") String url) {
         return validatorService.getSetsOfRepository(url);
     }
 
     @RequestMapping(value = "/identifyRepository" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public boolean identifyRepo(@RequestParam(value = "url", required = true) String url) {
+    public boolean identifyRepo(@RequestParam(value = "url") String url) {
         return validatorService.identifyRepo(url);
     }
 
@@ -94,7 +94,7 @@ public class ValidatorController {
 
     @RequestMapping(value = "/getInterfaceInformation" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public InterfaceInformation getInterfaceInformation(@RequestParam(value = "baseUrl", required = true) String baseUrl) throws ValidationServiceException {
+    public InterfaceInformation getInterfaceInformation(@RequestParam(value = "baseUrl") String baseUrl) throws ValidationServiceException {
         return validatorService.getInterfaceInformation(baseUrl);
     }
 

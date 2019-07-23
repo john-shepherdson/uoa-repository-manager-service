@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 @Service("userService")
 public class UserServiceImpl implements UserService {
 
-    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger
+    private static final org.apache.log4j.Logger logger = org.apache.log4j.Logger
             .getLogger(UserServiceImpl.class);
 
     @Value("${oidc.issuer}")
@@ -25,7 +25,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public ResponseEntity<Object> login() {
         OIDCAuthenticationToken authentication = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-        LOGGER.debug("User authentication : " + authentication);
+        logger.debug("User authentication : " + authentication);
         Map<String,Object> body = new HashMap<>();
         body.put("sub",authentication.getSub());
         if(authentication.getUserInfo().getName() == null || authentication.getUserInfo().getName().equals(""))

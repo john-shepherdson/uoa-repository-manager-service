@@ -14,7 +14,7 @@ public class OpenAireProviderAuthoritiesMapper implements OIDCAuthoritiesMapper 
 
     private static Logger logger = LoggerFactory.getLogger(OpenAireProviderAuthoritiesMapper.class);
 
-    final private static String ROLE_CLAIMS = "edu_person_entitlements";
+    private final static String ROLE_CLAIMS = "edu_person_entitlements";
 
     private Map<String,SimpleGrantedAuthority> userRolesMap;
 
@@ -32,7 +32,7 @@ public class OpenAireProviderAuthoritiesMapper implements OIDCAuthoritiesMapper 
             userInfo.getSource().getAsJsonArray(ROLE_CLAIMS).forEach(role -> {
                 SimpleGrantedAuthority authority = userRolesMap.get(role.getAsString());
                 if (authority != null) {
-                    logger.debug("Role mapped " + role);
+                    logger.debug(String.format("Role mapped %s",role));
                     out.add(authority);
                 }
             });

@@ -18,9 +18,6 @@ import org.springframework.web.bind.annotation.*;
 @Api(description = "Monitor API",  tags = {"monitor"})
 public class MonitorController {
 
-    private static final Logger LOGGER = Logger
-            .getLogger(MonitorController.class);
-
     @Autowired
     private MonitorServiceImpl monitorService;
 
@@ -35,8 +32,8 @@ public class MonitorController {
                                     @RequestParam(value = "limit", required = false,defaultValue = "10") @ApiParam(value = "Null value") String limit,
                                     @RequestParam(value = "dateFrom", required = false) @ApiParam(value = "Null value") String dateFrom,
                                     @RequestParam(value = "dateTo", required = false) @ApiParam(value = "Null value") String dateTo,
-                                    @RequestParam("validationStatus") @ApiParam(value = "Equals to filter validation jobs", required = false) String validationStatus,
-                                    @RequestParam("includeJobsTotal") @ApiParam(value = "Always true", required = true) String includeJobsTotal) throws JSONException, ValidatorServiceException {
+                                    @RequestParam("validationStatus") @ApiParam(value = "Equals to filter validation jobs") String validationStatus,
+                                    @RequestParam("includeJobsTotal") @ApiParam(value = "Always true", required = true) String includeJobsTotal) throws ValidatorServiceException {
 
         return monitorService.getJobsOfUser(user, jobType, offset, limit, dateFrom, dateTo, validationStatus, includeJobsTotal);
     }
@@ -46,14 +43,14 @@ public class MonitorController {
     @PreAuthorize("hasRole('ROLE_USER')")
     public int getJobsOfUserPerValidationStatus(@RequestBody String user,
                                                 @RequestBody String jobType,
-                                                @RequestBody String validationStatus) throws JSONException {
+                                                @RequestBody String validationStatus){
         return monitorService.getJobsOfUserPerValidationStatus(user, jobType, validationStatus);
     }
 
     @RequestMapping(value = "/getJobSummary" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public StoredJob getJobSummary(@RequestParam String jobId,
-                                   @RequestParam String groupBy) throws JSONException {
+                                   @RequestParam String groupBy){
         return monitorService.getJobSummary(jobId, groupBy);
     }
 

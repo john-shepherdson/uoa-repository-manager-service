@@ -7,8 +7,8 @@ import com.google.gwt.user.client.rpc.IsSerializable;
  */
 public class BrowseEntry implements Comparable<BrowseEntry>, IsSerializable{
 
-    public String value;
-    public Long size;
+    private String value;
+    private Long size;
 
     public BrowseEntry() {
     }

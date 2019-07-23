@@ -22,7 +22,7 @@ import javax.annotation.PostConstruct;
 @ComponentScan(basePackages = "eu.dnetlib.repo.manager.*")
 public class Config {
 
-    private static Logger LOGGER = Logger.getLogger(Config.class);
+    private static Logger logger = Logger.getLogger(Config.class);
 
     @Value("${redis.host:194.177.192.121}")
     private String host;
@@ -34,16 +34,16 @@ public class Config {
     private String password;
 
     @Value("${aai.mode}")
-    private String aai_mode;
+    private String aaiMode;
 
     @PostConstruct
     private void init(){
-        LOGGER.info(host);
+        logger.info(host);
     }
 
     @Bean
     JedisConnectionFactory connectionFactory() {
-        LOGGER.info(String.format("Redis : %s Port : %s Password : %s",host,port,password));
+        logger.info(String.format("Redis : %s Port : %s Password : %s",host,port,password));
         JedisConnectionFactory jedisConnectionFactory = new JedisConnectionFactory();
         jedisConnectionFactory.setHostName(host);
         jedisConnectionFactory.setPort(Integer.parseInt(port));
@@ -56,10 +56,9 @@ public class Config {
         DefaultCookieSerializer serializer = new DefaultCookieSerializer();
         serializer.setCookieName("openAIRESession");
         serializer.setCookiePath("/");
-        if(aai_mode.equalsIgnoreCase("production") || aai_mode.equalsIgnoreCase("beta"))
+        if(aaiMode.equalsIgnoreCase("production") || aaiMode.equalsIgnoreCase("beta"))
             serializer.setDomainName(".openaire.eu");
-//        serializer.setDomainName(".athenarc.gr");
-        LOGGER.info("Serializer : " + serializer);
+        logger.info("Serializer : " + serializer);
         return serializer;
     }
 

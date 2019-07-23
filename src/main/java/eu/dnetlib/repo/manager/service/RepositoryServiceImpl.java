@@ -1,8 +1,6 @@
 package eu.dnetlib.repo.manager.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
@@ -14,7 +12,6 @@ import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.shared.*;
 import eu.dnetlib.repo.manager.utils.Converter;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
-import gr.uoa.di.driver.xml.repository.INTERFACE;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -59,7 +56,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
     private final String[] vocabularyNames = {"dnet:countries", "dnet:datasource_typologies", "dnet:compatibilityLevel"};
 
-    private static final Logger LOGGER = Logger.getLogger(RepositoryServiceImpl.class);
+    private static final Logger logger = Logger.getLogger(RepositoryServiceImpl.class);
 
     @Value("${services.repomanager.usageStatisticsDiagramsBaseURL}")
     private String usageStatisticsDiagramsBaseURL;
@@ -85,46 +82,43 @@ public class RepositoryServiceImpl implements RepositoryService {
     private Map<String, String> countriesMap = new HashMap<>();
     private Map<String, String> inverseCountriesMap = new HashMap<>();
 
-    private static Map<String,List<String>> dataSourceClass = new HashMap<String,List<String>>(){{
-        put("opendoar",new ArrayList<String>(){{ add("pubsrepository::institutional");
-                                                    add("pubsrepository::thematic");
-                                                    add("pubsrepository::unknown");
-                                                    add("pubsrepository::mock");
-        }});
-        put("re3data",new ArrayList<String>(){{ add("datarepository::unknown");
-        }});
-        put("journal",new ArrayList<String>(){{ add("pubsrepository::journal");
-        }});
-        put("aggregator",new ArrayList<String>(){{ add("aggregator::pubsrepository::institutional");
-                                                        add("aggregator::pubsrepository::journals");
-                                                        add("aggregator::datarepository");
-                                                        add("aggregator::pubsrepository::unknown");
-        }});
-    }};
+    private static Map<String,List<String>> dataSourceClass = new HashMap<>();
 
-    private static Map<String,String> invertedDataSourceClass = new HashMap<String,String>(){{
-        put("pubsrepository::institutional","opendoar");
-        put("pubsrepository::thematic","opendoar");
-        put("pubsrepository::unknown","opendoar");
-        put("pubsrepository::mock","opendoar");
-
-        put("datarepository::unknown","re3data");
-
-        put("pubsrepository::journal","journal");
-
-        put("aggregator::pubsrepository::institutional","aggregator");
-        put("aggregator::pubsrepository::journals","aggregator");
-        put("aggregator::datarepository","aggregator");
-        put("aggregator::pubsrepository::unknown","aggregator");
-
-    }};
+    private static Map<String,String> invertedDataSourceClass = new HashMap<>();
 
 
 
     @PostConstruct
     private void init() {
-        LOGGER.debug("Initialization method of repository api!");
-        LOGGER.debug("Updated version!");
+        logger.debug("Initialization method of repository api!");
+        logger.debug("Updated version!");
+
+
+        invertedDataSourceClass.put("pubsrepository::institutional","opendoar");
+        invertedDataSourceClass.put("pubsrepository::thematic","opendoar");
+        invertedDataSourceClass.put("pubsrepository::unknown","opendoar");
+        invertedDataSourceClass.put("pubsrepository::mock","opendoar");
+        invertedDataSourceClass.put("datarepository::unknown","re3data");
+        invertedDataSourceClass.put("pubsrepository::journal","journal");
+        invertedDataSourceClass.put("aggregator::pubsrepository::institutional","aggregator");
+        invertedDataSourceClass.put("aggregator::pubsrepository::journals","aggregator");
+        invertedDataSourceClass.put("aggregator::datarepository","aggregator");
+        invertedDataSourceClass.put("aggregator::pubsrepository::unknown","aggregator");
+
+
+        dataSourceClass.put("opendoar",Arrays.asList("pubsrepository::institutional",
+                "pubsrepository::thematic",
+                "pubsrepository::unknown",
+                "pubsrepository::mock"));
+        dataSourceClass.put("re3data", Collections.singletonList("datarepository::unknown"));
+
+        dataSourceClass.put("journal", Collections.singletonList("pubsrepository::journal"));
+        dataSourceClass.put("aggregator",Arrays.asList("aggregator::pubsrepository::institutional",
+                "aggregator::pubsrepository::journals",
+                "aggregator::datarepository",
+                "aggregator::pubsrepository::unknown"));
+
+
 
         httpHeaders = new HttpHeaders();
         httpHeaders.setContentType(MediaType.APPLICATION_JSON_UTF8);
@@ -152,11 +146,11 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public List<RepositorySnippet> getRepositoriesByCountry(@PathVariable("country") String country,
-                                                            @PathVariable("mode") String mode,
-                                                            @RequestParam(value = "managed",required=false) Boolean managed) throws JSONException, IOException {
+    public List<RepositorySnippet> getRepositoriesByCountry(String country,
+                                                            String mode,
+                                                            Boolean managed) throws JSONException, IOException {
 
-        LOGGER.debug("Getting repositories by country!");
+        logger.debug("Getting repositories by country!");
         int page = 0;
         int size = 100;
         List<RepositorySnippet> resultSet = new ArrayList<>();
@@ -169,8 +163,8 @@ public class RepositoryServiceImpl implements RepositoryService {
             filterKey = "openaire____::re3data";
 
 
-        LOGGER.debug("Country code equals : " + country);
-        LOGGER.debug("Filter mode equals : " + filterKey);
+        logger.debug("Country code equals : " + country);
+        logger.debug("Filter mode equals : " + filterKey);
 
         UriComponents uriComponents = searchSnipperDatasource(String.valueOf(page),String.valueOf(size));
         RequestFilter requestFilter = new RequestFilter();
@@ -190,7 +184,7 @@ public class RepositoryServiceImpl implements RepositoryService {
             }
             return resultSet;
         }catch (Exception e){
-            LOGGER.debug("Exception on getRepositoriesByCountry" , e);
+            logger.debug("Exception on getRepositoriesByCountry" , e);
 //            emailUtils.reportException(e);
             throw e;
         }
@@ -199,7 +193,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     public List<RepositorySnippet> searchRegisteredRepositories(String country, String typology, String englishName,
             String officialName, String requestSortBy, String order, int page, int pageSize) throws Exception {
 
-        LOGGER.debug("Searching registered repositories");
+        logger.debug("Searching registered repositories");
 
         List<RepositorySnippet> resultSet = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
@@ -220,7 +214,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
              return resultSet;
         }catch (Exception e){
-            LOGGER.error("Error searching registered datasources" , e);
+            logger.error("Error searching registered datasources" , e);
             throw e;
         }
     }
@@ -238,24 +232,12 @@ public class RepositoryServiceImpl implements RepositoryService {
         return r;
     }
 
-
-    private Collection<Repository> getRepositoriesByMode(String mode, List<Repository> rs) {
-
-        List<Repository> reps = new ArrayList<>();
-        for (Repository r : rs) {
-            if (r.getCollectedFrom() != null && r.getCollectedFrom().equals(mode))
-                reps.add(r);
-
-        }
-        return reps;
-    }
-
     @Override
-    public List<Repository> getRepositoriesOfUser(@PathVariable("userEmail") String userEmail,
-                                                  @PathVariable("page") String page,
-                                                  @PathVariable("size") String size) throws JSONException {
+    public List<Repository> getRepositoriesOfUser(String userEmail,
+                                                  String page,
+                                                  String size) throws JSONException {
 
-        LOGGER.debug("Retreiving repositories of user : " + userEmail );
+        logger.debug("Retreiving repositories of user : " + userEmail );
         UriComponents uriComponents = searchDatasource(page,size);
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setRegisteredby(userEmail);
@@ -269,7 +251,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
             return repos;
         }catch (Exception e){
-            LOGGER.debug("Exception on getRepositoriesOfUser" , e);
+            logger.debug("Exception on getRepositoriesOfUser" , e);
             emailUtils.reportException(e);
             throw e;
         }
@@ -278,7 +260,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public Repository getRepositoryById(@PathVariable("id") String id) throws JSONException,ResourceNotFoundException {
 
-        LOGGER.debug("Retreiving repositories with id : " + id );
+        logger.debug("Retreiving repositories with id : " + id );
         Repository repo = null;
         UriComponents uriComponents = searchDatasource("0","100");
         RequestFilter requestFilter = new RequestFilter();
@@ -294,7 +276,7 @@ public class RepositoryServiceImpl implements RepositoryService {
             repo = Converter.jsonToRepositoryObject(jsonArray.getJSONObject(0));
             return updateRepositoryInfo(repo);
         }catch (JSONException e){
-            LOGGER.debug("Exception on getRepositoryById" , e);
+            logger.debug("Exception on getRepositoryById" , e);
             emailUtils.reportException(e);
             throw e;
         }
@@ -303,9 +285,9 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public List<AggregationDetails> getRepositoryAggregations(@PathVariable("id") String id) throws JSONException {
+    public List<AggregationDetails> getRepositoryAggregations(String id) throws JSONException {
 
-        LOGGER.debug("Retreiving aggregations for repository with id : " + id );
+        logger.debug("Retreiving aggregations for repository with id : " + id );
         UriComponents uriComponents = searchDatasource("0","100");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setId(id);
@@ -324,7 +306,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                                                     .limit(20)
                                                     .collect(Collectors.toList());
         } catch (JSONException e) {
-            LOGGER.debug("Exception on getRepositoryAggregations" , e);
+            logger.debug("Exception on getRepositoryAggregations" , e);
             emailUtils.reportException(e);
             throw e;
         }
@@ -332,8 +314,8 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Map<String, List<AggregationDetails>> getRepositoryAggregationsByYear(@PathVariable("id") String id) throws JSONException {
-        LOGGER.debug("Retreiving aggregations (by year) for repository with id : " + id );
+    public Map<String, List<AggregationDetails>> getRepositoryAggregationsByYear(String id) throws JSONException {
+        logger.debug("Retreiving aggregations (by year) for repository with id : " + id );
         UriComponents uriComponents = searchDatasource("0","100");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setId(id);
@@ -351,14 +333,13 @@ public class RepositoryServiceImpl implements RepositoryService {
             return aggregationHistory.size() == 0? aggregationByYear:createYearMap(aggregationHistory);
 
         } catch (JSONException e) {
-            LOGGER.debug("Exception on getRepositoryAggregations" , e);
+            logger.debug("Exception on getRepositoryAggregations" , e);
             emailUtils.reportException(e);
             throw e;
         }
     }
 
     private Map<String,List<AggregationDetails>> createYearMap(List<AggregationDetails> aggregationHistory) {
-        Map<String, List<AggregationDetails>> aggregationByYear;
         aggregationHistory = aggregationHistory.stream()
                             .sorted(Comparator.comparing(AggregationDetails::getDate).reversed())
                             .collect(Collectors.toList());
@@ -369,11 +350,11 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public List<Repository> getRepositoriesByName(@PathVariable("name") String name,
-                                                  @PathVariable("page") String page,
-                                                  @PathVariable("size") String size) throws JSONException {
+    public List<Repository> getRepositoriesByName(String name,
+                                                  String page,
+                                                  String size ) throws JSONException {
 
-        LOGGER.debug("Retreiving  repositories with official name : " + name );
+        logger.debug("Retreiving  repositories with official name : " + name );
         UriComponents uriComponents = searchDatasource("0","100");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setOfficialname(name);
@@ -385,7 +366,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                 updateRepositoryInfo(r);
             return repos;
         }catch (Exception e){
-            LOGGER.debug("Exception on getRepositoriesByName" , e);
+            logger.debug("Exception on getRepositoriesByName" , e);
             emailUtils.reportException(e);
             throw e;
         }
@@ -393,7 +374,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public List<RepositoryInterface> getRepositoryInterface(@PathVariable("id") String id) throws JSONException {
+    public List<RepositoryInterface> getRepositoryInterface(String id) throws JSONException {
 
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/")
@@ -404,7 +385,7 @@ public class RepositoryServiceImpl implements RepositoryService {
             String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
             return Converter.jsonToRepositoryInterfaceList(new JSONObject(rs));
         }catch (Exception e ){
-            LOGGER.debug("Exception on getRepositoryInterface" , e);
+            logger.debug("Exception on getRepositoryInterface" , e);
             emailUtils.reportException(e);
             throw e;
         }
@@ -412,10 +393,10 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Repository addRepository(@RequestParam("datatype") String datatype,
-                                    @RequestBody Repository repository) throws Exception {
+    public Repository addRepository( String datatype,
+                                    Repository repository) throws Exception {
 
-        LOGGER.debug("storing " + datatype + " repository with id: " + repository.getId());
+        logger.debug("storing " + datatype + " repository with id: " + repository.getId());
 
         repository.setCountryCode(countriesMap.get(repository.getCountryName()));
         repository.setActivationId(UUID.randomUUID().toString());
@@ -445,12 +426,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         try {
             String json_repository = Converter.repositoryObjectToJson(repository);
-            LOGGER.debug("JSON to add(update) -> " + json_repository);
-
-//
-//            // TODO delete these 3 lines
-//            HttpHeaders temp = new HttpHeaders();
-//            temp.setContentType(MediaType.APPLICATION_JSON_UTF8);
+            logger.debug("JSON to add(update) -> " + json_repository);
 
             HttpEntity<String> httpEntity = new HttpEntity<String>(json_repository, httpHeaders);
             ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(),HttpMethod.POST, httpEntity, ResponseEntity.class);
@@ -459,11 +435,11 @@ public class RepositoryServiceImpl implements RepositoryService {
                 emailUtils.sendUserRegistrationEmail(repository, authentication);
                 emailUtils.sendAdminRegistrationEmail(repository, authentication);
             } else
-                LOGGER.debug(responseEntity.getBody().toString());
+                logger.debug(responseEntity.getBody().toString());
 
             return repository;
         } catch (Exception e) {
-            LOGGER.debug("Exception on updateRepository" , e);
+            logger.debug("Exception on updateRepository" , e);
             emailUtils.reportException(e);
             throw e;
         }
@@ -472,7 +448,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Repository updateRepository(@RequestBody Repository repository,Authentication authentication) throws Exception {
+    public Repository updateRepository(Repository repository,Authentication authentication) throws Exception {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/update/")
                 .build()
@@ -481,7 +457,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         try {
             String json_repository = Converter.repositoryObjectToJson(repository);
 
-            LOGGER.debug("JSON to update -> " + json_repository);
+            logger.debug("JSON to update -> " + json_repository);
 
             HttpEntity<String> httpEntity = new HttpEntity<String>(json_repository, httpHeaders);
             ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(),HttpMethod.POST, httpEntity
@@ -491,41 +467,15 @@ public class RepositoryServiceImpl implements RepositoryService {
                 emailUtils.sendUserUpdateRepositoryEmail(repository, authentication);
                 emailUtils.sendAdminUpdateRepositoryEmail(repository, authentication);
             } else
-                LOGGER.debug(responseEntity.getBody().toString());
+                logger.debug(responseEntity.getBody().toString());
 
             return repository;
         } catch (Exception e) {
-            LOGGER.debug("Exception on updateRepository" , e);
+            logger.debug("Exception on updateRepository" , e);
             emailUtils.reportException(e);
             throw e;
         }
     }
-
-    private void updateInterface(String datatype,RepositoryInterface iFace) {
-        //TODO call update base url
-        //((DatasourceManagerService) this.dmService.getService()).updateBaseUrl(repo.getId(), iFace.getId(), iFace.getBaseUrl());
-        if (!iFace.getAccessSet().isEmpty()) {
-            LOGGER.debug("set not empty: " + iFace.getAccessSet());
-            //TODO call update method for access params
-            // ((DatasourceManagerService) this.dmService.getService()).updateAccessParam(repo.getId(), iFace.getId(), "set", iFace.getAccessSet(), false);
-        } else {
-            //TODO call deleteAccessParamOrExtraField
-            //((DatasourceManagerService) this.dmService.getService()).deleteAccessParamOrExtraField(repo.getId(), iFace.getId(), "set");
-        }
-        //TODO update content description
-        //((DatasourceManagerService) this.dmService.getService()).updateContentDescription(repo.getId(), iFace.getId(), "metadata");
-        if (datatype.equals("re3data")) {
-            //TODO call update access params
-            //  ((DatasourceManagerService) this.dmService.getService()).updateAccessParam(repo.getId(), iFace.getId(), "format", "oai_datacite", false);
-            iFace.setAccessFormat("oai_datacite");
-        } else {
-            //TODO call update access params
-            //((DatasourceManagerService) this.dmService.getService()).updateAccessParam(repo.getId(), iFace.getId(), "format", "oai_dc", false);
-            iFace.setAccessFormat("oai_dc");
-        }
-
-    }
-
     private void storeRepository(Repository repository, Authentication authentication) throws Exception {
 
         Date utilDate = new Date();
@@ -546,26 +496,26 @@ public class RepositoryServiceImpl implements RepositoryService {
             emailUtils.sendUserRegistrationEmail(repository, authentication);
             emailUtils.sendAdminRegistrationEmail(repository, authentication);
         } else {
-            LOGGER.debug(responseEntity.getBody().toString());
+            logger.debug(responseEntity.getBody().toString());
         }
     }
 
     @Override
-    public void deleteRepositoryInterface(@RequestParam("id") String id ,
-                                          @RequestParam("registeredBy") String registeredBy){
+    public void deleteRepositoryInterface(String id ,
+                                          String registeredBy){
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/")
                 .path("/{id}")
                 .build().expand(id).encode();
-        LOGGER.debug(uriComponents.toUri());
+        logger.debug(uriComponents.toUri());
         restTemplate.delete(uriComponents.toUri());
     }
 
     @Override
-    public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
-                                                      @RequestParam("repoId") String repoId,
-                                                      @RequestParam("registeredBy") String registeredBy,
-                                                      @RequestBody RepositoryInterface repositoryInterface) throws JSONException,ResourceNotFoundException {
+    public RepositoryInterface addRepositoryInterface(String datatype,
+                                                      String repoId,
+                                                      String registeredBy,
+                                                      RepositoryInterface repositoryInterface) throws JSONException,ResourceNotFoundException {
         try {
             Repository e = this.getRepositoryById(repoId);
             repositoryInterface = createRepositoryInterface(e,repositoryInterface,datatype);
@@ -581,42 +531,21 @@ public class RepositoryServiceImpl implements RepositoryService {
             return repositoryInterface;
 
         } catch (JSONException e) {
-            LOGGER.debug("Exception on addRepositoryInterface" , e);
+            logger.debug("Exception on addRepositoryInterface" , e);
             emailUtils.reportException(e);
             throw e;
         }
     }
 
     @Override
-    public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
-                                                         @RequestParam("registeredBy") String registeredBy,
-                                                         @RequestBody RepositoryInterface repositoryInterface) throws Exception {
+    public RepositoryInterface updateRepositoryInterface(String repoId,
+                                                         String registeredBy,
+                                                         RepositoryInterface repositoryInterface) throws Exception {
 
         this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());
         this.updateCompliance(repoId,repositoryInterface.getId(),repositoryInterface.getCompliance());
         this.updateValidationSet(repoId,repositoryInterface.getId(),repositoryInterface.getAccessSet());
         return repositoryInterface;
-    }
-
-    private void submitInterfaceValidation(Repository repo, String repoType, String userEmail, RepositoryInterface iFace) throws ValidatorServiceException {
-        JobForValidation job = new JobForValidation();
-
-        job.setActivationId(UUID.randomUUID().toString());
-        job.setAdminEmails(Collections.singletonList(this.adminEmail));
-        job.setBaseUrl(iFace.getBaseUrl());
-        job.setDatasourceId(repo.getId());
-        job.setDesiredCompatibilityLevel(iFace.getDesiredCompatibilityLevel());
-        job.setInterfaceId(iFace.getId());
-//        job.setInterfaceIdOld(null);
-        job.setOfficialName(repo.getOfficialName());
-        job.setRepoType(repoType);
-        job.setUserEmail(userEmail);
-        job.setValidationSet(iFace.getAccessSet());
-        job.setRecords(-1);
-        job.setRegistration(true);
-        job.setUpdateExisting(false);
-
-        this.validatorService.submitJobForValidation(job);
     }
 
     private RepositoryInterface createRepositoryInterface(Repository repo, RepositoryInterface iFace, String datatype) {
@@ -646,7 +575,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         iFace.setMetadataIdentifierPath("//*[local-name()='header']/*[local-name()='identifier']");
         iFace.setId("api_________::" + repo.getId() + "::" + UUID.randomUUID().toString().substring(0, 8));
         if (iFace.getAccessSet().isEmpty()) {
-            LOGGER.debug("set is empty: " + iFace.getAccessSet());
+            logger.debug("set is empty: " + iFace.getAccessSet());
             iFace.removeAccessSet();
         }
         return iFace;
@@ -654,7 +583,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
     @Override
     public List<String> getDnetCountries() {
-        LOGGER.debug("Getting dnet-countries!");
+        logger.debug("Getting dnet-countries!");
         return Converter.readFile("countries.txt");
     }
 
@@ -670,9 +599,9 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public List<String> getUrlsOfUserRepos(@PathVariable("user_email") String userEmail,
-                                           @PathVariable("page") String page,
-                                           @PathVariable("size") String size) throws JSONException {
+    public List<String> getUrlsOfUserRepos(String userEmail,
+                                           String page,
+                                           String size) {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/api/baseurl/")
                 .path("/{page}/{size}")
@@ -683,14 +612,14 @@ public class RepositoryServiceImpl implements RepositoryService {
             requestFilter.setRegisteredby(userEmail);
             return Arrays.asList(restTemplate.postForObject(uriComponents.toUri(),requestFilter, String[].class));
         }catch (Exception e){
-            LOGGER.debug("Exception on addRepositoryInterface" , e);
+            logger.debug("Exception on addRepositoryInterface" , e);
             emailUtils.reportException(e);
             throw e;
         }
     }
 
     @Override
-    public List<String> getDatasourceVocabularies(@PathVariable("mode") String mode) {
+    public List<String> getDatasourceVocabularies(String mode) {
 
         List<String> resultSet = new ArrayList<>();
         for (Map.Entry<String, String> entry : this.getVocabulary("dnet:datasource_typologies").getAsMap().entrySet()) {
@@ -723,9 +652,9 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public Map<String, String> getCompatibilityClasses(@PathVariable("mode") String mode)  {
+    public Map<String, String> getCompatibilityClasses(String mode)  {
 
-        LOGGER.debug("Getting compatibility classes for mode: " + mode);
+        logger.debug("Getting compatibility classes for mode: " + mode);
         Map<String, String> retMap = new HashMap<String, String>();
 
         Map<String, String> compatibilityClasses = this.getVocabulary("dnet:compatibilityLevel").getAsMap();
@@ -744,7 +673,6 @@ public class RepositoryServiceImpl implements RepositoryService {
             }
         }
 
-        //TODO TO BE REMOVED WHEN VOCABULARIES ARE UPDATED
         if (mode.equalsIgnoreCase(Constants.REPOSITORY_MODE_RE3DATA) && !foundData)
             retMap.put("openaire2.0_data", "OpenAIRE Data (funded, referenced datasets)");
 
@@ -752,9 +680,9 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Map<String, String> getDatasourceClasses(@PathVariable("mode") String mode)  {
+    public Map<String, String> getDatasourceClasses(String mode)  {
 
-        LOGGER.debug("Getting datasource classes for mode: " + mode);
+        logger.debug("Getting datasource classes for mode: " + mode);
 
         Map<String, String> retMap = new HashMap<String, String>();
 
@@ -793,7 +721,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public MetricsInfo getMetricsInfoForRepository(@PathVariable("repoId")  String repoId) throws RepositoryServiceException {
+    public MetricsInfo getMetricsInfoForRepository(String repoId) throws RepositoryServiceException {
         try {
 
             MetricsInfo metricsInfo = new MetricsInfo();
@@ -802,14 +730,14 @@ public class RepositoryServiceImpl implements RepositoryService {
             return metricsInfo;
 
         } catch (Exception e) {
-            LOGGER.error("Error while getting metrics info for repository: ", e);
+            logger.error("Error while getting metrics info for repository: ", e);
             emailUtils.reportException(e);
             throw new RepositoryServiceException("General error", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         }
     }
 
     @Override
-    public Map<String, String> getListLatestUpdate(@PathVariable("mode")  String mode) throws JSONException {
+    public Map<String, String> getListLatestUpdate(String mode) throws JSONException {
         if(mode.equals("opendoar"))
             return Collections.singletonMap("lastCollectionDate", getRepositoryInterface("openaire____::"+mode).get(0).getLastCollectionDate());
         else
@@ -851,7 +779,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         restTemplate.postForObject(uriComponents.toUri(),null,String.class);
     }
 
-    private MetricsNumbers getMetricsNumbers(String openAIREID) throws BrokerException {
+    private MetricsNumbers getMetricsNumbers(String openAIREID) {
 
         //build the uri params
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(this.usageStatisticsNumbersBaseURL + openAIREID + "/clicks");
@@ -869,7 +797,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                     new ParameterizedTypeReference<MetricsNumbers>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on getMetricsNumbers" , e);
+            logger.debug("Exception on getMetricsNumbers" , e);
             emailUtils.reportException(e);
             throw e;
         }

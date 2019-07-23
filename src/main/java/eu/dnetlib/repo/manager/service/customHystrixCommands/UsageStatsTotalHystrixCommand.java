@@ -29,9 +29,6 @@ public class UsageStatsTotalHystrixCommand extends HystrixCommand<Integer> {
 
         ResponseEntity rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET,null,Map.class);
         Map metadata = (Map) ((Map)rs.getBody()).get("totals");
-//        String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-//        JSONObject resultSet = new JSONObject(rs);
-//        JSONObject totals = resultSet.getJSONObject("totals");
         return (Integer) metadata.get("events");
     }
 

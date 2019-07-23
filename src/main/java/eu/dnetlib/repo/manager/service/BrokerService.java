@@ -44,5 +44,4 @@ public interface BrokerService {
 
     EventsPage getNotificationsBySubscriptionId(String subscriptionId, String page, String size) throws BrokerException;
 
-    Map<String, List<Subscription>> getSubscriptionsOfUser(String userEmail) throws BrokerException;
 }

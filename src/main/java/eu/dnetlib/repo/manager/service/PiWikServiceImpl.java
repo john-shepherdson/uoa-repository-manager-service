@@ -64,7 +64,9 @@ public class PiWikServiceImpl implements PiWikService {
 
     private final static String INSERT_PIWIK_INFO = "insert into piwik_site (repositoryid, siteid, creationdate, requestorname, requestoremail, validated, repositoryname, country, authenticationtoken) values (?, ?, now(), ?, ?, ?, ?, ?, ?)";
 
-    private final static String GET_PIWIK_SITES = "select count(*) OVER() as totals, repositoryid, siteid, authenticationtoken, creationdate, requestorname, requestoremail, validated, validationdate, comment, repositoryname, country from piwik_site ";
+    private final static String GET_PIWIK_SITES = "select  repositoryid, siteid, authenticationtoken, creationdate, requestorname, requestoremail, validated, validationdate, comment, repositoryname, country from piwik_site ";
+
+    private final static String GET_PIWIK_SITES_TOTAL = "select count(*) as totals from piwik_site ";
 
     private final static String APPROVE_PIWIK_SITE = "update piwik_site set validated=true, validationdate=now() where repositoryid = ?;";
 
@@ -121,6 +123,15 @@ public class PiWikServiceImpl implements PiWikService {
             return null;
         }
 
+    }
+
+    @Override
+    public int getPiwikSitesTotals(){
+        try{
+            return new JdbcTemplate(dataSource).queryForObject(GET_PIWIK_SITES_TOTAL,Integer.class);
+        }catch (EmptyResultDataAccessException e){
+            return 0;
+        }
     }
 
     @Override

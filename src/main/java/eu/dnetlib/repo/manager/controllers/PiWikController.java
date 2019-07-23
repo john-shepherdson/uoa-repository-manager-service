@@ -3,6 +3,7 @@ package eu.dnetlib.repo.manager.controllers;
 import eu.dnetlib.domain.data.PiwikInfo;
 import eu.dnetlib.repo.manager.domain.OrderByField;
 import eu.dnetlib.repo.manager.domain.OrderByType;
+import eu.dnetlib.repo.manager.domain.Paging;
 import eu.dnetlib.repo.manager.service.PiWikServiceImpl;
 import eu.dnetlib.repo.manager.shared.RepositoryServiceException;
 import io.swagger.annotations.Api;
@@ -46,7 +47,7 @@ public class PiWikController {
             @ApiImplicitParam(name = "searchField", dataType = "eu.dnetlib.repo.manager.domain.OrderByField", paramType = "query"),
             @ApiImplicitParam(name = "orderField", dataType = "string", paramType = "query"),
     })
-    public List<PiwikInfo> getPiwikSitesForRepos(
+    public Paging<PiwikInfo> getPiwikSitesForRepos(
             @RequestParam(value = "from",required=false,defaultValue = "0") int from,
             @RequestParam(value = "quantity",required=false,defaultValue = "100") int quantity,
             @RequestParam(value = "order",required=false,defaultValue = "ASC") OrderByType orderType,
@@ -54,7 +55,13 @@ public class PiWikController {
             @RequestParam(value = "searchField", required = false, defaultValue = "") String searchField
 
     ){
-        return piWikService.getPiwikSitesForRepos(orderField,orderType,from,quantity,searchField);
+        Paging<PiwikInfo> results = new Paging<>();
+        List<PiwikInfo> returning = piWikService.getPiwikSitesForRepos(orderField,orderType,from,quantity,searchField);
+        results.setFrom(from);
+        results.setTo(from + returning.size());
+        results.setTotal(piWikService.getPiwikSitesTotals());
+        results.setResults(returning);
+        return results;
     }
 
     @RequestMapping(value = "/approvePiwikSite/{repositoryId}" , method = RequestMethod.GET)

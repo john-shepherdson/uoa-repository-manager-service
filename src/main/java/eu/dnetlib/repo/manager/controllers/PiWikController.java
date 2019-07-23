@@ -6,6 +6,8 @@ import eu.dnetlib.repo.manager.domain.OrderByType;
 import eu.dnetlib.repo.manager.service.PiWikServiceImpl;
 import eu.dnetlib.repo.manager.shared.RepositoryServiceException;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -37,6 +39,13 @@ public class PiWikController {
     }
 
     @RequestMapping(value = "/getPiwikSitesForRepos" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "from", dataType = "number", paramType = "query"),
+            @ApiImplicitParam(name = "quantity", dataType = "number", paramType = "query"),
+            @ApiImplicitParam(name = "order", dataType = "eu.dnetlib.repo.manager.domain.OrderByType", paramType = "query"),
+            @ApiImplicitParam(name = "searchField", dataType = "eu.dnetlib.repo.manager.domain.OrderByField", paramType = "query"),
+            @ApiImplicitParam(name = "orderField", dataType = "string", paramType = "query"),
+    })
     public List<PiwikInfo> getPiwikSitesForRepos(
             @RequestParam(value = "from",required=false,defaultValue = "0") int from,
             @RequestParam(value = "quantity",required=false,defaultValue = "100") int quantity,

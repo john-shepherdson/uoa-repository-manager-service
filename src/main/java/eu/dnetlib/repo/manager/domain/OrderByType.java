@@ -3,7 +3,7 @@ package eu.dnetlib.repo.manager.domain;
 public enum OrderByType {
 
     ASC("ASC"),
-    DSC("DESC");
+    DSC("DSC");
 
     private final String text;
 

@@ -7,10 +7,10 @@ import com.google.gwt.user.client.rpc.IsSerializable;
  */
 public class Term implements IsSerializable {
 
-    public String englishName;
-    public String nativeName;
-    public String encoding;
-    public String code;
+    private String englishName;
+    private String nativeName;
+    private String encoding;
+    private String code;
 
     public Term(String englishName, String nativeName, String encoding, String code) {
         this.englishName = englishName;

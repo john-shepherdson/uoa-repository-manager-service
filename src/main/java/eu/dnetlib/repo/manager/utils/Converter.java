@@ -116,7 +116,7 @@ public class Converter {
         try {
             return formatter.parse(date);
         } catch (ParseException e) {
-            e.printStackTrace();
+           LOGGER.error(e);
         }
         return null;
     }
@@ -287,26 +287,6 @@ public class Converter {
         repositoryMap.put("identities",identities);
         repositoryMap.put("subjects","");
 
-        //TODO check fields
-       /* jsonObject.put("certificates",repository.getCertificates());
-        jsonObject.put("citationguidelineurl",repository.getCitationGuidelineUrl());
-        jsonObject.put("databaseaccessrestriction",repository.getDatabaseAccessRestriction());
-        jsonObject.put("databaseaccesstype",repository.getDatabaseAccessType());
-        jsonObject.put("datauploadrestriction",repository.getDataUploadRestriction());
-        jsonObject.put("datauploadtype",repository.getDataUploadType());
-        jsonObject.put("missionstatementurl",repository.getMissionStatementUrl());
-        jsonObject.put("od_contenttypes",repository.getOdContentTypes());
-        jsonObject.put("officialname",repository.getOfficialname());
-        jsonObject.put("pidsystems",repository.getPidSystems());
-        jsonObject.put("provenanceaction",repository.getProvenanceActionClass());
-        jsonObject.put("qualitymanagementkind",repository.getQualityManagementKind());
-        jsonObject.put("releaseenddate",convertDateToString(repository.getReleaseEndDate()));
-        jsonObject.put("releasestartdate",convertDateToString(repository.getReleaseStartDate()));
-        jsonObject.put("serviceprovider",repository.getServiceProvider());
-        jsonObject.put("versioning",repository.getVersioning());
-        //datasource.get("platform");
-        //datasource.get("subjects");*/
-
         return mapper.writeValueAsString(repositoryMap);
     }
 
@@ -363,7 +343,7 @@ public class Converter {
             br.close();
         } catch (IOException e) {
             LOGGER.debug("Error opening file!");
-            e.printStackTrace();
+            LOGGER.error(e);
         }
         return list;
     }
@@ -396,21 +376,6 @@ public class Converter {
         return aggregationDetails;
     }
 
-    public static AggregationDetails getLastCollectionFromJson(JSONObject datasourceInfo) throws JSONException {
-
-        if( datasourceInfo.get("lastCollection").equals(null))
-            return null;
-
-        return jsonToAggregationDetails(datasourceInfo.getJSONObject("lastCollection"));
-    }
-
-    public static AggregationDetails getLastTransformationFromJson(JSONObject datasourceInfo) throws JSONException {
-
-        if( datasourceInfo.get("lastTransformation").equals(null))
-            return null;
-
-        return jsonToAggregationDetails(datasourceInfo.getJSONObject("lastTransformation"));
-    }
 
     public static List<Timezone> toTimezones(List<String> timezones) {
 
@@ -422,7 +387,7 @@ public class Converter {
         return tmz;
     }
 
-    public static String getOpenaireId(String repositoryId) {
+    private static String getOpenaireId(String repositoryId) {
         if (repositoryId != null && repositoryId.contains("::"))
             return repositoryId.split("::")[0] + "::" + DigestUtils.md5Hex(repositoryId.split("::")[1]);
         return null;

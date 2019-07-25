@@ -91,7 +91,7 @@ public class MonitorServiceImpl implements MonitorService {
         try {
             return getValidationService().getStoredJobsTotalNumberNew(user, jobType, validationStatus);
         } catch (ValidatorServiceException e) {
-            e.printStackTrace();
+            LOGGER.error(e);
         }
         return 0;
     }
@@ -103,7 +103,7 @@ public class MonitorServiceImpl implements MonitorService {
         try {
             return getValidationService().getStoredJob(Integer.parseInt(jobId), groupBy);
         } catch (ValidatorServiceException e) {
-            e.printStackTrace();
+            LOGGER.error(e);
         }
         return null;
     }

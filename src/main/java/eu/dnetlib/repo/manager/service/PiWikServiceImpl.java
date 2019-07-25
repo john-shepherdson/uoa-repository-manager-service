@@ -96,7 +96,6 @@ public class PiWikServiceImpl implements PiWikService {
 
     @Override
     public List<PiwikInfo> getPiwikSitesForRepos(OrderByField orderByField, OrderByType orderByType, int from, int quantity, String searchField) {
-        LOGGER.debug("Getting piwik sites for repos! ");
         try{
             String finalizedQuery = GET_PIWIK_SITES + " where ("+
                     " repositoryid ilike ? " +

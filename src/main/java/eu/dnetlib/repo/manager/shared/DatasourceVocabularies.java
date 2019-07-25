@@ -10,11 +10,11 @@ import java.util.Map;
  */
 public class DatasourceVocabularies implements IsSerializable {
 
-    Map<String, String> countries;
-    List<Timezone> timezones;
-    Map<String, String> datasourceClasses;
-    List<String> typologies;
-    Map<String, String> compatibilityLevels;
+    private Map<String, String> countries;
+    private List<Timezone> timezones;
+    private Map<String, String> datasourceClasses;
+    private List<String> typologies;
+    private Map<String, String> compatibilityLevels;
 
     public DatasourceVocabularies() {
     }

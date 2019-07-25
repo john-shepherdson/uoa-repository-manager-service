@@ -3,8 +3,8 @@ package eu.dnetlib.repo.manager.shared;
 import com.google.gwt.user.client.rpc.IsSerializable;
 
 public class Timezone implements IsSerializable {
-	public String name;
-	public double offset;
+	private String name;
+	private double offset;
 
 	public Timezone(){
 	}

@@ -80,44 +80,14 @@ public class RepositoryServiceImpl implements RepositoryService {
     ValidatorService validatorService;
 
 
-    private Map<String, Vocabulary> vocabularyMap = new ConcurrentHashMap<String, Vocabulary>();
+    private Map<String, Vocabulary> vocabularyMap = new ConcurrentHashMap<>();
 
     private Map<String, String> countriesMap = new HashMap<>();
     private Map<String, String> inverseCountriesMap = new HashMap<>();
 
-    private static Map<String,List<String>> dataSourceClass = new HashMap<String,List<String>>(){{
-        put("opendoar",new ArrayList<String>(){{ add("pubsrepository::institutional");
-                                                    add("pubsrepository::thematic");
-                                                    add("pubsrepository::unknown");
-                                                    add("pubsrepository::mock");
-        }});
-        put("re3data",new ArrayList<String>(){{ add("datarepository::unknown");
-        }});
-        put("journal",new ArrayList<String>(){{ add("pubsrepository::journal");
-        }});
-        put("aggregator",new ArrayList<String>(){{ add("aggregator::pubsrepository::institutional");
-                                                        add("aggregator::pubsrepository::journals");
-                                                        add("aggregator::datarepository");
-                                                        add("aggregator::pubsrepository::unknown");
-        }});
-    }};
+    private static Map<String,List<String>> dataSourceClass = new HashMap<>();
 
-    private static Map<String,String> invertedDataSourceClass = new HashMap<String,String>(){{
-        put("pubsrepository::institutional","opendoar");
-        put("pubsrepository::thematic","opendoar");
-        put("pubsrepository::unknown","opendoar");
-        put("pubsrepository::mock","opendoar");
-
-        put("datarepository::unknown","re3data");
-
-        put("pubsrepository::journal","journal");
-
-        put("aggregator::pubsrepository::institutional","aggregator");
-        put("aggregator::pubsrepository::journals","aggregator");
-        put("aggregator::datarepository","aggregator");
-        put("aggregator::pubsrepository::unknown","aggregator");
-
-    }};
+    private static Map<String,String> invertedDataSourceClass = new HashMap<>();
 
 
 
@@ -125,6 +95,23 @@ public class RepositoryServiceImpl implements RepositoryService {
     private void init() {
         LOGGER.debug("Initialization method of repository api!");
         LOGGER.debug("Updated version!");
+
+        dataSourceClass.put("opendoar",Arrays.asList("pubsrepository::institutional","pubsrepository::thematic","pubsrepository::unknown","pubsrepository::mock"));
+        dataSourceClass.put("re3data", Collections.singletonList("datarepository::unknown"));
+        dataSourceClass.put("journal", Collections.singletonList("pubsrepository::journal"));
+        dataSourceClass.put("aggregator",Arrays.asList("aggregator::pubsrepository::institutional","aggregator::pubsrepository::journals","aggregator::datarepository", "aggregator::pubsrepository::unknown"));
+
+        invertedDataSourceClass.put("pubsrepository::institutional","opendoar");
+        invertedDataSourceClass.put("pubsrepository::thematic","opendoar");
+        invertedDataSourceClass.put("pubsrepository::unknown","opendoar");
+        invertedDataSourceClass.put("pubsrepository::mock","opendoar");
+        invertedDataSourceClass.put("datarepository::unknown","re3data");
+        invertedDataSourceClass.put("pubsrepository::journal","journal");
+        invertedDataSourceClass.put("aggregator::pubsrepository::institutional","aggregator");
+        invertedDataSourceClass.put("aggregator::pubsrepository::journals","aggregator");
+        invertedDataSourceClass.put("aggregator::datarepository","aggregator");
+        invertedDataSourceClass.put("aggregator::pubsrepository::unknown","aggregator");
+
 
         httpHeaders = new HttpHeaders();
         httpHeaders.setContentType(MediaType.APPLICATION_JSON_UTF8);

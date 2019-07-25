@@ -86,7 +86,6 @@ public class DashboardServiceImpl implements DashboardService {
 
         } catch (Exception e) {
             logger.error("Something baad happened!", e);
-            e.printStackTrace();
         }
 
         return repositorySummaryInfoList;

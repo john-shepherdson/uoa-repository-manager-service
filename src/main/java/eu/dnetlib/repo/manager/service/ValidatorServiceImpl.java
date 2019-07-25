@@ -81,7 +81,7 @@ public class ValidatorServiceImpl implements ValidatorService {
                 }
             }
         } catch (ValidatorServiceException e) {
-            e.printStackTrace();
+            LOGGER.error(e);
         }
 
     }
@@ -98,7 +98,7 @@ public class ValidatorServiceImpl implements ValidatorService {
             emailUtils.reportException(e);
             throw e;
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.error(e);
         }
         return jobForValidation;
     }
@@ -108,7 +108,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     public ResponseEntity<Object> reSubmitJobForValidation(String email,
                                                            String jobId) throws JSONException, ValidatorServiceException {
         LOGGER.debug("Resubmit validation job with id : " + jobId);
-        StoredJob job = monitorApi.getJobSummary(jobId,"all");
+        StoredJob job = monitorApi.getJobSummary(jobId, "all");
         Set<Integer> contentRules = new HashSet<Integer>();
         Set<Integer> usageRules = new HashSet<Integer>();
 
@@ -120,12 +120,13 @@ public class ValidatorServiceImpl implements ValidatorService {
                     break;
                 }
         }
-
-        for (int ruleId : job.getRules()) {
-            if (ruleSet.getContentRulesIds().contains(ruleId))
-                contentRules.add(ruleId);
-            else if (ruleSet.getUsageRulesIds().contains(ruleId))
-                usageRules.add(ruleId);
+        if (ruleSet != null){
+            for (int ruleId : job.getRules()) {
+                if (ruleSet.getContentRulesIds().contains(ruleId))
+                    contentRules.add(ruleId);
+                else if (ruleSet.getUsageRulesIds().contains(ruleId))
+                    usageRules.add(ruleId);
+            }
         }
         if (!contentRules.isEmpty())
             job.setSelectedContentRules(contentRules);

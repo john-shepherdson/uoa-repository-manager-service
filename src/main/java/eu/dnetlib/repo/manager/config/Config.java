@@ -24,7 +24,7 @@ public class Config {
 
     private static Logger LOGGER = Logger.getLogger(Config.class);
 
-    @Value("${redis.host:194.177.192.121}")
+    @Value("${redis.host}")
     private String host;
 
     @Value("${redis.port:6379}")
@@ -38,15 +38,16 @@ public class Config {
 
     @PostConstruct
     private void init(){
-        LOGGER.info(host);
+        LOGGER.info(String.format("Redis : %s Port : %s Password : %s",host,port,password));
     }
 
     @Bean
-    JedisConnectionFactory connectionFactory() {
+    public JedisConnectionFactory connectionFactory() {
         LOGGER.info(String.format("Redis : %s Port : %s Password : %s",host,port,password));
         JedisConnectionFactory jedisConnectionFactory = new JedisConnectionFactory();
         jedisConnectionFactory.setHostName(host);
         jedisConnectionFactory.setPort(Integer.parseInt(port));
+        jedisConnectionFactory.setUsePool(true);
         if(password != null) jedisConnectionFactory.setPassword(password);
         return jedisConnectionFactory;
     }

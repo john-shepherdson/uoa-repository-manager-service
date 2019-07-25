@@ -1,5 +1,6 @@
 package eu.dnetlib.repo.manager.service;
 
+import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.repo.manager.domain.RepositorySnippet;
@@ -45,7 +46,7 @@ public interface RepositoryService {
     RepositoryInterface addRepositoryInterface(String datatype,
                                                String repoId,
                                                String registeredBy,
-                                               RepositoryInterface iFace) throws JSONException,ResourceNotFoundException;
+                                               RepositoryInterface iFace) throws JSONException, ResourceNotFoundException, ValidatorServiceException;
 
     List<String> getDnetCountries();
 

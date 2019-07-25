@@ -34,18 +34,18 @@ public class SushiliteServiceImpl implements SushiliteService {
 
     @Override
     @PreAuthorize("hasRole('ROLE_USER')")
-    public ReportResponseWrapper getReportResults(@PathVariable("page") String page,
-                                                  @PathVariable("pageSize") String pageSize,
-                                                  @RequestParam(value = "Report") String Report,
-                                                  @RequestParam(value = "Release",defaultValue="4") String Release,
-                                                  @RequestParam(value = "RequestorID",required=false,defaultValue="anonymous") String RequestorID,
-                                                  @RequestParam(value = "BeginDate",required=false,defaultValue="") String BeginDate,
-                                                  @RequestParam(value = "EndDate",required=false,defaultValue="") String EndDate,
-                                                  @RequestParam(value = "RepositoryIdentifier") String RepositoryIdentifier,
-                                                  @RequestParam(value = "ItemIdentifier",required=false,defaultValue="") String ItemIdentifier,
-                                                  @RequestParam(value = "ItemDataType",required=false,defaultValue="") String ItemDataType,
-                                                  @RequestParam(value = "Granularity") String Granularity,
-                                                  @RequestParam(value = "Pretty",required=false,defaultValue="") String Pretty) {
+    public ReportResponseWrapper getReportResults(String page,
+                                                  String pageSize,
+                                                  String Report,
+                                                  String Release,
+                                                  String RequestorID,
+                                                  String BeginDate,
+                                                  String EndDate,
+                                                  String RepositoryIdentifier,
+                                                  String ItemIdentifier,
+                                                  String ItemDataType,
+                                                  String Granularity,
+                                                  String Pretty) {
 
             //build the uri params
             UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(this.usagestatsSushiliteEndpoint + "GetReport/")

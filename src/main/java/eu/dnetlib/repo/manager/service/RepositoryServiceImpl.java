@@ -152,9 +152,9 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public List<RepositorySnippet> getRepositoriesByCountry(@PathVariable("country") String country,
-                                                            @PathVariable("mode") String mode,
-                                                            @RequestParam(value = "managed",required=false) Boolean managed) throws JSONException, IOException {
+    public List<RepositorySnippet> getRepositoriesByCountry(String country,
+                                                            String mode,
+                                                            Boolean managed) throws JSONException, IOException {
 
         LOGGER.debug("Getting repositories by country!");
         int page = 0;
@@ -251,9 +251,9 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public List<Repository> getRepositoriesOfUser(@PathVariable("userEmail") String userEmail,
-                                                  @PathVariable("page") String page,
-                                                  @PathVariable("size") String size) throws JSONException {
+    public List<Repository> getRepositoriesOfUser(String userEmail,
+                                                  String page,
+                                                  String size) throws JSONException {
 
         LOGGER.debug("Retreiving repositories of user : " + userEmail );
         UriComponents uriComponents = searchDatasource(page,size);
@@ -276,7 +276,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Repository getRepositoryById(@PathVariable("id") String id) throws JSONException,ResourceNotFoundException {
+    public Repository getRepositoryById(String id) throws JSONException,ResourceNotFoundException {
 
         LOGGER.debug("Retreiving repositories with id : " + id );
         Repository repo = null;
@@ -303,7 +303,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public List<AggregationDetails> getRepositoryAggregations(@PathVariable("id") String id) throws JSONException {
+    public List<AggregationDetails> getRepositoryAggregations(String id) throws JSONException {
 
         LOGGER.debug("Retreiving aggregations for repository with id : " + id );
         UriComponents uriComponents = searchDatasource("0","100");
@@ -332,7 +332,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Map<String, List<AggregationDetails>> getRepositoryAggregationsByYear(@PathVariable("id") String id) throws JSONException {
+    public Map<String, List<AggregationDetails>> getRepositoryAggregationsByYear(String id) throws JSONException {
         LOGGER.debug("Retreiving aggregations (by year) for repository with id : " + id );
         UriComponents uriComponents = searchDatasource("0","100");
         RequestFilter requestFilter = new RequestFilter();
@@ -369,9 +369,9 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public List<Repository> getRepositoriesByName(@PathVariable("name") String name,
-                                                  @PathVariable("page") String page,
-                                                  @PathVariable("size") String size) throws JSONException {
+    public List<Repository> getRepositoriesByName(String name,
+                                                  String page,
+                                                  String size) throws JSONException {
 
         LOGGER.debug("Retreiving  repositories with official name : " + name );
         UriComponents uriComponents = searchDatasource("0","100");
@@ -393,7 +393,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public List<RepositoryInterface> getRepositoryInterface(@PathVariable("id") String id) throws JSONException {
+    public List<RepositoryInterface> getRepositoryInterface(String id) throws JSONException {
 
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/")
@@ -412,8 +412,8 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Repository addRepository(@RequestParam("datatype") String datatype,
-                                    @RequestBody Repository repository) throws Exception {
+    public Repository addRepository(String datatype,
+                                    Repository repository) throws Exception {
 
         LOGGER.debug("storing " + datatype + " repository with id: " + repository.getId());
 
@@ -447,11 +447,6 @@ public class RepositoryServiceImpl implements RepositoryService {
             String json_repository = Converter.repositoryObjectToJson(repository);
             LOGGER.debug("JSON to add(update) -> " + json_repository);
 
-//
-//            // TODO delete these 3 lines
-//            HttpHeaders temp = new HttpHeaders();
-//            temp.setContentType(MediaType.APPLICATION_JSON_UTF8);
-
             HttpEntity<String> httpEntity = new HttpEntity<String>(json_repository, httpHeaders);
             ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(),HttpMethod.POST, httpEntity, ResponseEntity.class);
 
@@ -472,7 +467,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Repository updateRepository(@RequestBody Repository repository,Authentication authentication) throws Exception {
+    public Repository updateRepository(Repository repository,Authentication authentication) throws Exception {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/update/")
                 .build()
@@ -501,31 +496,6 @@ public class RepositoryServiceImpl implements RepositoryService {
         }
     }
 
-    private void updateInterface(String datatype,RepositoryInterface iFace) {
-        //TODO call update base url
-        //((DatasourceManagerService) this.dmService.getService()).updateBaseUrl(repo.getId(), iFace.getId(), iFace.getBaseUrl());
-        if (!iFace.getAccessSet().isEmpty()) {
-            LOGGER.debug("set not empty: " + iFace.getAccessSet());
-            //TODO call update method for access params
-            // ((DatasourceManagerService) this.dmService.getService()).updateAccessParam(repo.getId(), iFace.getId(), "set", iFace.getAccessSet(), false);
-        } else {
-            //TODO call deleteAccessParamOrExtraField
-            //((DatasourceManagerService) this.dmService.getService()).deleteAccessParamOrExtraField(repo.getId(), iFace.getId(), "set");
-        }
-        //TODO update content description
-        //((DatasourceManagerService) this.dmService.getService()).updateContentDescription(repo.getId(), iFace.getId(), "metadata");
-        if (datatype.equals("re3data")) {
-            //TODO call update access params
-            //  ((DatasourceManagerService) this.dmService.getService()).updateAccessParam(repo.getId(), iFace.getId(), "format", "oai_datacite", false);
-            iFace.setAccessFormat("oai_datacite");
-        } else {
-            //TODO call update access params
-            //((DatasourceManagerService) this.dmService.getService()).updateAccessParam(repo.getId(), iFace.getId(), "format", "oai_dc", false);
-            iFace.setAccessFormat("oai_dc");
-        }
-
-    }
-
     private void storeRepository(Repository repository, Authentication authentication) throws Exception {
 
         Date utilDate = new Date();
@@ -551,8 +521,8 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public void deleteRepositoryInterface(@RequestParam("id") String id ,
-                                          @RequestParam("registeredBy") String registeredBy){
+    public void deleteRepositoryInterface(String id ,
+                                          String registeredBy){
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/")
                 .path("/{id}")
@@ -562,10 +532,10 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
-                                                      @RequestParam("repoId") String repoId,
-                                                      @RequestParam("registeredBy") String registeredBy,
-                                                      @RequestBody RepositoryInterface repositoryInterface) throws JSONException,ResourceNotFoundException {
+    public RepositoryInterface addRepositoryInterface(String datatype,
+                                                      String repoId,
+                                                      String registeredBy,
+                                                      RepositoryInterface repositoryInterface) throws JSONException, ResourceNotFoundException, ValidatorServiceException {
         try {
             Repository e = this.getRepositoryById(repoId);
             repositoryInterface = createRepositoryInterface(e,repositoryInterface,datatype);
@@ -576,11 +546,13 @@ public class RepositoryServiceImpl implements RepositoryService {
                     .build()
                     .encode();
 
-            HttpEntity<String> httpEntity = new HttpEntity <String> (json_interface,httpHeaders);
+            HttpEntity<String> httpEntity = new HttpEntity <> (json_interface,httpHeaders);
             restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
+            submitInterfaceValidation(e, registeredBy, repositoryInterface);
+
             return repositoryInterface;
 
-        } catch (JSONException e) {
+        } catch (JSONException | ValidatorServiceException e) {
             LOGGER.debug("Exception on addRepositoryInterface" , e);
             emailUtils.reportException(e);
             throw e;
@@ -588,17 +560,18 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
-                                                         @RequestParam("registeredBy") String registeredBy,
-                                                         @RequestBody RepositoryInterface repositoryInterface) throws Exception {
+    public RepositoryInterface updateRepositoryInterface(String repoId,
+                                                         String registeredBy,
+                                                         RepositoryInterface repositoryInterface) throws Exception {
 
         this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());
         this.updateCompliance(repoId,repositoryInterface.getId(),repositoryInterface.getCompliance());
         this.updateValidationSet(repoId,repositoryInterface.getId(),repositoryInterface.getAccessSet());
+        submitInterfaceValidation(getRepositoryById(repoId),registeredBy,repositoryInterface);
         return repositoryInterface;
     }
 
-    private void submitInterfaceValidation(Repository repo, String repoType, String userEmail, RepositoryInterface iFace) throws ValidatorServiceException {
+    private void submitInterfaceValidation(Repository repo, String userEmail, RepositoryInterface iFace) throws ValidatorServiceException {
         JobForValidation job = new JobForValidation();
 
         job.setActivationId(UUID.randomUUID().toString());
@@ -607,11 +580,10 @@ public class RepositoryServiceImpl implements RepositoryService {
         job.setDatasourceId(repo.getId());
         job.setDesiredCompatibilityLevel(iFace.getDesiredCompatibilityLevel());
         job.setInterfaceId(iFace.getId());
-//        job.setInterfaceIdOld(null);
         job.setOfficialName(repo.getOfficialName());
-        job.setRepoType(repoType);
+        job.setRepoType(repo.getDatasourceType());
         job.setUserEmail(userEmail);
-        job.setValidationSet(iFace.getAccessSet());
+        job.setValidationSet((iFace.getAccessSet().isEmpty() ? "none" : iFace.getAccessSet()));
         job.setRecords(-1);
         job.setRegistration(true);
         job.setUpdateExisting(false);
@@ -645,9 +617,10 @@ public class RepositoryServiceImpl implements RepositoryService {
         iFace.setAccessProtocol("oai");
         iFace.setMetadataIdentifierPath("//*[local-name()='header']/*[local-name()='identifier']");
         iFace.setId("api_________::" + repo.getId() + "::" + UUID.randomUUID().toString().substring(0, 8));
-        if (iFace.getAccessSet().isEmpty()) {
+        if (iFace.getAccessSet() == null || iFace.getAccessSet().isEmpty()) {
             LOGGER.debug("set is empty: " + iFace.getAccessSet());
             iFace.removeAccessSet();
+            iFace.setAccessSet("none");
         }
         return iFace;
     }
@@ -670,9 +643,9 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public List<String> getUrlsOfUserRepos(@PathVariable("user_email") String userEmail,
-                                           @PathVariable("page") String page,
-                                           @PathVariable("size") String size) throws JSONException {
+    public List<String> getUrlsOfUserRepos(String userEmail,
+                                           String page,
+                                           String size){
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/api/baseurl/")
                 .path("/{page}/{size}")
@@ -690,7 +663,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public List<String> getDatasourceVocabularies(@PathVariable("mode") String mode) {
+    public List<String> getDatasourceVocabularies(String mode) {
 
         List<String> resultSet = new ArrayList<>();
         for (Map.Entry<String, String> entry : this.getVocabulary("dnet:datasource_typologies").getAsMap().entrySet()) {
@@ -723,7 +696,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public Map<String, String> getCompatibilityClasses(@PathVariable("mode") String mode)  {
+    public Map<String, String> getCompatibilityClasses(String mode)  {
 
         LOGGER.debug("Getting compatibility classes for mode: " + mode);
         Map<String, String> retMap = new HashMap<String, String>();
@@ -752,7 +725,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Map<String, String> getDatasourceClasses(@PathVariable("mode") String mode)  {
+    public Map<String, String> getDatasourceClasses(String mode)  {
 
         LOGGER.debug("Getting datasource classes for mode: " + mode);
 
@@ -793,7 +766,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public MetricsInfo getMetricsInfoForRepository(@PathVariable("repoId")  String repoId) throws RepositoryServiceException {
+    public MetricsInfo getMetricsInfoForRepository(String repoId) throws RepositoryServiceException {
         try {
 
             MetricsInfo metricsInfo = new MetricsInfo();
@@ -809,7 +782,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Map<String, String> getListLatestUpdate(@PathVariable("mode")  String mode) throws JSONException {
+    public Map<String, String> getListLatestUpdate(String mode) throws JSONException {
         if(mode.equals("opendoar"))
             return Collections.singletonMap("lastCollectionDate", getRepositoryInterface("openaire____::"+mode).get(0).getLastCollectionDate());
         else

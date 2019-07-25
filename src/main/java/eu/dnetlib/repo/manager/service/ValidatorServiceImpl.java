@@ -88,7 +88,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     @PreAuthorize("hasRole('ROLE_USER') and #jobForValidation.userEmail == authentication.userInfo.email")
-    public JobForValidation submitJobForValidation(@RequestBody JobForValidation jobForValidation) throws ValidatorServiceException {
+    public JobForValidation submitJobForValidation(JobForValidation jobForValidation) throws ValidatorServiceException {
         LOGGER.debug("Submit job for validation with id : " + jobForValidation.getDatasourceId());
         try {
             emailUtils.sendSubmitJobForValidationEmail(SecurityContextHolder.getContext().getAuthentication(),jobForValidation);
@@ -105,8 +105,8 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     @PreAuthorize("hasRole('ROLE_USER') and #email == authentication.userInfo.email")
-    public ResponseEntity<Object> reSubmitJobForValidation(@PathVariable("email") String email,
-                                                           @PathVariable("jobId") String jobId) throws JSONException, ValidatorServiceException {
+    public ResponseEntity<Object> reSubmitJobForValidation(String email,
+                                                           String jobId) throws JSONException, ValidatorServiceException {
         LOGGER.debug("Resubmit validation job with id : " + jobId);
         StoredJob job = monitorApi.getJobSummary(jobId,"all");
         Set<Integer> contentRules = new HashSet<Integer>();
@@ -136,13 +136,13 @@ public class ValidatorServiceImpl implements ValidatorService {
     }
 
     @Override
-    public List<RuleSet> getRuleSets(@PathVariable("mode") String mode) {
+    public List<RuleSet> getRuleSets(String mode) {
         LOGGER.info("Getting rulesets for mode: " + mode);
         return rulesetMap.get(mode);
     }
 
     @Override
-    public List<String> getSetsOfRepository(@RequestParam(value = "url", required = true) String url) {
+    public List<String> getSetsOfRepository(String url) {
         LOGGER.debug("Getting sets of repository with url : " + url);
         try {
             return OaiTools.getSetsOfRepo(url);
@@ -154,7 +154,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     }
 
     @Override
-    public boolean identifyRepo(@RequestParam(value = "url", required = true) String url) {
+    public boolean identifyRepo(String url) {
         LOGGER.debug("Identify repository with url : " + url);
         try {
             return OaiTools.identifyRepository(url);
@@ -166,7 +166,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     }
 
     @Override
-    public RuleSet getRuleSet(@PathVariable("acronym") String acronym) {
+    public RuleSet getRuleSet(String acronym) {
         LOGGER.debug("Getting ruleset with acronym : " + acronym);
         RuleSet ruleSet = null;
         try {
@@ -187,15 +187,13 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     @PreAuthorize("hasRole('ROLE_USER')")
-    public List<StoredJob> getStoredJobsNew(@RequestParam("user") @ApiParam(value = "User email", required = true) String user,
-                                            @RequestParam(value = "jobType", required = false)
-                                            @ApiParam(value = "Equals to filter job type on validation history page") String jobType,
-                                            @RequestParam("offset") @ApiParam(value = "Page number", required = true) String offset,
-                                            @RequestParam(value = "limit", required = false,defaultValue = "10") @ApiParam(value = "Null value") String limit,
-                                            @RequestParam(value = "dateFrom", required = false) @ApiParam(value = "Null value") String dateFrom,
-                                            @RequestParam(value = "dateTo", required = false) @ApiParam(value = "Null value") String dateTo,
-                                            @RequestParam("validationStatus") @ApiParam(value = "Equals to filter validation jobs", required = true) String validationStatus
-                                            ) throws ValidatorServiceException {
+    public List<StoredJob> getStoredJobsNew(String user,
+                                            String jobType,
+                                            String offset,
+                                            String limit,
+                                            String dateFrom,
+                                            String dateTo,
+                                            String validationStatus ) throws ValidatorServiceException {
         return getValidationService().getStoredJobsNew(user, jobType, Integer.parseInt(offset), Integer.parseInt(limit), dateFrom, dateTo, validationStatus);
     }
 
@@ -205,7 +203,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     }
 
     @Override
-    public InterfaceInformation getInterfaceInformation(@RequestParam(value = "baseUrl", required = true) String baseUrl) throws ValidationServiceException {
+    public InterfaceInformation getInterfaceInformation(String baseUrl) throws ValidationServiceException {
         try {
             LOGGER.debug("Getting interface information with url: " + baseUrl);
             InterfaceInformation interfaceInformation = new InterfaceInformation();

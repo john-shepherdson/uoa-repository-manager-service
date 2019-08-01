@@ -18,7 +18,7 @@ public interface PiWikService {
 
     List<PiwikInfo> getPiwikSitesForRepos(OrderByField orderByField, OrderByType orderByType, int from, int quantity, String searchField);
 
-    int getPiwikSitesTotals();
+    int getPiwikSitesTotals(String searchField);
 
     ResponseEntity<Object> approvePiwikSite(String repositoryId);
 

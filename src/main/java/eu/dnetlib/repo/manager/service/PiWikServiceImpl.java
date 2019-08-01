@@ -18,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.PreparedStatementSetter;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -125,9 +126,29 @@ public class PiWikServiceImpl implements PiWikService {
     }
 
     @Override
-    public int getPiwikSitesTotals(){
+    public int getPiwikSitesTotals(String searchField){
         try{
-            return new JdbcTemplate(dataSource).queryForObject(GET_PIWIK_SITES_TOTAL,Integer.class);
+            String finalizedQuery = GET_PIWIK_SITES_TOTAL + " where ("+
+                    " repositoryid ilike ? " +
+                    " or siteid ilike ?" +
+                    " or requestorname ilike ?" +
+                    " or requestoremail ilike ?" +
+                    " or comment ilike ?" +
+                    " or repositoryname ilike ?"+
+                    " or country ilike ?)";
+
+            return new JdbcTemplate(dataSource).query(finalizedQuery, preparedStatement -> {
+                preparedStatement.setString(1,"%"+searchField+"%");
+                preparedStatement.setString(2,"%"+searchField+"%");
+                preparedStatement.setString(3,"%"+searchField+"%");
+                preparedStatement.setString(4,"%"+searchField+"%");
+                preparedStatement.setString(5,"%"+searchField+"%");
+                preparedStatement.setString(6,"%"+searchField+"%");
+                preparedStatement.setString(7,"%"+searchField+"%");
+            },rowMapper -> {
+                rowMapper.next();
+                return rowMapper.getInt("totals");
+            });
         }catch (EmptyResultDataAccessException e){
             return 0;
         }

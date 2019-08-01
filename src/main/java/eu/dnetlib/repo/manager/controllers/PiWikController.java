@@ -59,8 +59,8 @@ public class PiWikController {
             @ApiImplicitParam(name = "from", dataType = "number", paramType = "query"),
             @ApiImplicitParam(name = "quantity", dataType = "number", paramType = "query"),
             @ApiImplicitParam(name = "order", dataType = "eu.dnetlib.repo.manager.domain.OrderByType", paramType = "query"),
-            @ApiImplicitParam(name = "searchField", dataType = "eu.dnetlib.repo.manager.domain.OrderByField", paramType = "query"),
-            @ApiImplicitParam(name = "orderField", dataType = "string", paramType = "query"),
+            @ApiImplicitParam(name = "orderField", dataType = "eu.dnetlib.repo.manager.domain.OrderByField", paramType = "query"),
+            @ApiImplicitParam(name = "searchField", dataType = "string", paramType = "query"),
     })
     public Paging<PiwikInfo> getPiwikSitesForRepos(
             @RequestParam(value = "from",required=false,defaultValue = "0") int from,
@@ -74,7 +74,7 @@ public class PiWikController {
         List<PiwikInfo> returning = piWikService.getPiwikSitesForRepos(orderField,orderType,from,quantity,searchField);
         results.setFrom(from);
         results.setTo(from + returning.size());
-        results.setTotal(piWikService.getPiwikSitesTotals());
+        results.setTotal(piWikService.getPiwikSitesTotals(searchField));
         results.setResults(returning);
         return results;
     }

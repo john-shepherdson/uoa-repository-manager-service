@@ -42,6 +42,8 @@ public class Publication implements IsSerializable {
 
     private List<Project> projects = new ArrayList<>();
 
+    private List<Publication> publications = new ArrayList<>();
+
     private List<Dataset> datasets = new ArrayList<>();
 
     public Publication() {
@@ -181,5 +183,13 @@ public class Publication implements IsSerializable {
 
     public void setDatasets(List<Dataset> datasets) {
         this.datasets = datasets;
+    }
+
+    public List<Publication> getPublications() {
+        return publications;
+    }
+
+    public void setPublications(List<Publication> publications) {
+        this.publications = publications;
     }
 }

@@ -55,14 +55,14 @@
                 <value>classpath*:/application.properties</value>
                 <value>classpath*:/email-texts.properties</value>
 
-                <value>classpath*:dnet-site-wizard.properties</value>
-                <value>classpath*:dnet-site-override.properties</value>
-                <value>classpath*:dnet-wizard.properties</value>
-                <value>classpath*:dnet-override.properties</value>
-                <value>classpath*:dnet-validator-wizard.properties</value>
-                <value>classpath*:dnet-validator-override.properties</value>
-                <value>classpath*:dnet-site-force-override.properties</value>
-                <value>classpath*:dnet-force-override.properties</value>
+<!--                <value>classpath*:dnet-site-wizard.properties</value>-->
+<!--                <value>classpath*:dnet-site-override.properties</value>-->
+<!--                <value>classpath*:dnet-wizard.properties</value>-->
+<!--                <value>classpath*:dnet-override.properties</value>-->
+<!--                <value>classpath*:dnet-validator-wizard.properties</value>-->
+<!--                <value>classpath*:dnet-validator-override.properties</value>-->
+<!--                <value>classpath*:dnet-site-force-override.properties</value>-->
+<!--                <value>classpath*:dnet-force-override.properties</value>-->
             </list>
         </property>
     </bean>

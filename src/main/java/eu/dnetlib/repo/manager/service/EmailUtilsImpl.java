@@ -2,14 +2,19 @@ package eu.dnetlib.repo.manager.service;
 
 import eu.dnetlib.domain.data.PiwikInfo;
 import eu.dnetlib.domain.data.Repository;
+import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.repo.manager.config.CascadingPropertyLoader;
+import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
+import eu.dnetlib.repo.manager.shared.ValidationServiceException;
 import eu.dnetlib.utils.MailLibrary;
 import org.apache.log4j.Logger;
+import org.json.JSONException;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
@@ -18,6 +23,7 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Component("emailUtils")
@@ -46,6 +52,12 @@ public class EmailUtilsImpl implements EmailUtils {
 
     @Value("${services.provide.adminEmail}")
     private String provideAdminEmail;
+
+    @Value("${validator.results.url}")
+    private String valBaseUrl;
+
+    @Autowired
+    private RepositoryService repositoryService;
 
 
     @PostConstruct
@@ -225,7 +237,8 @@ public class EmailUtilsImpl implements EmailUtils {
             String subject = "OpenAIRE content provider registration request started for " +
                     repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
 
-            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+//            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            String message = "Dear user,\n" +
                     "\n" +
                     "We received a request to register the " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "]" +
                     " to the OpenAIRE compliant list of content providers. " +
@@ -242,6 +255,331 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendUserRegistrationResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE content provider registration request - results (success) for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+
+//            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            String message = "Dear user,\n" +
+                    "\n" +
+                    "the compatibility test on " + "[" + repository.getEnglishName() + "]" +
+                    " was successful and the datasource type \""+ repository.getDatasourceType()  + "\" will be prepared for aggregation in OpenAIRE."+
+                    "\n\n" +
+                    "Please note that it usually takes about 3-4 weeks until a data source is indexed and it’s metadata visible on openaire.eu.\n\n" +
+                    "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
+                    "\nOfficial Name:" + repository.getOfficialName() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
+                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
+                    "\n\n\nPlease do not reply to this email\n"+
+                    "This message has been generated manually\n\n"+
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendAdminRegistrationResultsSuccessEmail(String issuerEmail, String jobId,RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE content provider registration request - results (success) for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+
+            String message = "Dear admin ,\n" +
+                    "\n" +
+                    "the compatibility test on " + "[" + repository.getEnglishName() + "]" +
+                    " was successful and the datasource type \""+ repository.getDatasourceType()  + "\" will be prepared for aggregation in OpenAIRE."+
+                    "\n\n" +
+                    "Please note that it usually takes about 3-4 weeks until a data source is indexed and it’s metadata visible on openaire.eu.\n\n" +
+                    "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
+                    "\nOfficial Name:" + repository.getOfficialName() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
+                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nUser Contact:"+ issuerEmail +""+
+                    "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
+                    "\n\n\nPlease do not reply to this email\n"+
+                    "This message has been generated manually\n\n"+
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendUserRegistrationResultsFailureEmail(String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE content provider registration request - results (failure) for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+            //            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            String message = "Dear user,\n" +
+                    "\n" +
+                    "the compatibility test on " + "[" + repository.getEnglishName() + "]" +
+                    " was not successful and the registration process was interrupted."+
+                    "\n\n" +
+                    "We will check what caused the problem and get back to you within a couple of days.\n\n" +
+                    "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
+                    "\nOfficial Name:" + repository.getOfficialName() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
+                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
+                    "\n\n\nPlease do not reply to this email\n"+
+                    "This message has been generated manually\n\n"+
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendAdminRegistrationResultsFailureEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE content provider registration request - results (failure) for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+
+            String message = "Dear admin,\n" +
+                    "\n" +
+                    "the compatibility test on " + "[" + repository.getEnglishName() + "]" +
+                    " was not successful and the registration process was interrupted."+
+                    "\n\n" +
+                    "We will check what caused the problem and get back to you within a couple of days.\n\n" +
+                    "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
+                    "\nOfficial Name:" + repository.getOfficialName() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
+                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nUser Contact:"+ issuerEmail +""+
+                    "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
+                    "\n\n\nPlease do not reply to this email\n"+
+                    "This message has been generated manually\n\n"+
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendUserUpdateResultsSuccessEmail(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE content provider registration request - results (success) for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+
+            //            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            String message = "Dear user,\n" +
+                    "\n" +
+                    "the compatibility test on [" + repository.getEnglishName()+"] has been successful\n\n" +
+                    "We will check your transmitted information and adjust the aggregation settings accordingly. Please note that it usually takes about 3-4 weeks until the changes are visible on openaire.eu."+"\n\n" +
+                    "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
+                    "\nOfficial Name:" + repository.getOfficialName() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
+                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
+                    "\n\n\nPlease do not reply to this email\n"+
+                    "This message has been generated manually\n\n"+
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(issuer, subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to the administrator", e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendAdminUpdateResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+            try {
+                String subject = "OpenAIRE content provider registration request - results (success) for " +
+                        repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+
+                String message = "Dear admin,\n" +
+                        "\n" +
+                        "the compatibility test on [" + repository.getEnglishName()+"] has been successful\n\n" +
+                        "We will check your transmitted information and adjust the aggregation settings accordingly. Please note that it usually takes about 3-4 weeks until the changes are visible on openaire.eu."+"\n\n" +
+                        "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
+                        "\nOfficial Name:" + repository.getOfficialName() +
+                        "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                        "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
+                        "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                        "\n\nUser Contact:"+ issuerEmail +""+
+                        "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
+                        "\n\n\nPlease do not reply to this email\n"+
+                        "This message has been generated manually\n\n"+
+                        "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
+                        "Regards,\n" +
+                        "the OpenAIRE technical team\n";
+
+                this.sendMail(this.provideAdminEmail, subject, message, false, null);
+
+            } catch (Exception e) {
+                LOGGER.error("Error while sending registration notification email to the administrator", e);
+                throw e;
+            }
+    }
+
+    @Override
+    public void sendUserUpdateResultsFailureEmail(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE content provider update request - results (failure) for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+
+            //            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            String message = "Dear user,\n" +
+                    "\n" +
+                    "the compatibility test on " + "[" + repository.getEnglishName() + "]" +
+                    " was not successful."+
+                    "\n\n" +
+                    "WWe will check your transmitted information to see what caused the problem and get back to you within a couple of days.\n\n" +
+                    "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
+                    "\nOfficial Name:" + repository.getOfficialName() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
+                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
+                    "\n\n\nPlease do not reply to this email\n"+
+                    "This message has been generated manually\n\n"+
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(issuer, subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendAdminUpdateResultsFailureEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE content provider update request - results (failure) for " +
+                    repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
+
+            String message = "Dear admin,\n" +
+                    "\n" +
+                    "the compatibility test on " + "[" + repository.getEnglishName() + "]" +
+                    " was not successful."+
+                    "\n\n" +
+                    "WWe will check your transmitted information to see what caused the problem and get back to you within a couple of days.\n\n" +
+                    "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
+                    "\nOfficial Name:" + repository.getOfficialName() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
+                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nUser Contact:"+ issuerEmail +""+
+                    "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
+                    "\n\n\nPlease do not reply to this email\n"+
+                    "This message has been generated manually\n\n"+
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendUserValidationResults(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE validator - Test results ";
+
+            //            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            String message = "Dear user,\n" +
+                    "\n" +
+                    "the validation request you have submitted has finished. You can retrieve the results by following this url: "+ valBaseUrl+"" + jobId+" .\n\n" +
+                    "Please do not reply to this message.\n" +
+                    "This message has been generated automatically.\n" +
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(issuer, subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending validation submission notification email to user: " + issuer, e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendAdminValidationResults(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE validator - Test results ";
+
+            String message = "Dear admin,\n" +
+                    "\n" +
+                    "the validation request you have submitted has finished. You can retrieve the results by following this url: "+ valBaseUrl+"" + jobId+" .\n\n" +
+                    "\n\nUser Contact:"+ issuer +""+
+                    "Please do not reply to this message.\n" +
+                    "This message has been generated automatically.\n" +
+                    "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending validation submission notification email to user: " + issuer, e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendAdminGeneralFailure(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+        try {
+            String subject = "OpenAIRE validator - job failure";
+
+            String message = "Dear admin,\n" +
+                    "\n" +
+                    "the validation job that was automatically submitted for the update/registration of the interface "+repositoryInterface.getId()+" ("+repositoryInterface.getBaseUrl()+", "+repositoryInterface.getAccessSet()+") of the repository "+repository.getId()+" ("+repository.getOfficialName()+") failed to complete." +
+                    "This message has been generated automatically.\n\n" +
+                    "Regards,\n" +
+                    "the OpenAIRE technical team\n";
+
+            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+
+        } catch (Exception e) {
+            LOGGER.error("Error while sending validation submission notification email to user: " + issuer, e);
             throw e;
         }
     }
@@ -275,7 +613,8 @@ public class EmailUtilsImpl implements EmailUtils {
             String subject = "OpenAIRE content provider update request started for " +
                     repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
 
-            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            //            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            String message = "Dear user,\n" +
                     "\n" +
                     "We received a request to update the " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "]." +
                     "A new iteration process of the validation against the OpenAIRE guidelines compatibility has been started.\n\n" +
@@ -298,7 +637,8 @@ public class EmailUtilsImpl implements EmailUtils {
         try {
             String subject = "OpenAIRE validator - Test submission ";
 
-            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            //            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            String message = "Dear user,\n" +
                     "\n" +
                     "The validation request you have submitted has started.\n" +
                     "Please do not reply to this message.\n" +
@@ -315,13 +655,59 @@ public class EmailUtilsImpl implements EmailUtils {
         }
     }
 
+    @Override
+    public void sendUponJobCompletion(
+            String repoId,
+            String repoInterfaceId,
+            int scoreUsage,
+            int scoreContent,
+            boolean isSuccess,
+            boolean isUpdate,
+            String issuerEmail,
+            String jobId) throws Exception {
+        List<RepositoryInterface> repositoryInterfaces = repositoryService.getRepositoryInterface(repoId);
+        if(repositoryInterfaces.size()==0)
+            throw new ValidationServiceException("Repository interface with id \""+repoInterfaceId+"\" not found",ValidationServiceException.ErrorCode.GENERAL_ERROR);
+
+        RepositoryInterface repositoryInterface = repositoryInterfaces.stream().filter( repoInterface -> repoInterface.getId().equals(repoInterfaceId)).collect(Collectors.toList()).get(0);
+        Repository repository = repositoryService.getRepositoryById(repoId);
+
+        if(!isUpdate){
+            if(isSuccess){
+                if(scoreContent>=50 && scoreUsage >= 50){
+                    this.sendUserRegistrationResultsSuccessEmail(issuerEmail,jobId,repositoryInterface,repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendAdminRegistrationResultsSuccessEmail(issuerEmail,jobId,repositoryInterface,repository,SecurityContextHolder.getContext().getAuthentication());
+                }else{
+                    this.sendUserRegistrationResultsFailureEmail(jobId,repositoryInterface,repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendAdminRegistrationResultsFailureEmail(issuerEmail,jobId,repositoryInterface,repository,SecurityContextHolder.getContext().getAuthentication());
+                }
+            }else{
+                this.sendAdminGeneralFailure(issuerEmail,jobId,repositoryInterface,repository,SecurityContextHolder.getContext().getAuthentication());
+            }
+        }else{
+            if(isSuccess){
+                if(scoreContent>=50 && scoreUsage >= 50){
+                    this.sendUserUpdateResultsSuccessEmail(issuerEmail,jobId,repositoryInterface,repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendAdminUpdateResultsSuccessEmail(issuerEmail,jobId,repositoryInterface,repository, SecurityContextHolder.getContext().getAuthentication());
+                }else{
+                    this.sendUserUpdateResultsFailureEmail(issuerEmail,jobId,repositoryInterface,repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendAdminUpdateResultsFailureEmail(issuerEmail,jobId,repositoryInterface,repository, SecurityContextHolder.getContext().getAuthentication());
+                }
+            }else{
+                this.sendAdminGeneralFailure(issuerEmail,jobId,repositoryInterface,repository,SecurityContextHolder.getContext().getAuthentication());
+            }
+        }
+
+    }
+
+
     private void sendMail(String email, String subject, String message, boolean sendToSpecial, List<String> repoAdminMails) throws Exception {
         ArrayList<String> to = new ArrayList<String>();
         to.add(email);
         this.sendMail(to,subject,message,sendToSpecial,repoAdminMails);
     }
 
-    private void sendMail(List<String> recipients, String subject, String message, boolean sendToSpecial, List<String> repoAdminMails) throws Exception {
+    public void sendMail(List<String> recipients, String subject, String message, boolean sendToSpecial, List<String> repoAdminMails) throws Exception {
 
         try {
             if (sendToSpecial) {
@@ -382,6 +768,5 @@ public class EmailUtilsImpl implements EmailUtils {
     public void setLogonly(boolean logonly) {
         this.logonly = logonly;
     }
-
 
 }

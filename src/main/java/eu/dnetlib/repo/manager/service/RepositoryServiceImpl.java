@@ -535,7 +535,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
             HttpEntity<String> httpEntity = new HttpEntity <> (json_interface,httpHeaders);
             restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
-            submitInterfaceValidation(e, registeredBy, repositoryInterface);
+            submitInterfaceValidation(e, registeredBy, repositoryInterface, false);
 
             return repositoryInterface;
 
@@ -554,11 +554,11 @@ public class RepositoryServiceImpl implements RepositoryService {
         this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());
         this.updateCompliance(repoId,repositoryInterface.getId(),repositoryInterface.getCompliance());
         this.updateValidationSet(repoId,repositoryInterface.getId(),repositoryInterface.getAccessSet());
-        submitInterfaceValidation(getRepositoryById(repoId),registeredBy,repositoryInterface);
+        submitInterfaceValidation(getRepositoryById(repoId),registeredBy,repositoryInterface,true);
         return repositoryInterface;
     }
 
-    private void submitInterfaceValidation(Repository repo, String userEmail, RepositoryInterface iFace) throws ValidatorServiceException {
+    private void submitInterfaceValidation(Repository repo, String userEmail, RepositoryInterface iFace, boolean updateExisting) throws ValidatorServiceException {
         JobForValidation job = new JobForValidation();
 
         job.setActivationId(UUID.randomUUID().toString());
@@ -572,8 +572,8 @@ public class RepositoryServiceImpl implements RepositoryService {
         job.setUserEmail(userEmail);
         job.setValidationSet((iFace.getAccessSet().isEmpty() ? "none" : iFace.getAccessSet()));
         job.setRecords(-1);
-        job.setRegistration(true);
-        job.setUpdateExisting(false);
+        job.setRegistration(!updateExisting);
+        job.setUpdateExisting(updateExisting);
 
         this.validatorService.submitJobForValidation(job);
     }

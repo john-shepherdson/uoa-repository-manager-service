@@ -1,7 +1,11 @@
 package eu.dnetlib.repo.manager.controllers;
 
 import eu.dnetlib.api.functionality.ValidatorServiceException;
+import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
+import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
+import eu.dnetlib.repo.manager.service.EmailUtils;
+import eu.dnetlib.repo.manager.service.RepositoryService;
 import eu.dnetlib.repo.manager.service.ValidatorServiceImpl;
 import eu.dnetlib.repo.manager.shared.InterfaceInformation;
 import eu.dnetlib.repo.manager.shared.ValidationServiceException;
@@ -27,6 +31,9 @@ public class ValidatorController {
 
     @Autowired
     private ValidatorServiceImpl validatorService;
+
+    @Autowired
+    private EmailUtils emailUtils;
 
     @RequestMapping(value = "/submitJobForValidation",method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -94,8 +101,24 @@ public class ValidatorController {
 
     @RequestMapping(value = "/getInterfaceInformation" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public InterfaceInformation getInterfaceInformation(@RequestParam(value = "baseUrl", required = true) String baseUrl) throws ValidationServiceException {
+    public InterfaceInformation getInterfaceInformation(@RequestParam(value = "baseUrl") String baseUrl) throws ValidationServiceException {
         return validatorService.getInterfaceInformation(baseUrl);
+    }
+
+
+    @RequestMapping(value = "/complete" , method = RequestMethod.POST,  produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public void validationCompleted(
+        @RequestParam(value = "interfaceId") String interfaceId,
+        @RequestParam(value = "repoId") String repoId,
+        @RequestParam(value = "jobId") String jobId,
+        @RequestParam(value = "issuerEmail") String issuerEmail,
+        @RequestParam(value = "isUpdate") boolean isUpdate,
+        @RequestParam(value = "isSuccess") boolean isSuccess,
+        @RequestParam(value = "scoreUsage") int scoreUsage,
+        @RequestParam(value = "scoreContent") int scoreContent) throws Exception {
+
+        emailUtils.sendUponJobCompletion(repoId,interfaceId,scoreUsage,scoreContent,isSuccess,isUpdate,issuerEmail, jobId);
     }
 
 

@@ -238,7 +238,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
 
 //            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
-            String message = "Dear user,\n" +
+            String message = "Dear "+SecurityContextHolder.getContext().getAuthentication().getName()+",\n" +
                     "\n" +
                     "We received a request to register the " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "]" +
                     " to the OpenAIRE compliant list of content providers. " +

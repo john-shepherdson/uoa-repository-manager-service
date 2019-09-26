@@ -290,7 +290,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public List<AggregationDetails> getRepositoryAggregations(String id) throws JSONException {
+    public List<AggregationDetails> getRepositoryAggregations(String id, int size) throws JSONException {
 
         LOGGER.debug("Retreiving aggregations for repository with id : " + id );
         UriComponents uriComponents = searchDatasource("0","100");
@@ -308,7 +308,7 @@ public class RepositoryServiceImpl implements RepositoryService {
             aggregationHistory.addAll(Converter.getAggregationHistoryFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
             return aggregationHistory.size() == 0? aggregationHistory : aggregationHistory.stream()
                                                     .sorted(Comparator.comparing(AggregationDetails::getDate).reversed())
-                                                    .limit(20)
+                                                    .limit(size)
                                                     .collect(Collectors.toList());
         } catch (JSONException e) {
             LOGGER.debug("Exception on getRepositoryAggregations" , e);

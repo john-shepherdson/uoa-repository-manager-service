@@ -2,6 +2,7 @@ package eu.dnetlib.repo.manager.controllers;
 
 import eu.dnetlib.repo.manager.domain.BrokerSummary;
 import eu.dnetlib.repo.manager.domain.RepositorySummaryInfo;
+import eu.dnetlib.repo.manager.domain.UsageSummary;
 import eu.dnetlib.repo.manager.service.BrokerService;
 import eu.dnetlib.repo.manager.service.DashboardService;
 import eu.dnetlib.repo.manager.service.PiWikService;
@@ -33,6 +34,9 @@ public class DashboardController {
     @Autowired
     private BrokerService brokerService;
 
+    @Autowired
+    private PiWikService piWikService;
+
     @RequestMapping(value = "/getRepositoriesSummary/{userEmail}/{page}/{size}" , method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -57,9 +61,9 @@ public class DashboardController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
-    public MetricsInfo getUsageSummary(
+    public UsageSummary getUsageSummary(
             @PathVariable("repoId") String repoId) throws RepositoryServiceException {
-        return repositoryService.getMetricsInfoForRepository(repoId);
+        return new UsageSummary(repositoryService.getMetricsInfoForRepository(repoId), piWikService.getPiwikSiteForRepo(repoId));
     }
 
     @RequestMapping(value = "/brokerSummary/{email}/{ds_name}" , method = RequestMethod.GET,

@@ -1,6 +1,7 @@
 package eu.dnetlib.repo.manager.controllers;
 
 import eu.dnetlib.repo.manager.domain.BrokerSummary;
+import eu.dnetlib.repo.manager.domain.CollectionMonitorSummary;
 import eu.dnetlib.repo.manager.domain.RepositorySummaryInfo;
 import eu.dnetlib.repo.manager.domain.UsageSummary;
 import eu.dnetlib.repo.manager.service.BrokerService;
@@ -51,10 +52,26 @@ public class DashboardController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
-    public List<AggregationDetails> getCollectionMonitorSummary(
+    public CollectionMonitorSummary getCollectionMonitorSummary(
             @PathVariable("repoId") String repoId,
             @RequestParam(name = "size", required = false, defaultValue = "20") int size) throws JSONException {
-        return repositoryService.getRepositoryAggregations(repoId,size);
+
+        List<AggregationDetails> aggregationDetails = repositoryService.getRepositoryAggregations(repoId,0,size);
+        CollectionMonitorSummary collectionMonitorSummary = new CollectionMonitorSummary();
+        collectionMonitorSummary.setAggregationDetails(aggregationDetails);
+        size=0;
+        do {
+            aggregationDetails = repositoryService.getRepositoryAggregations(repoId,size,size+50);
+            for(AggregationDetails aggregationDetail : aggregationDetails){
+                if(aggregationDetail.getIndexedVersion()){
+                    collectionMonitorSummary.setLastIndexedVersion(aggregationDetail);
+                    break;
+                }
+            }
+            size+=30;
+        }while (aggregationDetails.size() != 0 && collectionMonitorSummary.getLastIndexedVersion()==null);
+
+        return collectionMonitorSummary;
     }
 
     @RequestMapping(value = "/usageSummary/{repoId}" , method = RequestMethod.GET,
@@ -62,7 +79,8 @@ public class DashboardController {
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
     public UsageSummary getUsageSummary(
-            @PathVariable("repoId") String repoId) throws RepositoryServiceException {
+            @PathVariable("repoId") String repoId
+    ) throws RepositoryServiceException {
         return new UsageSummary(repositoryService.getMetricsInfoForRepository(repoId), piWikService.getPiwikSiteForRepo(repoId));
     }
 

@@ -25,7 +25,7 @@ public interface RepositoryService {
 
     Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException;
 
-    List<AggregationDetails> getRepositoryAggregations(String id, int size) throws JSONException;
+    List<AggregationDetails> getRepositoryAggregations(String id, int from, int size) throws JSONException;
 
     Map<String,List<AggregationDetails>> getRepositoryAggregationsByYear(String id) throws JSONException;
 

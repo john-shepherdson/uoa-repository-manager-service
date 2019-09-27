@@ -34,6 +34,8 @@ public interface BrokerService {
 
     Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser(String userEmail) throws BrokerException;
 
+    Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUserByRepoId(String userEmail, String repoId) throws BrokerException;
+
     Subscription subscribe(OpenaireSubscription obj) throws BrokerException;
 
     ResponseEntity<Object> unsubscribe(String subscriptionId) throws BrokerException;

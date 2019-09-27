@@ -260,6 +260,13 @@ public class BrokerServiceImpl implements BrokerService {
     }
 
     @Override
+    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUserByRepoId(String userEmail, String repoId) throws BrokerException {
+        Map<String, List<SimpleSubscriptionDesc>> subscriptionsOfUser = getSimpleSubscriptionsOfUser(userEmail);
+
+        return null;
+    }
+
+    @Override
     public Subscription subscribe(OpenaireSubscription obj) throws BrokerException {
         final String service = "/subscribe";
 

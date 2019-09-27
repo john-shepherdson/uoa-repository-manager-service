@@ -290,10 +290,10 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public List<AggregationDetails> getRepositoryAggregations(String id, int size) throws JSONException {
+    public List<AggregationDetails> getRepositoryAggregations(String id, int from, int size) throws JSONException {
 
         LOGGER.debug("Retreiving aggregations for repository with id : " + id );
-        UriComponents uriComponents = searchDatasource("0","100");
+        UriComponents uriComponents = searchDatasource(from+"",size+"");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setId(id);
 

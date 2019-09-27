@@ -49,7 +49,7 @@ public class DashboardServiceImpl implements DashboardService {
                     repositorySummaryInfo.setLogoURL(repository.getLogoUrl());
 
                     //TODO getRepositoryAggregations returns only the 20 more recent items. Is it positive that we will find an indexed version there?
-                    List<AggregationDetails> aggregationDetailsList = repositoryService.getRepositoryAggregations(repository.getId(),20);
+                    List<AggregationDetails> aggregationDetailsList = repositoryService.getRepositoryAggregations(repository.getId(),0,20);
                     for(AggregationDetails aggregationDetails: aggregationDetailsList) {
                         if(aggregationDetails.getIndexedVersion()) {
                             repositorySummaryInfo.setRecordsCollected(aggregationDetails.getNumberOfRecords());

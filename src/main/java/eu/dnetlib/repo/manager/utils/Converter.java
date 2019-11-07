@@ -3,6 +3,7 @@ package eu.dnetlib.repo.manager.utils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import eu.dnetlib.domain.data.PiwikInfo;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.repo.manager.domain.RepositorySnippet;
@@ -283,10 +284,13 @@ public class Converter {
         //Map<String,String> identity = new HashMap<>();
 
         if (repository.getPiwikInfo() != null) {
-            Map<String, Object> identities = new HashMap<>();
+            Map<String, Object> identity = new HashMap<>();
+            HashSet<Map<String, Object>> identities = new HashSet<>();
 
-            identities.put("issuertype", "piwik");
-            identities.put("pid", "piwik:" + repository.getPiwikInfo().getSiteId());
+            identity.put("issuertype", "piwik");
+            identity.put("pid", "piwik:" + repository.getPiwikInfo().getSiteId());
+
+            identities.add(identity);
 
             repositoryMap.put("identities", identities);
         }

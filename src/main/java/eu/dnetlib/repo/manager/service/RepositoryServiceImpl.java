@@ -248,12 +248,20 @@ public class RepositoryServiceImpl implements RepositoryService {
         requestFilter.setRegisteredby(userEmail);
 
         try{
+            long start = System.currentTimeMillis();
             String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+            long end = System.currentTimeMillis();
 
+            System.out.println("POST request finished in " + (end-start)+"ms");
+            start=System.currentTimeMillis();
             List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
+            end=System.currentTimeMillis();
+            System.out.println("Converting json to repo list finished in " + (end-start)+"ms");
+            start=System.currentTimeMillis();
             for (Repository r : repos)
                 this.updateRepositoryInfo(r);
-
+            end=System.currentTimeMillis();
+            System.out.println("Updating "+repos.size()+" repository infos in " + (end-start)+"ms");
             return repos;
         }catch (Exception e){
             LOGGER.debug("Exception on getRepositoriesOfUser" , e);
@@ -300,12 +308,21 @@ public class RepositoryServiceImpl implements RepositoryService {
         List<AggregationDetails> aggregationHistory = new ArrayList<>();
 
         try {
+            long start = System.currentTimeMillis();
             String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+            long end = System.currentTimeMillis();
+
+            System.out.println("Aggregations request through rest template took " + (end-start)+"ms");
             JSONObject repository = new JSONObject(rs);
 
             if(repository.getJSONArray("datasourceInfo").length() == 0)
                 return aggregationHistory;
+
+            start = System.currentTimeMillis();
             aggregationHistory.addAll(Converter.getAggregationHistoryFromJson(repository.getJSONArray("datasourceInfo").getJSONObject(0)));
+            end = System.currentTimeMillis();
+
+            System.out.println("Getting aggregations history from json " + (end-start)+"ms");
             return aggregationHistory.size() == 0? aggregationHistory : aggregationHistory.stream()
                                                     .sorted(Comparator.comparing(AggregationDetails::getDate).reversed())
                                                     .limit(size)

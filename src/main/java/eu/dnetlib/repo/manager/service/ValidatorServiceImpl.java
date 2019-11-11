@@ -3,10 +3,7 @@ package eu.dnetlib.repo.manager.service;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
-import eu.dnetlib.domain.functionality.validator.JobForValidation;
-import eu.dnetlib.domain.functionality.validator.JobResultEntry;
-import eu.dnetlib.domain.functionality.validator.RuleSet;
-import eu.dnetlib.domain.functionality.validator.StoredJob;
+import eu.dnetlib.domain.functionality.validator.*;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.shared.Constants;
 import eu.dnetlib.repo.manager.shared.InterfaceInformation;
@@ -14,6 +11,9 @@ import eu.dnetlib.repo.manager.shared.ValidationServiceException;
 import eu.dnetlib.repo.manager.utils.OaiTools;
 import gr.uoa.di.driver.util.ServiceLocator;
 import org.apache.log4j.Logger;
+import org.eurocris.openaire.cris.validator.model.Job;
+import org.eurocris.openaire.cris.validator.service.JobExecutor;
+import org.eurocris.openaire.cris.validator.service.MapJobDao;
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -61,6 +61,12 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Autowired
     private EmailUtils emailUtils;
 
+    @Autowired
+    private JobExecutor crisValidatorExecutor;
+
+    @Autowired
+    private MapJobDao crisJobs;
+
     @PostConstruct
     private void loadRules(){
         LOGGER.debug("PostConstruct method! Load rules!");
@@ -84,6 +90,35 @@ public class ValidatorServiceImpl implements ValidatorService {
                     }
                 }
             }
+
+            /////////////////////////////////////////////////////////////////////////////////////////
+            // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
+            /////////////////////////////////////////////////////////////////////////////////////////
+            int ruleId = -1000;
+            Rule rule = new Rule();
+            rule.setType("cris");
+            rule.setName("CRIS Rules");
+            rule.setId(ruleId);
+            rule.setMandatory(true);
+            RuleSet crisRuleSet = new RuleSet();
+            crisRuleSet.setContentRulesIds(Collections.singleton(ruleId));
+            crisRuleSet.setContentRules(Collections.singletonList(rule));
+            crisRuleSet.setUsageRulesIds(Collections.singleton(ruleId));
+            crisRuleSet.setUsageRules(Collections.singletonList(rule));
+            crisRuleSet.setId(-1);
+            crisRuleSet.setDescription("Validates using the CRIS Validator implementation");
+            crisRuleSet.setName("CRIS Validation");
+
+            String crisKey = Constants.VALIDATION_MODE_CRIS;
+            if (rulesetMap.containsKey(crisKey))
+                rulesetMap.get(crisKey).add(crisRuleSet);
+            else {
+                List<RuleSet> ruleSets = new ArrayList<RuleSet>();
+                ruleSets.add(crisRuleSet);
+                rulesetMap.put(crisKey, ruleSets);
+            }
+            /////////////////////////////////////////////////////////////////////////////////////////
+            /////////////////////////////////////////////////////////////////////////////////////////
         } catch (ValidatorServiceException e) {
             LOGGER.error(e);
         }
@@ -96,7 +131,18 @@ public class ValidatorServiceImpl implements ValidatorService {
         LOGGER.debug("Submit job for validation with id : " + jobForValidation.getDatasourceId());
         try {
             emailUtils.sendSubmitJobForValidationEmail(SecurityContextHolder.getContext().getAuthentication(),jobForValidation);
-            this.getValidationService().submitValidationJob(jobForValidation);
+            /////////////////////////////////////////////////////////////////////////////////////////
+            // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
+            /////////////////////////////////////////////////////////////////////////////////////////
+            if (jobForValidation.getSelectedContentRules().size() == 1 &&
+                    jobForValidation.getSelectedContentRules().contains(-1000)) {
+                crisValidatorExecutor.submit(jobForValidation.getBaseUrl(), jobForValidation.getUserEmail());
+            } else {
+                this.getValidationService().submitValidationJob(jobForValidation);
+            }
+            /////////////////////////////////////////////////////////////////////////////////////////
+            /////////////////////////////////////////////////////////////////////////////////////////
+//            this.getValidationService().submitValidationJob(jobForValidation);
         } catch (ValidatorServiceException e) {
             LOGGER.debug("Exception on submitJobForValidation" , e);
             emailUtils.reportException(e);
@@ -199,7 +245,47 @@ public class ValidatorServiceImpl implements ValidatorService {
                                             String dateFrom,
                                             String dateTo,
                                             String validationStatus ) throws ValidatorServiceException {
-        return getValidationService().getStoredJobsNew(user, jobType, Integer.parseInt(offset), Integer.parseInt(limit), dateFrom, dateTo, validationStatus);
+//        return getValidationService().getStoredJobsNew(user, jobType, Integer.parseInt(offset), Integer.parseInt(limit), dateFrom, dateTo, validationStatus);
+        List<StoredJob> jobs = getValidationService().getStoredJobsNew(user, jobType, Integer.parseInt(offset), Integer.parseInt(limit), dateFrom, dateTo, validationStatus);
+        /////////////////////////////////////////////////////////////////////////////////////////
+        // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
+        /////////////////////////////////////////////////////////////////////////////////////////
+        if (jobs == null) {
+            jobs = new ArrayList<>();
+        }
+        List<Job> cj = crisJobs.getJobs(user);
+        for (Job job : cj) {
+            StoredJob sj = new StoredJob();
+
+            if (job.getDateFinished() != null) {
+                sj.setEnded(job.getDateFinished().toString());
+                sj.setDuration(Long.toString(job.getDateFinished().getTime() - job.getDateStarted().getTime()) + " seconds");
+            } else {
+                sj.setEnded("-");
+                sj.setDuration("-");
+            }
+            sj.setStarted(job.getDateStarted().toString());
+
+            sj.setUserEmail(job.getUser());
+            sj.setCris(true);
+            sj.setBaseUrl(job.getUrl());
+            sj.setJobType("CRIS Validation");
+
+            // TODO: status
+            sj.setValidationStatus(job.getStatus());
+            sj.setUsageJobStatus(job.getStatus());
+            sj.setContentJobStatus(job.getStatus());
+
+            // TODO: scores
+//            sj.setFilteredScores();
+            sj.setContentJobScore(job.getScore());
+            sj.setUsageJobScore(job.getScore());
+
+            jobs.add(sj);
+        }
+        /////////////////////////////////////////////////////////////////////////////////////////
+        /////////////////////////////////////////////////////////////////////////////////////////
+        return jobs;
     }
 
     @Override

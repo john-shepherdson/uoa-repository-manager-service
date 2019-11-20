@@ -19,7 +19,9 @@ import javax.annotation.PostConstruct;
 @EnableAspectJAutoProxy
 @EnableCircuitBreaker
 @PropertySource(value = {"classpath:application.properties"} )
-@ComponentScan(basePackages = "eu.dnetlib.repo.manager.*")
+@ComponentScan(basePackages = {
+        "org.eurocris.openaire.cris.validator.service",
+        "eu.dnetlib.repo.manager.*"})
 public class Config {
 
     private static Logger LOGGER = Logger.getLogger(Config.class);

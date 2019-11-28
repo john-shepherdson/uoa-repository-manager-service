@@ -1,20 +1,15 @@
 package eu.dnetlib.repo.manager.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.enabling.Vocabulary;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
-import eu.dnetlib.repo.manager.domain.RepositorySnippet;
-import eu.dnetlib.repo.manager.domain.RequestFilter;
+import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
-import eu.dnetlib.repo.manager.shared.*;
 import eu.dnetlib.repo.manager.utils.Converter;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
-import gr.uoa.di.driver.xml.repository.INTERFACE;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
@@ -28,9 +23,6 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
@@ -259,7 +251,8 @@ public class RepositoryServiceImpl implements RepositoryService {
             System.out.println("Converting json to repo list finished in " + (end-start)+"ms");
             start=System.currentTimeMillis();
             for (Repository r : repos)
-                this.updateRepositoryInfo(r);
+                r.setPiwikInfo(piWikService.getPiwikSiteForRepo(r.getId()));
+
             end=System.currentTimeMillis();
             System.out.println("Updating "+repos.size()+" repository infos in " + (end-start)+"ms");
             return repos;

@@ -2,18 +2,15 @@ package eu.dnetlib.repo.manager.service;
 
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.repo.manager.domain.RepositorySummaryInfo;
-import eu.dnetlib.repo.manager.shared.AggregationDetails;
-import eu.dnetlib.repo.manager.shared.BrokerException;
-import eu.dnetlib.repo.manager.shared.MetricsInfo;
-import eu.dnetlib.repo.manager.shared.RepositoryServiceException;
-import eu.dnetlib.repo.manager.shared.broker.BrowseEntry;
+import eu.dnetlib.repo.manager.domain.AggregationDetails;
+import eu.dnetlib.repo.manager.domain.BrokerException;
+import eu.dnetlib.repo.manager.domain.MetricsInfo;
+import eu.dnetlib.repo.manager.domain.RepositoryServiceException;
+import eu.dnetlib.repo.manager.domain.broker.BrowseEntry;
 import org.apache.log4j.Logger;
-import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
 
-import javax.xml.ws.ServiceMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,7 +39,6 @@ public class DashboardServiceImpl implements DashboardService {
 
                 List<Repository> repositoriesOfUser = repositoryService.getRepositoriesOfUser(userEmail, page, size);
                 for(Repository repository: repositoriesOfUser) {
-
                     RepositorySummaryInfo repositorySummaryInfo = new RepositorySummaryInfo();
                     repositorySummaryInfo.setId(repository.getId());
                     repositorySummaryInfo.setRepositoryName(repository.getOfficialName());

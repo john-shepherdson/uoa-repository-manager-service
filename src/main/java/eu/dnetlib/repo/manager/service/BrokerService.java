@@ -1,16 +1,10 @@
 package eu.dnetlib.repo.manager.service;
 
-import eu.dnetlib.repo.manager.shared.BrokerException;
-import eu.dnetlib.repo.manager.shared.Term;
-import eu.dnetlib.repo.manager.shared.broker.*;
-import io.swagger.annotations.Api;
+import eu.dnetlib.repo.manager.domain.BrokerException;
+import eu.dnetlib.repo.manager.domain.Term;
+import eu.dnetlib.repo.manager.domain.broker.*;
 import org.json.JSONException;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.util.List;

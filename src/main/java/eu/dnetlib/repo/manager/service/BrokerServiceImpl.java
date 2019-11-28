@@ -3,10 +3,10 @@ package eu.dnetlib.repo.manager.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
-import eu.dnetlib.repo.manager.shared.BrokerException;
-import eu.dnetlib.repo.manager.shared.Term;
-import eu.dnetlib.repo.manager.shared.Tuple;
-import eu.dnetlib.repo.manager.shared.broker.*;
+import eu.dnetlib.repo.manager.domain.BrokerException;
+import eu.dnetlib.repo.manager.domain.Term;
+import eu.dnetlib.repo.manager.domain.Tuple;
+import eu.dnetlib.repo.manager.domain.broker.*;
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -78,7 +78,7 @@ public class BrokerServiceImpl implements BrokerService {
 
     @Override
     public DatasourcesBroker getDatasourcesOfUser(String user,String includeShared,String includeByOthers) throws JSONException {
-
+        long start = System.currentTimeMillis();
         DatasourcesBroker ret = new DatasourcesBroker();
         try {
             ret.setDatasourcesOfUser(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
@@ -95,7 +95,8 @@ public class BrokerServiceImpl implements BrokerService {
             LOGGER.debug("Exception on getDatasourcesOfUser" , e);
             emailUtils.reportException(e);
         }
-
+        long end = System.currentTimeMillis();
+        System.out.println("Getting datasources of user in " + (end-start)+"ms");
         return ret;
     }
 

@@ -1,8 +1,8 @@
 package eu.dnetlib.repo.manager.domain;
 
-import java.io.Serializable;
 
-public class Organization implements Serializable {
+
+public class Organization{
     private String country;
     private String legalname;
     private String websiteurl;

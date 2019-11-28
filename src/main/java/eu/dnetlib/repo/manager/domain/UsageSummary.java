@@ -1,12 +1,6 @@
 package eu.dnetlib.repo.manager.domain;
 
 import eu.dnetlib.domain.data.PiwikInfo;
-import eu.dnetlib.repo.manager.shared.MetricsInfo;
-import eu.dnetlib.repo.manager.shared.broker.BrowseEntry;
-import eu.dnetlib.repo.manager.shared.broker.SimpleSubscriptionDesc;
-
-import java.util.List;
-import java.util.Map;
 
 public class UsageSummary {
     private MetricsInfo metricsInfo;

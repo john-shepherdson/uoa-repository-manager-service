@@ -1,11 +1,6 @@
 package eu.dnetlib.repo.manager.domain;
 
-import eu.dnetlib.repo.manager.shared.AggregationDetails;
-import eu.dnetlib.repo.manager.shared.broker.BrowseEntry;
-import eu.dnetlib.repo.manager.shared.broker.SimpleSubscriptionDesc;
-
 import java.util.List;
-import java.util.Map;
 
 public class CollectionMonitorSummary {
     private List<AggregationDetails> aggregationDetails;

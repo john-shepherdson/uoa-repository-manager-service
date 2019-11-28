@@ -4,9 +4,6 @@ import eu.dnetlib.domain.data.PiwikInfo;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
-import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
-import eu.dnetlib.repo.manager.shared.ValidationServiceException;
-import org.json.JSONException;
 import org.springframework.security.core.Authentication;
 
 public interface EmailUtils {

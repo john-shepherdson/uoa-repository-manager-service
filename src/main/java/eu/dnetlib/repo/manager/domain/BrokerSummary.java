@@ -1,7 +1,7 @@
 package eu.dnetlib.repo.manager.domain;
 
-import eu.dnetlib.repo.manager.shared.broker.BrowseEntry;
-import eu.dnetlib.repo.manager.shared.broker.SimpleSubscriptionDesc;
+import eu.dnetlib.repo.manager.domain.broker.BrowseEntry;
+import eu.dnetlib.repo.manager.domain.broker.SimpleSubscriptionDesc;
 
 import java.util.List;
 import java.util.Map;

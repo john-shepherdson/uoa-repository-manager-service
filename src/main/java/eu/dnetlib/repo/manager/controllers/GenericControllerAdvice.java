@@ -5,7 +5,7 @@ import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.repo.manager.exception.EndPointException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.exception.ServerError;
-import eu.dnetlib.repo.manager.shared.BrokerException;
+import eu.dnetlib.repo.manager.domain.BrokerException;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 import org.json.JSONException;

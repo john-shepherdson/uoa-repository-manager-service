@@ -2,11 +2,8 @@ package eu.dnetlib.repo.manager.service;
 
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
-import eu.dnetlib.repo.manager.shared.JobsOfUser;
-import io.swagger.annotations.Api;
+import eu.dnetlib.repo.manager.domain.JobsOfUser;
 import org.json.JSONException;
-import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.*;
 
 
 public interface MonitorService {

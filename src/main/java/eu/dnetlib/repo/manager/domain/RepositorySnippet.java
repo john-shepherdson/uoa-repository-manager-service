@@ -1,8 +1,8 @@
 package eu.dnetlib.repo.manager.domain;
 
-import com.google.gwt.user.client.rpc.IsSerializable;
 
-public class RepositorySnippet implements IsSerializable {
+
+public class RepositorySnippet {
 
     private String id;
     private String officialname;

@@ -1,10 +1,10 @@
 package eu.dnetlib.repo.manager.domain;
 
-import com.google.gwt.user.client.rpc.IsSerializable;
+
 
 import java.util.Date;
 
-public class RepositorySummaryInfo implements IsSerializable {
+public class RepositorySummaryInfo{
 
     String id;
     String repositoryName;

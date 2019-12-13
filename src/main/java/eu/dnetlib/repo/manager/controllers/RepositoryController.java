@@ -46,10 +46,10 @@ public class RepositoryController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
-    public List<Repository> getRepositoriesOfUser(@PathVariable("userEmail") String userEmail,
+    public List<RepositorySnippet> getRepositoriesOfUser(@PathVariable("userEmail") String userEmail,
                                                   @PathVariable("page") String page,
-                                                  @PathVariable("size") String size) throws JSONException {
-       return repositoryService.getRepositoriesOfUser(userEmail, page, size);
+                                                  @PathVariable("size") String size) throws JSONException, IOException {
+       return repositoryService.getRepositoriesSnippetOfUser(userEmail, page, size);
     }
 
     @RequestMapping(value = "/searchRegisteredRepositories/{page}/{size}",method = RequestMethod.GET,

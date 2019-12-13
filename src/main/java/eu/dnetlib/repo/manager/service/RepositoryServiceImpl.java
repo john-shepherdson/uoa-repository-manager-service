@@ -240,25 +240,45 @@ public class RepositoryServiceImpl implements RepositoryService {
         requestFilter.setRegisteredby(userEmail);
 
         try{
-            long start = System.currentTimeMillis();
             String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
-            long end = System.currentTimeMillis();
 
-            System.out.println("POST request finished in " + (end-start)+"ms");
-            start=System.currentTimeMillis();
             List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
-            end=System.currentTimeMillis();
-            System.out.println("Converting json to repo list finished in " + (end-start)+"ms");
-            start=System.currentTimeMillis();
             for (Repository r : repos)
                 r.setPiwikInfo(piWikService.getPiwikSiteForRepo(r.getId()));
-
-            end=System.currentTimeMillis();
-            System.out.println("Updating "+repos.size()+" repository infos in " + (end-start)+"ms");
             return repos;
         }catch (Exception e){
             LOGGER.debug("Exception on getRepositoriesOfUser" , e);
             emailUtils.reportException(e);
+            throw e;
+        }
+    }
+
+    @Override
+    public List<RepositorySnippet> getRepositoriesSnippetOfUser(String userEmail, String page, String size) throws IOException, JSONException {
+        List<RepositorySnippet> resultSet = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
+
+        UriComponents uriComponents = searchSnipperDatasource(page,size);
+        RequestFilter requestFilter = new RequestFilter();
+        requestFilter.setRegisteredby(userEmail);
+
+        try{
+            String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+            JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
+            while (jsonArray.length() > 0 ) {
+                resultSet.addAll(mapper.readValue(String.valueOf(jsonArray),
+                        mapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class)));
+                page += 1;
+                uriComponents = searchSnipperDatasource(page,size);
+                rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+                jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
+            }
+            resultSet.parallelStream().forEach(repositorySnippet -> {
+                repositorySnippet.setPiwikInfo(piWikService.getPiwikSiteForRepo(repositorySnippet.getId()));
+            });
+            return resultSet;
+        }catch (Exception e){
+            LOGGER.debug("Exception on getRepositoriesByCountry" , e);
             throw e;
         }
     }

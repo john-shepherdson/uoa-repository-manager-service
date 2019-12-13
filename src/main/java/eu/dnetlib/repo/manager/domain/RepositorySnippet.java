@@ -1,6 +1,7 @@
 package eu.dnetlib.repo.manager.domain;
 
 
+import eu.dnetlib.domain.data.PiwikInfo;
 
 public class RepositorySnippet {
 
@@ -12,6 +13,9 @@ public class RepositorySnippet {
     private String registeredby;
     private Organization[] organizations;
     private String registrationdate;
+
+
+    private PiwikInfo piwikInfo;
 
     public RepositorySnippet() {}
 
@@ -77,5 +81,13 @@ public class RepositorySnippet {
 
     public void setRegistrationdate(String registrationdate) {
         this.registrationdate = registrationdate;
+    }
+
+    public PiwikInfo getPiwikInfo() {
+        return piwikInfo;
+    }
+
+    public void setPiwikInfo(PiwikInfo piwikInfo) {
+        this.piwikInfo = piwikInfo;
     }
 }

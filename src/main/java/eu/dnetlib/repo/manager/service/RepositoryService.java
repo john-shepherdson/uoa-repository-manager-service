@@ -20,7 +20,9 @@ public interface RepositoryService {
 
     List<Repository> getRepositoriesOfUser(String userEmail,
                                            String page,
-                                           String size) throws JSONException;
+                                           String size) throws JSONException, IOException;
+
+    List<RepositorySnippet> getRepositoriesSnippetOfUser(String userEmail, String page, String size) throws IOException, JSONException;
 
     Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException;
 

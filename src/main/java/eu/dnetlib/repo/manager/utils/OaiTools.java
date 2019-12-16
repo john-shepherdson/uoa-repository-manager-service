@@ -4,7 +4,6 @@ import org.apache.log4j.Logger;
 import org.dom4j.io.DOMWriter;
 import org.w3c.dom.Document;
 import se.kb.oai.pmh.*;
-import se.kb.oai.pmh.Set;
 
 import javax.net.ssl.*;
 import javax.xml.namespace.NamespaceContext;
@@ -14,7 +13,10 @@ import javax.xml.xpath.XPathFactory;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.X509Certificate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
 
 public class OaiTools {
 

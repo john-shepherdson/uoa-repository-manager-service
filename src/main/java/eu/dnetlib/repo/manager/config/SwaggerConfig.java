@@ -1,12 +1,7 @@
 package eu.dnetlib.repo.manager.config;
 
 import eu.dnetlib.repo.manager.controllers.*;
-import eu.dnetlib.repo.manager.service.MonitorService;
-import eu.dnetlib.repo.manager.service.PiWikService;
-import eu.dnetlib.repo.manager.service.RepositoryService;
-import eu.dnetlib.repo.manager.service.ValidatorService;
 import org.springframework.cloud.client.circuitbreaker.EnableCircuitBreaker;
-import org.springframework.cloud.netflix.hystrix.EnableHystrix;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;

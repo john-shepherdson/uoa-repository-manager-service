@@ -93,7 +93,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "\n" +
                     "Repository - " + piwikInfo.getRepositoryName() + ", " + piwikInfo.getCountry() + " (" + piwikInfo.getRepositoryId() + ")\n" +
                     "Requestor - " + piwikInfo.getRequestorName() + ", " + piwikInfo.getRequestorEmail() + "\n" +
-                    "Piwik ID - " + piwikInfo.getSiteId() + "\n" +
+                    "Matomo ID - " + piwikInfo.getSiteId() + "\n" +
                     "Authentication token - " + piwikInfo.getAuthenticationToken() + "\n" +
                     "\n" +
                     "For more information about this request, go here: \n" +
@@ -121,7 +121,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "we have received your request to enable the OpenAIRE usage statistics for your repository\n" +
                     "\n" +
                     "Repository - " + piwikInfo.getRepositoryName() + ", " + piwikInfo.getCountry() + " (" + piwikInfo.getRepositoryId() + ")\n" +
-                    "Piwik ID - " + piwikInfo.getSiteId() + "\n" +
+                    "Matomo ID - " + piwikInfo.getSiteId() + "\n" +
                     "Authentication token - " + piwikInfo.getAuthenticationToken() + "\n" +
                     "\n" +
                     "In order to enable the usage statistics, you must install the OpenAIRE's tracking code in your repository software. " +

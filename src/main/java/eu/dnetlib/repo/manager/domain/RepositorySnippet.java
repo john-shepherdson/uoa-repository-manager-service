@@ -13,6 +13,8 @@ public class RepositorySnippet {
     private String registeredby;
     private Organization[] organizations;
     private String registrationdate;
+    private String logoUrl;
+    private String description;
 
 
     private PiwikInfo piwikInfo;
@@ -89,5 +91,21 @@ public class RepositorySnippet {
 
     public void setPiwikInfo(PiwikInfo piwikInfo) {
         this.piwikInfo = piwikInfo;
+    }
+
+    public String getLogoUrl() {
+        return logoUrl;
+    }
+
+    public void setLogoUrl(String logoUrl) {
+        this.logoUrl = logoUrl;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

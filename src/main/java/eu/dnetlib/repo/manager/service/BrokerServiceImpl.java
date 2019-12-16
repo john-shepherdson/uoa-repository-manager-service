@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.repo.manager.domain.BrokerException;
+import eu.dnetlib.repo.manager.domain.RepositorySnippet;
 import eu.dnetlib.repo.manager.domain.Term;
 import eu.dnetlib.repo.manager.domain.Tuple;
 import eu.dnetlib.repo.manager.domain.broker.*;
@@ -81,17 +82,17 @@ public class BrokerServiceImpl implements BrokerService {
         long start = System.currentTimeMillis();
         DatasourcesBroker ret = new DatasourcesBroker();
         try {
-            ret.setDatasourcesOfUser(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
+            ret.setDatasourcesOfUser(getDatasourcesOfUserType(repoAPI.getRepositoriesSnippetOfUser(user,"0","100")));
             //TODO fix bug when values are true
-            if (Boolean.parseBoolean(includeShared)) {
-                List<String> sharedDatasourceIds = new ArrayList<String>();
-                ret.setSharedDatasources(getDatasourcesOfUserType(getRepositoriesByIds(sharedDatasourceIds)));
-            }
+//            if (Boolean.parseBoolean(includeShared)) {
+//                List<String> sharedDatasourceIds = new ArrayList<String>();
+//                ret.setSharedDatasources(getDatasourcesOfUserType(getRepositoriesByIds(sharedDatasourceIds)));
+//            }
 
-            if (Boolean.parseBoolean(includeByOthers)) {
-                ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
-            }
-        } catch (BrokerException e) {
+//            if (Boolean.parseBoolean(includeByOthers)) {
+//                ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
+//            }
+        } catch (BrokerException | IOException e) {
             LOGGER.debug("Exception on getDatasourcesOfUser" , e);
             emailUtils.reportException(e);
         }
@@ -160,14 +161,14 @@ public class BrokerServiceImpl implements BrokerService {
     }
 
 
-    private List<Tuple<BrowseEntry, String>> getDatasourcesOfUserType(List<Repository> repositories) throws BrokerException {
-
+    private List<Tuple<BrowseEntry, String>> getDatasourcesOfUserType(List<RepositorySnippet> repositories) throws BrokerException {
+        long start = System.currentTimeMillis();
         List<Tuple<BrowseEntry, String>> entries = new ArrayList<>();
-        for (Repository repo : repositories) {
+        for (RepositorySnippet repo : repositories) {
             BrowseEntry temp = new BrowseEntry();
-            temp.setValue(repo.getOfficialName());
+            temp.setValue(repo.getOfficialname());
             temp.setSize(new Long(0));
-            for (BrowseEntry e : getTopicsForDatasource(repo.getOfficialName())) {
+            for (BrowseEntry e : getTopicsForDatasource(repo.getOfficialname())) {
                 temp.setSize(temp.getSize() + e.getSize());
             }
             Tuple<BrowseEntry, String> tup = new Tuple<>(temp, repo.getLogoUrl());
@@ -181,6 +182,8 @@ public class BrokerServiceImpl implements BrokerService {
                 return (int) (e2.getFirst().getSize().longValue() - e1.getFirst().getSize().longValue());
             }
         });
+        long stop = System.currentTimeMillis();
+        System.out.println("getDatasourcesOfUserType returned in " + (stop-start) + "ms ");
 
         return entries;
     }

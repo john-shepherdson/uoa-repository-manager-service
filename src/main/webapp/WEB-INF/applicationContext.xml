@@ -67,31 +67,6 @@
         </property>
     </bean>
 
-    <bean id="repomanager.dataSource" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
-        <property name="driverClassName" value="${repomanager.db.driverClassName}" />
-        <property name="url" value="${repomanager.db.url}" />
-        <property name="username" value="${repomanager.db.username}" />
-        <property name="password" value="${repomanager.db.password}" />
-        <property name="maxIdle" value="10" />
-        <property name="maxActive" value="100" />
-        <property name="maxWait" value="10000" />
-        <property name="validationQuery" value="SELECT 1;" />
-        <property name="testOnBorrow" value="true" />
-        <property name="testOnReturn" value="true" />
-        <property name="testWhileIdle" value="true" />
-        <property name="timeBetweenEvictionRunsMillis" value="1200000" />
-        <property name="minEvictableIdleTimeMillis" value="1800000" />
-        <property name="numTestsPerEvictionRun" value="5" />
-        <property name="poolPreparedStatements" value="true" />
-        <property name="defaultAutoCommit" value="true" />
-    </bean>
-
-    <tx:annotation-driven transaction-manager="txManager"/>
-
-    <bean id="txManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
-        <property name="dataSource" ref="repomanager.dataSource"/>
-    </bean>
-
     <mvc:resources mapping="swagger-ui.html" location="classpath:/META-INF/resources/"/>
     <mvc:resources mapping="/webjars/**" location="classpath:/META-INF/resources/webjars/"/>
     <bean class="eu.dnetlib.repo.manager.config.SwaggerConfig"/>

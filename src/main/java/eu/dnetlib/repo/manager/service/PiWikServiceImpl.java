@@ -32,7 +32,6 @@ import java.util.Map;
 @Service("piwikService")
 public class PiWikServiceImpl implements PiWikService {
 
-    @Qualifier("repomanager.dataSource")
     @Autowired
     private DataSource dataSource;
 

@@ -9,7 +9,6 @@
         <param-name>contextConfigLocation</param-name>
         <param-value>
             /WEB-INF/applicationContext.xml
-            /WEB-INF/aai-security.xml
         </param-value>
     </context-param>
     <context-param>

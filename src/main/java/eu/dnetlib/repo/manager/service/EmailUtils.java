@@ -24,6 +24,10 @@ public interface EmailUtils {
 
     void sendUserRegistrationEmail(Repository repository, Authentication authentication) throws Exception;
 
+    void sendAdminRegisterInterfaceEmail(Repository repository, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception;
+
+    void sendUserRegisterInterfaceEmail(Repository repository, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception;
+
     /****SUCCESSFUL REGISTRATION RESULTS EMAILS****/
     void sendUserRegistrationResultsSuccessEmail(String issuerEmail, String jobId,RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception;
 
@@ -53,9 +57,13 @@ public interface EmailUtils {
     void sendAdminGeneralFailure(String issuer,String jobId,RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception;
 
 
-    void sendAdminUpdateRepositoryEmail(Repository repository, Authentication authentication) throws Exception;
+    void sendAdminUpdateRepositoryInfoEmail(Repository repository, Authentication authentication) throws Exception;
 
-    void sendUserUpdateRepositoryEmail(Repository repository, Authentication authentication) throws Exception;
+    void sendUserUpdateRepositoryInfoEmail(Repository repository, Authentication authentication) throws Exception;
+
+    void sendAdminUpdateInterfaceEmail(Repository repository, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception;
+
+    void sendUserUpdateInterfaceEmail(Repository repository, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception;
 
     void sendSubmitJobForValidationEmail(Authentication authentication, JobForValidation jobForValidation) throws Exception;
 

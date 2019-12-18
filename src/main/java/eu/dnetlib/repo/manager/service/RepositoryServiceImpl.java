@@ -500,8 +500,8 @@ public class RepositoryServiceImpl implements RepositoryService {
                     , ResponseEntity.class);
 
             if (responseEntity.getStatusCode().equals(HttpStatus.OK)) {
-                emailUtils.sendUserUpdateRepositoryEmail(repository, authentication);
-                emailUtils.sendAdminUpdateRepositoryEmail(repository, authentication);
+                emailUtils.sendUserUpdateRepositoryInfoEmail(repository, authentication);
+                emailUtils.sendAdminUpdateRepositoryInfoEmail(repository, authentication);
             } else
                 LOGGER.debug(responseEntity.getBody().toString());
 
@@ -552,7 +552,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     public RepositoryInterface addRepositoryInterface(String datatype,
                                                       String repoId,
                                                       String registeredBy,
-                                                      RepositoryInterface repositoryInterface) throws JSONException, ResourceNotFoundException, ValidatorServiceException {
+                                                      RepositoryInterface repositoryInterface) throws Exception {
         try {
             Repository e = this.getRepositoryById(repoId);
             repositoryInterface = createRepositoryInterface(e,repositoryInterface,datatype);
@@ -564,10 +564,20 @@ public class RepositoryServiceImpl implements RepositoryService {
                     .encode();
 
             HttpEntity<String> httpEntity = new HttpEntity <> (json_interface,httpHeaders);
-            restTemplate.postForObject(uriComponents.toUri(),httpEntity,String.class);
-            submitInterfaceValidation(e, registeredBy, repositoryInterface, false);
 
-            return repositoryInterface;
+
+            ResponseEntity responseEntity = restTemplate.postForObject(uriComponents.toUri(),httpEntity,ResponseEntity.class);
+
+            if(responseEntity.getStatusCode().equals(HttpStatus.OK)) {
+                emailUtils.sendAdminRegisterInterfaceEmail(e, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+                emailUtils.sendUserRegisterInterfaceEmail(e, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+
+                submitInterfaceValidation(e, registeredBy, repositoryInterface, false);
+                return repositoryInterface;
+            } else {
+                LOGGER.debug(responseEntity.getBody().toString());
+                throw new Exception("Registering" + baseAddress + " returned " + responseEntity.getStatusCode());
+            }
 
         } catch (JSONException | ValidatorServiceException e) {
             LOGGER.debug("Exception on addRepositoryInterface" , e);
@@ -584,7 +594,12 @@ public class RepositoryServiceImpl implements RepositoryService {
         this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());
         this.updateCompliance(repoId,repositoryInterface.getId(),repositoryInterface.getCompliance());
         this.updateValidationSet(repoId,repositoryInterface.getId(),repositoryInterface.getAccessSet());
+
+        Repository e = this.getRepositoryById(repoId);
+        emailUtils.sendAdminUpdateInterfaceEmail(e, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+        emailUtils.sendUserUpdateInterfaceEmail(e, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
         submitInterfaceValidation(getRepositoryById(repoId),registeredBy,repositoryInterface,true);
+
         return repositoryInterface;
     }
 

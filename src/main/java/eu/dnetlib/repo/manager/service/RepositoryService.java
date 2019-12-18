@@ -48,7 +48,7 @@ public interface RepositoryService {
     RepositoryInterface addRepositoryInterface(String datatype,
                                                String repoId,
                                                String registeredBy,
-                                               RepositoryInterface iFace) throws JSONException, ResourceNotFoundException, ValidatorServiceException;
+                                               RepositoryInterface iFace) throws Exception;
 
     List<String> getDnetCountries();
 

@@ -12,10 +12,12 @@ import eu.dnetlib.repo.manager.service.ValidatorServiceImpl;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiParam;
 import org.json.JSONException;
+import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -45,9 +47,10 @@ public class ValidatorController {
             consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasRole('ROLE_USER') and #email == authentication.userInfo.email")
+    @PreAuthorize("hasRole('ROLE_USER')")
     public ResponseEntity<Object> reSubmitJobForValidation(@PathVariable("email") String email,
                                                            @PathVariable("jobId") String jobId) throws JSONException, ValidatorServiceException {
+        email = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail();
         return validatorService.reSubmitJobForValidation(email, jobId);
     }
 
@@ -87,6 +90,7 @@ public class ValidatorController {
                                             @RequestParam(value = "dateTo", required = false) @ApiParam(value = "Null value") String dateTo,
                                             @RequestParam("validationStatus") @ApiParam(value = "Equals to filter validation jobs", required = true) String validationStatus
                                             ) throws ValidatorServiceException {
+        user = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail();
         return validatorService.getStoredJobsNew(user, jobType, offset, limit, dateFrom, dateTo, validationStatus);
     }
 

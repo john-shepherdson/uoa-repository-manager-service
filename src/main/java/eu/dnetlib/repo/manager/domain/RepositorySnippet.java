@@ -3,6 +3,8 @@ package eu.dnetlib.repo.manager.domain;
 
 import eu.dnetlib.domain.data.PiwikInfo;
 
+import java.util.Date;
+
 public class RepositorySnippet {
 
     private String id;
@@ -15,6 +17,9 @@ public class RepositorySnippet {
     private String registrationdate;
     private String logoUrl;
     private String description;
+    private String fullTextDownload;
+    private String consentTermsOfUse;
+    private Date consentTermsOfUseDate;
 
 
     private PiwikInfo piwikInfo;
@@ -107,5 +112,29 @@ public class RepositorySnippet {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getFullTextDownload() {
+        return fullTextDownload;
+    }
+
+    public void setFullTextDownload(String fullTextDownload) {
+        this.fullTextDownload = fullTextDownload;
+    }
+
+    public String getConsentTermsOfUse() {
+        return consentTermsOfUse;
+    }
+
+    public void setConsentTermsOfUse(String consentTermsOfUse) {
+        this.consentTermsOfUse = consentTermsOfUse;
+    }
+
+    public Date getConsentTermsOfUseDate() {
+        return consentTermsOfUseDate;
+    }
+
+    public void setConsentTermsOfUseDate(Date consentTermsOfUseDate) {
+        this.consentTermsOfUseDate = consentTermsOfUseDate;
     }
 }

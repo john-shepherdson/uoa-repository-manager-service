@@ -8,13 +8,11 @@ import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.RepositoryServiceImpl;
 import io.swagger.annotations.Api;
 import org.json.JSONException;
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -51,7 +49,6 @@ public class RepositoryController {
     public List<RepositorySnippet> getRepositoriesOfUser(@PathVariable("userEmail") String userEmail,
                                                   @PathVariable("page") String page,
                                                   @PathVariable("size") String size) throws JSONException, IOException {
-        userEmail = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail();
        return repositoryService.getRepositoriesSnippetOfUser(userEmail, page, size);
     }
 
@@ -175,7 +172,6 @@ public class RepositoryController {
     public List<String> getUrlsOfUserRepos(@PathVariable("user_email") String userEmail,
                                            @PathVariable("page") String page,
                                            @PathVariable("size") String size) throws JSONException {
-        userEmail = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail();
         return repositoryService.getUrlsOfUserRepos(userEmail, page, size);
     }
 

@@ -22,9 +22,9 @@ import javax.annotation.PostConstruct;
 @ComponentScan(basePackages = {
         "org.eurocris.openaire.cris.validator.service",
         "eu.dnetlib.repo.manager.*"})
-public class Config {
+public class RedisConfiguration {
 
-    private static Logger LOGGER = Logger.getLogger(Config.class);
+    private static Logger LOGGER = Logger.getLogger(RedisConfiguration.class);
 
     @Value("${redis.host}")
     private String host;
@@ -74,5 +74,6 @@ public class Config {
         httpHeaders.set("Content-Type", "application/json");
         return restTemplate;
     }
+
 
 }

@@ -53,3 +53,4 @@ public class CascadingPropertyLoader extends PropertyPlaceholderConfigurer imple
 		this.properties = properties;
 	}
 }
+

@@ -31,14 +31,12 @@ public class BrokerController{
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
-    public DatasourcesBroker getDatasourcesOfUser(@RequestParam("user")
-                                           @ApiParam(value = "User email", required = true) String user,
+    public DatasourcesBroker getDatasourcesOfUser(
                                            @RequestParam("includeShared")
                                            @ApiParam(value = "Include shared datasources", required = true , defaultValue = "false") String includeShared,
                                            @RequestParam("includeByOthers")
                                            @ApiParam(value = "Include datasources of other", required = true,defaultValue = "false") String includeByOthers) throws JSONException {
-        user = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail();
-        return brokerService.getDatasourcesOfUser(user, includeShared, includeByOthers);
+        return brokerService.getDatasourcesOfUser(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail(), includeShared, includeByOthers);
     }
 
     @RequestMapping(value = "/getTopicsForDatasource/{datasourceName:.+}" ,
@@ -72,14 +70,13 @@ public class BrokerController{
         return brokerService.showEvents(datasourceName, topic, page, size);
     }
 
-    @RequestMapping(value = "/getSimpleSubscriptionsOfUser/{userEmail}" ,
+    @RequestMapping(value = "/getSimpleSubscriptionsOfUser" ,
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
-    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser(@PathVariable("userEmail")  String userEmail) throws BrokerException{
-        userEmail = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail();
-        return brokerService.getSimpleSubscriptionsOfUser(userEmail);
+    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser() throws BrokerException{
+        return brokerService.getSimpleSubscriptionsOfUser(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail());
     }
 
     @RequestMapping(value = "/subscribe" , method = RequestMethod.POST,

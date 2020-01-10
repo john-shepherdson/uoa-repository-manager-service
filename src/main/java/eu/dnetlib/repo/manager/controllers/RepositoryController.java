@@ -1,6 +1,5 @@
 package eu.dnetlib.repo.manager.controllers;
 
-import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.repo.manager.domain.*;
@@ -44,15 +43,14 @@ public class RepositoryController {
         return repositoryService.getRepositoriesByCountry(country, mode, managed);
     }
 
-    @RequestMapping(value = "/getRepositoriesOfUser/{userEmail}/{page}/{size}",method = RequestMethod.GET,
+    @RequestMapping(value = "/getRepositoriesOfUser/{page}/{size}",method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
-    public List<RepositorySnippet> getRepositoriesOfUser(@PathVariable("userEmail") String userEmail,
+    public List<RepositorySnippet> getRepositoriesOfUser(
                                                   @PathVariable("page") String page,
                                                   @PathVariable("size") String size) throws JSONException, IOException {
-        userEmail = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail();
-       return repositoryService.getRepositoriesSnippetOfUser(userEmail, page, size);
+       return repositoryService.getRepositoriesSnippetOfUser(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail(), page, size);
     }
 
     @RequestMapping(value = "/searchRegisteredRepositories/{page}/{size}",method = RequestMethod.GET,
@@ -164,19 +162,18 @@ public class RepositoryController {
     public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
                                                       @RequestParam("repoId") String repoId,
                                                       @RequestParam("registeredBy") String registeredBy,
-                                                      @RequestBody RepositoryInterface repositoryInterface) throws JSONException, ResourceNotFoundException, ValidatorServiceException {
+                                                      @RequestBody RepositoryInterface repositoryInterface) throws Exception {
         return repositoryService.addRepositoryInterface(datatype, repoId, registeredBy, repositoryInterface);
     }
 
-    @RequestMapping(value = "/getUrlsOfUserRepos/{user_email}/{page}/{size}/",method = RequestMethod.GET,
+    @RequestMapping(value = "/getUrlsOfUserRepos/{page}/{size}/",method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasRole('ROLE_USER')")
-    public List<String> getUrlsOfUserRepos(@PathVariable("user_email") String userEmail,
+    public List<String> getUrlsOfUserRepos(
                                            @PathVariable("page") String page,
                                            @PathVariable("size") String size) throws JSONException {
-        userEmail = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail();
-        return repositoryService.getUrlsOfUserRepos(userEmail, page, size);
+        return repositoryService.getUrlsOfUserRepos(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail(), page, size);
     }
 
     @RequestMapping(value = "/getDatasourceVocabularies/{mode}",method = RequestMethod.GET,

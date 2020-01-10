@@ -165,11 +165,14 @@ public class ValidatorServiceImpl implements ValidatorService {
 
         RuleSet ruleSet = null;
         for (List<RuleSet> ruleSets : this.rulesetMap.values()) {
-            for (RuleSet rSet : ruleSets)
-                if (rSet.getGuidelinesAcronym().equals(job.getDesiredCompatibilityLevel())) {
+            for (RuleSet rSet : ruleSets) {
+                if (rSet.getName().equalsIgnoreCase("CRIS Validation")) {
+
+                }else if(rSet.getGuidelinesAcronym().equals(job.getDesiredCompatibilityLevel())){
                     ruleSet = rSet;
                     break;
                 }
+            }
         }
         if (ruleSet != null){
             for (int ruleId : job.getRules()) {

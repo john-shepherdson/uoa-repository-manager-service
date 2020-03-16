@@ -62,6 +62,7 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
         http.csrf().disable()
                 .anonymous().disable()
                 .authorizeRequests()
+		.antMatchers("/stats").permitAll()
                 .anyRequest().authenticated()
                 .and()
                     .httpBasic()

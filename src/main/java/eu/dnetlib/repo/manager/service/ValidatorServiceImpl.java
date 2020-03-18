@@ -2,13 +2,11 @@ package eu.dnetlib.repo.manager.service;
 
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.data.RepositoryInterface;
-import eu.dnetlib.domain.functionality.validator.JobForValidation;
-import eu.dnetlib.domain.functionality.validator.Rule;
-import eu.dnetlib.domain.functionality.validator.RuleSet;
-import eu.dnetlib.domain.functionality.validator.StoredJob;
+import eu.dnetlib.domain.functionality.validator.*;
 import eu.dnetlib.repo.manager.domain.Constants;
 import eu.dnetlib.repo.manager.domain.InterfaceInformation;
 import eu.dnetlib.repo.manager.domain.ValidationServiceException;
+import eu.dnetlib.repo.manager.utils.CrisValidatorUtils;
 import eu.dnetlib.repo.manager.utils.OaiTools;
 import gr.uoa.di.driver.util.ServiceLocator;
 import org.apache.log4j.Logger;
@@ -167,8 +165,9 @@ public class ValidatorServiceImpl implements ValidatorService {
         for (List<RuleSet> ruleSets : this.rulesetMap.values()) {
             for (RuleSet rSet : ruleSets) {
                 if (rSet.getName().equalsIgnoreCase("CRIS Validation")) {
-
-                }else if(rSet.getGuidelinesAcronym().equals(job.getDesiredCompatibilityLevel())){
+                    crisValidatorExecutor.submit(job.getBaseUrl(), job.getUserEmail());
+                    return new ResponseEntity<>("OK",HttpStatus.OK);
+                } else if(rSet.getGuidelinesAcronym().equals(job.getDesiredCompatibilityLevel())){
                     ruleSet = rSet;
                     break;
                 }
@@ -259,33 +258,7 @@ public class ValidatorServiceImpl implements ValidatorService {
         }
         List<Job> cj = crisJobs.getJobs(user);
         for (Job job : cj) {
-            StoredJob sj = new StoredJob();
-
-            if (job.getDateFinished() != null) {
-                sj.setEnded(job.getDateFinished().toString());
-                sj.setDuration(Long.toString(job.getDateFinished().getTime() - job.getDateStarted().getTime()) + " seconds");
-            } else {
-                sj.setEnded("-");
-                sj.setDuration("-");
-            }
-            sj.setStarted(job.getDateStarted().toString());
-
-            sj.setUserEmail(job.getUser());
-            sj.setCris(true);
-            sj.setBaseUrl(job.getUrl());
-            sj.setJobType("CRIS Validation");
-
-            // TODO: status
-            sj.setValidationStatus(job.getStatus());
-            sj.setUsageJobStatus(job.getStatus());
-            sj.setContentJobStatus(job.getStatus());
-
-            // TODO: scores
-//            sj.setFilteredScores();
-            sj.setContentJobScore(job.getScore());
-            sj.setUsageJobScore(job.getScore());
-
-            jobs.add(sj);
+            jobs.add(CrisValidatorUtils.convertJobToStoredJob(job));
         }
         /////////////////////////////////////////////////////////////////////////////////////////
         /////////////////////////////////////////////////////////////////////////////////////////
@@ -318,6 +291,5 @@ public class ValidatorServiceImpl implements ValidatorService {
     public List<StoredJob> getJobsSummary(String repoId, int limit) throws JSONException, ValidatorServiceException {
         return getValidationService().getJobSummary(repositoryService.getRepositoryInterface(repoId).stream().map(RepositoryInterface::getBaseUrl).collect(Collectors.toList()),limit);
     }
-
 
 }

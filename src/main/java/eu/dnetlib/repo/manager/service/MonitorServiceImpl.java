@@ -5,6 +5,7 @@ import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
 import eu.dnetlib.repo.manager.domain.Constants;
 import eu.dnetlib.repo.manager.domain.JobsOfUser;
+import eu.dnetlib.repo.manager.utils.CrisValidatorUtils;
 import gr.uoa.di.driver.util.ServiceLocator;
 import org.apache.log4j.Logger;
 import org.eurocris.openaire.cris.validator.model.Job;
@@ -15,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -56,6 +56,23 @@ public class MonitorServiceImpl implements MonitorService {
 
         LOGGER.debug("Getting jobs of user : " + user);
         LOGGER.debug(user + "/" + jobType + "/" + offset + "/" + dateFrom + "/" + dateTo + "/" + validationStatus + "/" + includeJobsTotal);
+
+        /////////////////////////////////////////////////////////////////////////////////////////
+        // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
+        /////////////////////////////////////////////////////////////////////////////////////////
+        int crisOffset = 0;
+        int limitWithCris = 0;
+        if (offset.equals("0")) {
+            limitWithCris = crisJobs.getJobs(user, validationStatus).size();
+        } else {
+            crisOffset = crisJobs.getJobs(user, validationStatus).size();
+        }
+
+        offset = String.valueOf(Math.max(Integer.parseInt(offset) - crisOffset, 0));
+        limit = String.valueOf(Math.max(Integer.parseInt(limit) - limitWithCris, 0));
+        /////////////////////////////////////////////////////////////////////////////////////////
+        /////////////////////////////////////////////////////////////////////////////////////////
+
         JobsOfUser retJobs = new JobsOfUser();
         retJobs.setJobs(getValidationService().getStoredJobsNew(user, jobType, Integer.parseInt(offset),
                 Integer.parseInt(limit), dateFrom, dateTo, validationStatus));
@@ -64,12 +81,12 @@ public class MonitorServiceImpl implements MonitorService {
             retJobs.setTotalJobs(this.getJobsTotalNumberOfUser(user, jobType, null));
             retJobs.setTotalJobsSuccessful(this.getJobsTotalNumberOfUser(user, jobType, Constants.VALIDATION_JOB_STATUS_SUCCESSFUL));
             retJobs.setTotalJobsFailed(this.getJobsTotalNumberOfUser(user, jobType, Constants.VALIDATION_JOB_STATUS_FAILED));
-            retJobs.setTotalJobsOngoing(this.getJobsTotalNumberOfUser(user, jobType,Constants.VALIDATION_JOB_STATUS_ONGOING));
+            retJobs.setTotalJobsOngoing(this.getJobsTotalNumberOfUser(user, jobType, Constants.VALIDATION_JOB_STATUS_ONGOING));
         }
 
         //TODO fix status with new validator version
-        if(retJobs.getJobs() != null){
-            for(StoredJob job :retJobs.getJobs()){
+        if (retJobs.getJobs() != null) {
+            for (StoredJob job : retJobs.getJobs()) {
                 if (job.getContentJobStatus().equals("ongoing") || job.getUsageJobStatus().equals("ongoing")) {
                     job.setValidationStatus("ongoing");
                 } else if ((job.getValidationType().equals("CU") && job.getContentJobStatus().equals("finished") && job.getUsageJobStatus().equals("finished") && job.getContentJobScore() > 50 && job.getUsageJobScore() > 50)
@@ -78,39 +95,42 @@ public class MonitorServiceImpl implements MonitorService {
                     job.setValidationStatus("successful");
                 } else if ((job.getValidationType().equals("CU") && job.getContentJobStatus().equals("finished") && job.getUsageJobStatus().equals("finished") && (job.getContentJobScore() <= 50 || job.getUsageJobScore() <= 50))
                         || (job.getValidationType().equals("C") && job.getContentJobStatus().equals("finished") && job.getUsageJobStatus().equals("none") && job.getContentJobScore() <= 50)
-                        || (job.getValidationType().equals("U") && job.getContentJobStatus().equals("none") && job.getUsageJobStatus().equals("finished") && job.getUsageJobScore() <= 50) ) {
+                        || (job.getValidationType().equals("U") && job.getContentJobStatus().equals("none") && job.getUsageJobStatus().equals("finished") && job.getUsageJobScore() <= 50)) {
                     job.setValidationStatus("failed");
                 }
 
             }
         }
+
+
         /////////////////////////////////////////////////////////////////////////////////////////
         // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
         /////////////////////////////////////////////////////////////////////////////////////////
-        List<StoredJob> jobs = new ArrayList<>();
+        if (crisOffset == 0) {
+            List<StoredJob> jobs = new ArrayList<>();
 
-        List<Job> cj = crisJobs.getJobs(user);
-        for (Job job : cj) {
-
-            StoredJob sj = converJobToStoredJob(job);
-
-
-            // filter out entries based on 'validationStatus'
-            if ("all".equals(validationStatus)) {
+            List<Job> cj = crisJobs.getJobs(user, validationStatus);
+            for (Job job : cj) {
+                StoredJob sj = CrisValidatorUtils.convertJobToStoredJob(job);
                 jobs.add(sj);
-            } else {
-                if (sj.getValidationStatus().equals(validationStatus)) {
-                    jobs.add(sj);
-                }
-            }
-        }
 
-        // add to CRIS Jan jobs all other jobs
-        if (retJobs.getJobs() != null) {
-            jobs.addAll(retJobs.getJobs());
+//                // filter out entries based on 'validationStatus'
+//                if ("all".equals(validationStatus)) {
+//                    jobs.add(sj);
+//                } else {
+//                    if (sj.getValidationStatus().equals(validationStatus)) {
+//                        jobs.add(sj);
+//                    }
+//                }
+            }
+
+            // add to CRIS Jan jobs all other jobs
+            if (retJobs.getJobs() != null) {
+                jobs.addAll(retJobs.getJobs());
+            }
+            // set all jobs back to retJobs
+            retJobs.setJobs(jobs);
         }
-        // set all jobs back to retJobs
-        retJobs.setJobs(jobs);
 
         // fix number of jobs
         if (Boolean.parseBoolean(includeJobsTotal)) {
@@ -127,7 +147,7 @@ public class MonitorServiceImpl implements MonitorService {
     }
 
     private int getJobsTotalNumberOfUser(String user, String jobType, String validationStatus) throws ValidatorServiceException {
-        return  getValidationService().getStoredJobsTotalNumberNew(user, jobType, validationStatus);
+        return getValidationService().getStoredJobsTotalNumberNew(user, jobType, validationStatus);
     }
 
     @Override
@@ -135,6 +155,11 @@ public class MonitorServiceImpl implements MonitorService {
                                                 String jobType,
                                                 String validationStatus) throws JSONException {
         LOGGER.debug("Getting job with validation status : " + validationStatus);
+
+        if (jobType.equalsIgnoreCase("cris")) {
+            return crisJobs.getJobs(user, validationStatus).size();
+        }
+
         try {
             return getValidationService().getStoredJobsTotalNumberNew(user, jobType, validationStatus);
         } catch (ValidatorServiceException e) {
@@ -160,45 +185,11 @@ public class MonitorServiceImpl implements MonitorService {
             // not a good way to do it but Job id field is string
             List<Job> cJobs = crisJobs.getAll().stream().filter(j -> j.getId().hashCode() == Integer.parseInt(jobId)).collect(Collectors.toList());
             if (!cJobs.isEmpty()) {
-                job = converJobToStoredJob(cJobs.get(0));
+                job = CrisValidatorUtils.convertJobToStoredJob(cJobs.get(0));
             }
         }
         /////////////////////////////////////////////////////////////////////////////////////////
         /////////////////////////////////////////////////////////////////////////////////////////
         return job;
     }
-
-    private StoredJob converJobToStoredJob(Job job) {
-        StoredJob sj = new StoredJob();
-        sj.setId(job.getId().hashCode());
-        sj.setValidationStatus(job.getStatus());
-        if (job.getDateFinished() != null) {
-            sj.setEnded(job.getDateFinished().toString());
-            sj.setDuration(new Date(job.getDateFinished().getTime() - job.getDateStarted().getTime()).toString());
-        } else {
-            sj.setEnded("-");
-            sj.setDuration("-");
-        }
-        sj.setStarted(job.getDateStarted().toString());
-
-        sj.setUserEmail(job.getUser());
-        sj.setCris(true);
-        sj.setBaseUrl(job.getUrl());
-        sj.setJobType("CRIS Validation");
-
-        // TODO: status
-        sj.setValidationStatus(job.getStatus());
-        sj.setUsageJobStatus(job.getStatus());
-        sj.setContentJobStatus(job.getStatus());
-
-        // TODO: scores
-//            sj.setFilteredScores();
-        sj.setContentJobScore(job.getScore());
-        sj.setUsageJobScore(job.getScore());
-
-        sj.setValidationType("CRIS Validation");
-
-        return sj;
-    }
-
 }

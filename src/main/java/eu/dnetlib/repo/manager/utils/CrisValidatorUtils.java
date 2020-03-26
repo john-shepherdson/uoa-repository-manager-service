@@ -59,6 +59,7 @@ public class CrisValidatorUtils {
             JobResultEntry jobResultEntry = new JobResultEntry();
             jobResultEntry.setName(ruleResults.getRule().getName());
             jobResultEntry.setRuleId(ruleResults.getRule().getId());
+            jobResultEntry.setDescription(ruleResults.getRule().getDescription());
             jobResultEntry.setMandatory(true);
             jobResultEntry.setWeight(Math.round(ruleResults.getRule().getWeight()));
             jobResultEntry.setType(ruleResults.getRule().getType());

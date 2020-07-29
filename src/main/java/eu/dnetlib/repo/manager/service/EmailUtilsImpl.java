@@ -256,7 +256,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendAdminRegisterInterfaceEmail(Repository repository, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
+    public void sendAdminRegisterInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
         try {
             String subject = "OpenAIRE new interface registration request started for " +
                     repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
@@ -267,8 +267,12 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Base URL: " + repositoryInterface.getBaseUrl() + "\n" +
                     "Set: " + repositoryInterface.getAccessSet() + "\n" +
                     "Guidelines: " + repositoryInterface.getDesiredCompatibilityLevel() + "\n\n" +
-                    "to " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "].\n" +
-                    "A validation process for this interface against the OpenAIRE guidelines compatibility " +
+                    "to " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "].\n";
+
+            if (comment != null)
+                comment += "\nThe users comment was '" + comment + "'\n";
+
+            message += "A validation process for this interface against the OpenAIRE guidelines compatibility " +
                     "has been started. You will be informed in another message once the process is finished." +
                     "\n\n" +
                     "User Contact: " + authentication.getName() + " (" + ((OIDCAuthenticationToken) authentication).getUserInfo().getEmail() + ")" +
@@ -287,20 +291,24 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendUserRegisterInterfaceEmail(Repository repository, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
+    public void sendUserRegisterInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
         try {
             String subject = "OpenAIRE new interface registration request started for " +
                     repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
-
-//            String message = "Dear " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() + ",\n" +
+            
             String message = "Dear "+SecurityContextHolder.getContext().getAuthentication().getName()+",\n" +
                     "\n" +
                     "We received a request to add the following interface: \n\n" +
                     "Base URL: " + repositoryInterface.getBaseUrl() + "\n" +
                     "Set: " + repositoryInterface.getAccessSet() + "\n" +
                     "Guidelines: " + repositoryInterface.getDesiredCompatibilityLevel() + "\n\n" +
-                    "to " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "].\n" +
-                    "A validation process for this interface against the OpenAIRE guidelines compatibility " +
+                    "to " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "].\n";
+
+            if (comment != null) {
+                comment += "\n Your comment was '" + comment + "'\n";
+            }
+
+            message += "A validation process for this interface against the OpenAIRE guidelines compatibility " +
                     "has been started. You will be informed in another message once the process is finished." +
                     "\n\n" +
                     "Please do not reply to this message\n" +
@@ -688,7 +696,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendAdminUpdateInterfaceEmail(Repository repository, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
+    public void sendAdminUpdateInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
         try {
             String subject = "OpenAIRE interface update request started for " +
                     repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
@@ -699,8 +707,12 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Base URL: " + repositoryInterface.getBaseUrl() + "\n" +
                     "Set: " + repositoryInterface.getAccessSet() + "\n" +
                     "Guidelines: " + repositoryInterface.getDesiredCompatibilityLevel() + "\n\n" +
-                    "for " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "].\n" +
-                    "A new iteration process of the validation against the OpenAIRE guidelines compatibility has been started.\n\n" +
+                    "for " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "].\n";
+
+            if (comment != null)
+                comment += "\nThe users comment was '" + comment + "'\n";
+
+            message += "A new iteration process of the validation against the OpenAIRE guidelines compatibility has been started.\n\n" +
                     "User Contact: " + authentication.getName() + " (" + ((OIDCAuthenticationToken) authentication).getUserInfo().getEmail() + ")" +
                     "\n\n" +
                     "Please do not reply to this message\n" +
@@ -717,7 +729,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendUserUpdateInterfaceEmail(Repository repository, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
+    public void sendUserUpdateInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
         try {
             String subject = "OpenAIRE interface update request started for " +
                     repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
@@ -729,8 +741,13 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Base URL: " + repositoryInterface.getBaseUrl() + "\n" +
                     "Set: " + repositoryInterface.getAccessSet() + "\n" +
                     "Guidelines: " + repositoryInterface.getDesiredCompatibilityLevel() + "\n\n" +
-                    "for " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "].\n" +
-                    "A new iteration process of the validation against the OpenAIRE guidelines compatibility has been started.\n\n" +
+                    "for " + repository.getDatasourceType() + "[" + repository.getEnglishName() + "].\n";
+
+            if (comment != null) {
+                comment += "\n Your comment was '" + comment + "'\n";
+            }
+
+            message += "A new iteration process of the validation against the OpenAIRE guidelines compatibility has been started.\n\n" +
                     "Please do not reply to this message\n" +
                     "This message has been generated automatically.\n\n" +
                     "If you have any questions, write to 'helpdesk@openaire.eu'. \n\n" +

@@ -552,7 +552,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     public RepositoryInterface addRepositoryInterface(String datatype,
                                                       String repoId,
                                                       String registeredBy,
-                                                      RepositoryInterface repositoryInterface) throws Exception {
+                                                      String comment, RepositoryInterface repositoryInterface) throws Exception {
         try {
             Repository e = this.getRepositoryById(repoId);
             repositoryInterface = createRepositoryInterface(e,repositoryInterface,datatype);
@@ -568,9 +568,9 @@ public class RepositoryServiceImpl implements RepositoryService {
 
             ResponseEntity responseEntity = restTemplate.postForObject(uriComponents.toUri(),httpEntity,ResponseEntity.class);
 
-            if(responseEntity.getStatusCode().equals(HttpStatus.OK)) {
-                emailUtils.sendAdminRegisterInterfaceEmail(e, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
-                emailUtils.sendUserRegisterInterfaceEmail(e, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+            if (responseEntity.getStatusCode().equals(HttpStatus.OK)) {
+                emailUtils.sendAdminRegisterInterfaceEmail(e, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+                emailUtils.sendUserRegisterInterfaceEmail(e, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
 
                 submitInterfaceValidation(e, registeredBy, repositoryInterface, false);
                 return repositoryInterface;
@@ -589,15 +589,15 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public RepositoryInterface updateRepositoryInterface(String repoId,
                                                          String registeredBy,
-                                                         RepositoryInterface repositoryInterface) throws Exception {
+                                                         String comment, RepositoryInterface repositoryInterface) throws Exception {
 
         this.updateBaseUrl(repoId,repositoryInterface.getId(),repositoryInterface.getBaseUrl());
         this.updateCompliance(repoId,repositoryInterface.getId(),repositoryInterface.getCompliance());
         this.updateValidationSet(repoId,repositoryInterface.getId(),repositoryInterface.getAccessSet());
 
         Repository e = this.getRepositoryById(repoId);
-        emailUtils.sendAdminUpdateInterfaceEmail(e, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
-        emailUtils.sendUserUpdateInterfaceEmail(e, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+        emailUtils.sendAdminUpdateInterfaceEmail(e, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+        emailUtils.sendUserUpdateInterfaceEmail(e, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
         submitInterfaceValidation(getRepositoryById(repoId),registeredBy,repositoryInterface,true);
 
         return repositoryInterface;

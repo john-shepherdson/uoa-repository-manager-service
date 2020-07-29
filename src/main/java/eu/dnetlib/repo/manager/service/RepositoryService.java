@@ -1,6 +1,5 @@
 package eu.dnetlib.repo.manager.service;
 
-import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.repo.manager.domain.*;
@@ -48,7 +47,7 @@ public interface RepositoryService {
     RepositoryInterface addRepositoryInterface(String datatype,
                                                String repoId,
                                                String registeredBy,
-                                               RepositoryInterface iFace) throws Exception;
+                                               String comment, RepositoryInterface repositoryInterface) throws Exception;
 
     List<String> getDnetCountries();
 
@@ -74,6 +73,6 @@ public interface RepositoryService {
 
     Map<String, String> getListLatestUpdate(String mode) throws RepositoryServiceException, JSONException;
 
-    RepositoryInterface updateRepositoryInterface(String repositoryId, String registeredBy, RepositoryInterface repositoryInterface) throws Exception;
+    RepositoryInterface updateRepositoryInterface(String repoId, String registeredBy, String comment, RepositoryInterface repositoryInterface) throws Exception;
 
 }

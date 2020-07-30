@@ -170,7 +170,7 @@ public class RepositoryController {
     public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
                                                       @RequestParam("repoId") String repoId,
                                                       @RequestParam("registeredBy") String registeredBy,
-                                                      @RequestParam("comment") String comment,
+                                                      @RequestParam(value = "comment", required = false) String comment,
                                                       @RequestBody RepositoryInterface repositoryInterface) throws Exception {
         return repositoryService.addRepositoryInterface(datatype, repoId, registeredBy, comment, repositoryInterface);
     }
@@ -227,7 +227,7 @@ public class RepositoryController {
     @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_PROVIDE_ADMIN') or ((@repositoryService.getRepositoryById(#repoId).registeredBy==authentication.userInfo.email or @repositoryService.getRepositoryById(#repoId).registeredBy=='null') and hasRole('ROLE_USER'))")
     public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String repoId,
                                                          @RequestParam("registeredBy") String registeredBy,
-                                                         @RequestParam("comment") String comment,
+                                                         @RequestParam(value = "comment", required = false) String comment,
                                                          @RequestBody RepositoryInterface repositoryInterface) throws Exception {
         return repositoryService.updateRepositoryInterface(repoId, registeredBy, comment, repositoryInterface);
     }

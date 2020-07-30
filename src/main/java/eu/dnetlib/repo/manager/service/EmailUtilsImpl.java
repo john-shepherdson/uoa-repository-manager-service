@@ -295,7 +295,7 @@ public class EmailUtilsImpl implements EmailUtils {
         try {
             String subject = "OpenAIRE new interface registration request started for " +
                     repository.getDatasourceType() + "[" + repository.getEnglishName() + "]";
-            
+
             String message = "Dear "+SecurityContextHolder.getContext().getAuthentication().getName()+",\n" +
                     "\n" +
                     "We received a request to add the following interface: \n\n" +

@@ -1,6 +1,6 @@
 package eu.dnetlib.repo.manager.domain.broker;
 
-import eu.dnetlib.broker.objects.OpenAireEventPayload;
+import eu.dnetlib.broker.objects.OaBrokerEventPayload;
 
 import java.util.List;
 
@@ -14,13 +14,13 @@ public class EventsPage{
     private long currPage;
     private long totalPages;
     private long total;
-    private List<OpenAireEventPayload> values;
+    private List<OaBrokerEventPayload> values;
 
     public EventsPage() {
 
     }
     public EventsPage(final String datasource, final String topic, final long currPage, final long totalPages, final long total,
-                      final List<OpenAireEventPayload> values) {
+                      final List<OaBrokerEventPayload> values) {
         this.datasource = datasource;
         this.topic = topic;
         this.currPage = currPage;
@@ -69,11 +69,11 @@ public class EventsPage{
         this.total = total;
     }
 
-    public List<OpenAireEventPayload> getValues() {
+    public List<OaBrokerEventPayload> getValues() {
         return values;
     }
 
-    public void setValues(List<OpenAireEventPayload> values) {
+    public void setValues(List<OaBrokerEventPayload> values) {
         this.values = values;
     }
 }

@@ -1,0 +1,9 @@
+@import 'src/styles';
+
+.vertical-container {
+  min-height: 500px;
+
+  h3 {
+    color: $orange;
+  }
+}

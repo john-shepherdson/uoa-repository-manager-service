@@ -1,0 +1,10 @@
+@import 'src/styles';
+
+.clickable {
+  cursor: pointer;
+}
+
+// TODO: FFS, do not use "!important".
+.align-center {
+  text-align: center !important;
+}

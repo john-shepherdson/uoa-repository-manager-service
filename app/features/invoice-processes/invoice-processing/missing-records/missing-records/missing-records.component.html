@@ -1,0 +1,19 @@
+<p-table [value]="failedRecordsList"
+         [autoLayout]="true"
+         styleClass="p-datatable-gridlines"
+         [rowHover]="true">
+  <ng-template pTemplate="header">
+    <tr>
+      <th>Exception ID</th>
+      <th>Invoice Number</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body"
+               let-failedRecord>
+    <tr>
+      <td>{{failedRecord?.id}}</td>
+      <td>{{failedRecord?.recordIdentifier}}</td>
+    </tr>
+  </ng-template>
+</p-table>
+

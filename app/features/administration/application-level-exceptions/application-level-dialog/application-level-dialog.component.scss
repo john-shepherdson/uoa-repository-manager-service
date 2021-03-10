@@ -1,0 +1,13 @@
+@import 'src/styles';
+
+pre {
+  width: 900px !important;
+}
+
+@media (max-width: 991px) {
+
+  pre {
+    width: 420px !important;
+  }
+
+}

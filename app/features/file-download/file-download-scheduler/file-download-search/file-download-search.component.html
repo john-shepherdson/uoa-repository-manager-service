@@ -1,0 +1,34 @@
+<div *ngIf="searchFilter" [formGroup]="searchFilter">
+  <div class="p-fluid p-formgrid p-grid">
+    <div class="p-field p-col-12 p-lg-4">
+      <label for="iPowerClientName">
+        iPower Client Name
+      </label>
+      <p-autoComplete id="iPowerClientName"
+                  formControlName="iPowerClientName"
+                  [suggestions]="iPowerClientNameSuggestions"
+                  [forceSelection]="true"
+                  (completeMethod)="autosuggestIPowerClientName($event)"
+                  (onSelect)="iPowerClientNameSelected($event)"
+                  [disabled]="!canPreviewAll() && !canPreviewByUA()">
+  </p-autoComplete>
+    </div>
+    <div class="p-field p-col-12 p-lg-4">
+      <label for="iPowerClientCode">iPower Client Code</label>
+      <p-autoComplete id="iPowerClientCode"
+                      type="text"
+                      [forceSelection]="true"
+                      formControlName="iPowerClientCode"
+                      [suggestions]="iPowerClientCodeSuggestions"
+                      (completeMethod)="autosuggestIPowerClientCode($event)"
+                      (onSelect)="iPowerClientCodeSelected($event)"
+                      [disabled]="!canPreviewAll() && !canPreviewByUA()">
+      </p-autoComplete>
+    </div>
+    <div class="p-field p-col-12 p-lg-4">
+      <label for="status">Status</label>
+      <p-dropdown placeholder="Select" id="status"  formControlName="status"
+      [options]="fileStatusList" [disabled]="!canPreviewAll() && !canPreviewByUA()" [showClear]="true"></p-dropdown>
+    </div>
+  </div>
+</div>

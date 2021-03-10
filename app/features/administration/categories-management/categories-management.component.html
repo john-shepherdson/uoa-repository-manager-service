@@ -1,0 +1,53 @@
+<div class="p-grid p-nogutter">
+  <div class="p-col main-content">
+
+    <h1>{{'CATEGORIES-MANAGEMENT' | translate}}</h1>
+
+    <app-horizontal-menu></app-horizontal-menu>
+
+    <app-breadcrumb></app-breadcrumb>
+
+    <div class="p-grid p-nogutter p-pt-5 p-pb-5">
+
+      <div class="p-col p-nogutter p-col-12">
+        <div class="p-grid p-nogutter p-jc-end">
+          <button pButton
+                  pRipple
+                  type="button"
+                  label="{{'ADD-NEW-CATEGORY' | translate}}"
+                  icon="pi pi-plus-circle"
+                  class="p-button-primary"
+                  [disabled]="!canAddNewCategory()"
+                  (click)="addCategory()">
+          </button>
+          <app-create-category-dialog [displayDialog]="displayCategoryCreationDialog"
+                                      [header]="header"
+                                      (cancelled)="displayCategoryCreationDialog = false"
+                                      (valueChange)="passEvent($event)">
+          </app-create-category-dialog>
+        </div>
+      </div>
+
+      <div class="p-col p-nogutter p-col-12 p-mt-5">
+        <app-categories-search [paginationEventRequest]="paginationEventRequest"
+                               (searchResults)="searchMade($event)"
+                               (loading)="passLoadingForTable($event)"
+                               [passChange]="passChange"
+                               (loading)="passloading($event)"
+                               [valueTableChange]="valueOfTableChanged">
+        </app-categories-search>
+      </div>
+
+      <div class="p-col p-nogutter p-col-12 p-mt-5">
+        <app-categories-search-results [searchResultsPage]="searchResults"
+                                       [loading]="loading"
+                                       (paginationEvent)="paginationEvent($event)"
+                                       (valueChange)="passEvent($event)"
+                                       [loading]="loading">
+        </app-categories-search-results>
+      </div>
+
+    </div>
+
+  </div>
+</div>

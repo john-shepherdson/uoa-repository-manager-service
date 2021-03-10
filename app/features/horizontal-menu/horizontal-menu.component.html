@@ -1,0 +1,18 @@
+<p-menubar [model]="horizontalMenu">
+  <ng-template pTemplate="end">
+    <div class="p-grid p-nogutter p-ai-center info">
+      <div class="p-col-9 p-text-right">
+        <div class="session-timer">
+          <i class="pi pi-clock p-mr-1"></i>
+          {{'SESSION_TIMEOUT' | translate}}: {{auth.tokenExpiresInSec$ | async | hourMinutesSecs}}
+        </div>
+      </div>
+      <div class="p-col-3 p-text-right" *ngIf="loggedIn">
+        <p-button (onClick)="logout()"
+                  icon="pi pi-sign-out"
+                  styleClass="p-button-logout p-ml-2">
+        </p-button>
+      </div>
+    </div>
+  </ng-template>
+</p-menubar>

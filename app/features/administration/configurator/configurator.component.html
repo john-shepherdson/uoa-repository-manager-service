@@ -1,0 +1,27 @@
+<div class="p-grid p-nogutter">
+  <div class="p-col main-content">
+
+    <h1>{{'CONFIGURATOR' | translate}}</h1>
+
+    <app-horizontal-menu></app-horizontal-menu>
+
+    <app-breadcrumb></app-breadcrumb>
+
+    <div class="p-grid p-nogutter p-pt-5 p-pb-5">
+
+      <div class="p-col p-nogutter p-col-12">
+        <app-configurator-list-of-parameters [parametersListInput]="parametersList"
+                                             [loadingInput] = "loading"
+                                             (editEventRequest)="editEvent($event)">
+        </app-configurator-list-of-parameters>
+      </div>
+
+      <div class="p-col p-nogutter p-col-12 p-mt-5">
+        <app-configurator-edit-value [editParameterRequestInput]="editEventRequest" (newConfiguratorParameter)="passNewConfigurator($event)">
+        </app-configurator-edit-value>
+      </div>
+
+    </div>
+
+  </div>
+</div>

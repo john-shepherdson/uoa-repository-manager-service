@@ -1,0 +1,14 @@
+@import 'src/styles';
+
+.left-panel {
+  padding: 30px;
+  position: sticky;
+  top: 0;
+}
+
+
+@media (min-width: 961px) and (max-width: 990px) {
+  .left-panel {
+    padding: 30px 10px;
+  }
+}

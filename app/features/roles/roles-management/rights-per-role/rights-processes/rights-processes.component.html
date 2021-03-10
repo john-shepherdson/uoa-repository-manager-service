@@ -1,0 +1,8 @@
+<ng-container *ngIf="role">
+  <h5>List of rights for role {{role.name}}</h5>
+  <ul>
+    <li *ngFor="let right of role.rightsList">
+      {{right.id}} - {{right.name}}
+    </li>
+  </ul>
+</ng-container>

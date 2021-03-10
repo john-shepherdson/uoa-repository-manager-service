@@ -1,0 +1,26 @@
+<div class="p-grid p-nogutter">
+
+  <app-left-panel class="hidden-left-panel"></app-left-panel>
+
+  <div class="p-col main-content">
+    <h1>{{'ADMINISTRATION' | translate}}</h1>
+
+    <div class="p-mb-5 hidden-horizontal-menu">
+      <app-horizontal-menu></app-horizontal-menu>
+    </div>
+
+    <ng-template ngFor let-section [ngForOf]="adminSections">
+      <h3 class="sub-title" id="{{section.title}}">{{section.title}}</h3>
+      <div class="sub-content">
+        <div class="p-grid">
+          <ng-template ngFor let-subSection [ngForOf]="section.subSections">
+            <div class="p-col-12 p-sm-6 p-xl-3">
+              <app-card [data]="subSection"></app-card>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+
+</div>

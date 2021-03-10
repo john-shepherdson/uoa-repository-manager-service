@@ -1,0 +1,16 @@
+<div class="p-formgroup-inline p-jc-center p-m-0">
+  <div class="p-field p-m-0">
+    <div class="p-inputgroup p-ai-center">
+      <label for="frequency" class="p-mr-2">Repetition Frequency</label>
+      <input pInputText
+             [disabled]="true"
+             [value]="frequency"
+             id="frequency">
+      <p-button icon="pi pi-cog"
+                (click)="changeConfigurations()"
+                styleClass="p-button-secondary"
+                [disabled]="!canConfigureRepetitionFrequency()">
+      </p-button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,31 @@
+<p-dialog [header]="header"
+          [(visible)]="displayDialog"
+          [closable]="false"
+          [draggable]="false"
+          [modal]="true"
+          (onHide)="reset()"
+          (onShow)="initDisplay()"
+          appendTo="body">
+  <div class="p-grid p-nogutter">
+    <app-verification-rule-form [dialogLayout]="true">
+    </app-verification-rule-form>
+  </div>
+  <div class="p-grid p-nogutter p-jc-center">
+    <div class="p-formgrid-inline p-mt-3">
+      <p-button (onClick)="cancel()"
+                label="Cancel"
+                styleClass="p-mr-2 p-button-warning">
+      </p-button>
+      <p-button *ngIf="!verificationRuleToEdit"
+                (onClick)="addVerificationRule()"
+                label="Add"
+                styleClass="p-ml-2 p-mr-2 p-button-primary">
+      </p-button>
+      <p-button *ngIf="verificationRuleToEdit && verificationRuleToEdit.id"
+                (onClick)="editVerificationRule()"
+                label="Update"
+                styleClass="p-ml-2 p-button-primary">
+      </p-button>
+    </div>
+  </div>
+</p-dialog>

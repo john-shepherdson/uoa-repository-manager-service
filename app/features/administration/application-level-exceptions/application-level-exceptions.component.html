@@ -1,0 +1,29 @@
+<div class="p-grid p-nogutter">
+  <div class="p-col main-content">
+
+    <h1>{{'APPLICATION-LEVEL-EXCEPTIONS' | translate}}</h1>
+
+    <app-horizontal-menu></app-horizontal-menu>
+
+    <app-breadcrumb></app-breadcrumb>
+
+    <div class="p-grid p-nogutter p-pt-5 p-pb-5">
+
+      <div class="p-col p-nogutter p-col-12 p-mt-5">
+        <app-application-level-search-form [paginationEventRequest]="paginationEventRequest"
+                               (searchResults)="searchMade($event)"
+                               (loading)="passloading($event)">
+        </app-application-level-search-form>
+      </div>
+
+      <div class="p-col p-nogutter p-col-12 p-mt-5">
+        <app-application-level-table [searchResultsPage]="searchResults"
+                                       (paginationEvent)="paginationEvent($event)"
+                                       [loading]="loading">
+        </app-application-level-table>
+      </div>
+
+    </div>
+
+  </div>
+</div>

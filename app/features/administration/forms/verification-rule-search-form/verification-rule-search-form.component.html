@@ -1,0 +1,93 @@
+<div [formGroup]="verificationRuleForm">
+  <div class="p-fluid p-grid">
+
+    <div class="p-col-12 p-lg-8">
+      <div class="p-grid p-formgrid">
+        <div class="p-field p-col-12 p-lg-6">
+          <label for="ipower-name">
+            iPower Client Name
+          </label>
+          <p-autoComplete id="ipower-name"
+                          formControlName="ipowerName"
+                          [suggestions]="ipowerClientNameSuggestions"
+                          (completeMethod)="autosuggestIPowerClientName($event)"
+                          (onSelect)="ipowerClientNameSelected($event)"
+                          [forceSelection]="true">
+          </p-autoComplete>
+        </div>
+
+        <div class="p-field p-col-12 p-lg-6">
+          <label for="ipower-code">
+            iPower Client Code
+          </label>
+          <p-autoComplete id="ipower-code"
+                          formControlName="ipowerCode"
+                          [suggestions]="ipowerClientCodeSuggestions"
+                          (completeMethod)="autosuggestIPowerClientCode($event)"
+                          (onSelect)="ipowerClientCodeSelected($event)"
+                          [forceSelection]="true">
+          </p-autoComplete>
+        </div>
+
+        <div class="p-field p-col-12 p-lg-6">
+          <label for="category-name">
+            Category Name
+          </label>
+          <p-autoComplete id="category-name"
+                          formControlName="categoryName"
+                          [suggestions]="categoryNameSuggestions"
+                          (completeMethod)="autosuggestCategoryName($event)"
+                          (onSelect)="categoryNameSelected($event)"
+                          [forceSelection]="true">
+          </p-autoComplete>
+        </div>
+
+        <div class="p-field p-col-12 p-lg-6">
+          <label for="category-code">
+            Category Code
+          </label>
+          <p-autoComplete id="category-code"
+                          formControlName="categoryCode"
+                          [suggestions]="categoryCodeSuggestions"
+                          (completeMethod)="autosuggestCategoryCode($event)"
+                          (onSelect)="categoryCodeSelected($event)"
+                          [forceSelection]="true">
+          </p-autoComplete>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-col-12 p-lg-4">
+      <div class="p-grid p-formgrid">
+        <div class="p-field p-col-12">
+          <label for="document-classification">
+            Document Classification
+          </label>
+          <p-dropdown inputId="document-classification"
+                      [options]="documentClassificationsList"
+                      optionLabel="classificationName"
+                      placeholder="Select"
+                      formControlName="documentClassification"
+                      (onChange)="documentClassificationSelected($event.value)"
+                      [showClear]="true">
+          </p-dropdown>
+        </div>
+
+        <div class="p-field p-col-12">
+          <label for="subCategoryCode">
+            Document Subclassification
+          </label>
+          <p-dropdown inputId="subCategoryCode"
+                      [options]="availableDocumentSubclassifications"
+                      optionLabel="subclassificationName"
+                      placeholder="Select"
+                      formControlName="subCategoryCode"
+                      (onChange)="documentSubclassificationSelected($event.value)"
+                      [showClear]="true">
+          </p-dropdown>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,48 @@
+import { LookupData } from './lookup-data.interface';
+
+export interface JournalEntry {
+  id: number;
+  recordId: number;
+  journalEntriesStatus: LookupData;
+  postingDate: Date;
+  documentType: string;
+  documentNo: string;
+  accountType: string;
+  accountNo: string;
+  description: string;
+  eu3PartyTrade: string;
+  genPostingType: string;
+  genBusPostingGroup: string;
+  genProdPostingGroup: string;
+  vatBusPostingGroup: string;
+  vatProdPostingGroup: string;
+  deferralCode: number;
+  currencyCode: string;
+  vatBaseAmount: number;
+  vatAmount: number;
+  amount: number;
+  amountLCY: number;
+  balAccountType: string;
+  balAccountNo: string;
+  balGenPostingType: string;
+  externalDocumentNo: string;
+  dmsCodeNo: string;
+  correction: string;
+  comment: string;
+  shortcutDimension1Code: string;
+  shortcutDimension2Code: string;
+  shortcutDimension3Code: string;
+  shortcutDimension4Code: string;
+  shortcutDimension5Code: string;
+  shortcutDimension6Code: string;
+  shortcutDimension7Code: string;
+  shortcutDimension8Code: string;
+  shortcutDimension9Code: string;
+  shortcutDimension10Code: string;
+  applied: string;
+  appliedAutomatically: string;
+  appliesToDocNo: string;
+  appliesToDocType: string;
+  appliesToExtDocNo: string;
+  appliesToId: string;
+}

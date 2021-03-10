@@ -1,0 +1,16 @@
+<a routerLink="{{data.path}}">
+  <p-card styleClass="custom">
+    <div class="header">
+      <i class="pi" [ngClass]="calculateHeaderImageClasses()"></i>
+    </div>
+    <div class="title">
+      {{data.title}}
+    </div>
+    <div class="sub-title">
+      {{data.subtitle}}
+    </div>
+    <div class="footer">
+      <i class="pi" [ngClass]="calculateFooterImageClasses()"></i>
+    </div>
+  </p-card>
+ </a>

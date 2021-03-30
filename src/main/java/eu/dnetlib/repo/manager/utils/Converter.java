@@ -145,7 +145,7 @@ public class Converter {
         return resultSet;
     }
 
-    private static RepositorySnippet jsonToRepositorySnippetObject(JSONObject repositorySnippetObject) throws JSONException {
+    public static RepositorySnippet jsonToRepositorySnippetObject(JSONObject repositorySnippetObject) throws JSONException {
 
 
         RepositorySnippet repositorySnippet = new RepositorySnippet();
@@ -398,6 +398,13 @@ public class Converter {
     private static String getOpenaireId(String repositoryId) {
         if (repositoryId != null && repositoryId.contains("::"))
             return repositoryId.split("::")[0] + "::" + DigestUtils.md5Hex(repositoryId.split("::")[1]);
+        return null;
+    }
+
+    public static String convertRepoIdToRoleId(String repoId) {
+        if ( repoId != null ) {
+            return "datasource." + repoId.replaceAll(":", "$");
+        }
         return null;
     }
 

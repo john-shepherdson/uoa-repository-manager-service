@@ -1,13 +1,18 @@
 package eu.dnetlib.repo.manager.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.enabling.Vocabulary;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.repo.manager.domain.*;
+import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
+import eu.dnetlib.repo.manager.utils.AuthorizationService;
 import eu.dnetlib.repo.manager.utils.Converter;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -15,12 +20,14 @@ import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
@@ -29,6 +36,7 @@ import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.annotation.PostConstruct;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.*;
@@ -71,6 +79,16 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Autowired
     ValidatorService validatorService;
 
+    @Autowired
+    private AaiUserRoleService calls;
+
+    // TODO: Antonis K. This should be uncommented
+//    @Autowired
+//    private AuthoritiesUpdater authoritiesUpdater;
+
+    @Autowired
+    private AuthorizationService authorizationService;
+
 
     private Map<String, Vocabulary> vocabularyMap = new ConcurrentHashMap<>();
 
@@ -80,6 +98,11 @@ public class RepositoryServiceImpl implements RepositoryService {
     private static Map<String,List<String>> dataSourceClass = new HashMap<>();
 
     private static Map<String,String> invertedDataSourceClass = new HashMap<>();
+
+    private String sendEmail() {
+        OIDCAuthenticationToken authenticationToken = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+        return authenticationToken.getUserInfo().getEmail();
+    }
 
 
 
@@ -255,32 +278,77 @@ public class RepositoryServiceImpl implements RepositoryService {
 
     @Override
     public List<RepositorySnippet> getRepositoriesSnippetOfUser(String userEmail, String page, String size) throws IOException, JSONException {
+
+        // TODO: Antonis K. - Change the below content. get repos of User by his roles
+        // TODO: Step 1 - Get all roles (cous) of the user
+        // TODO: From the result replace $$ with ::
+        // TODO: Step 2 - For each role call getRepositoryById to get the repositoryId
+        // TODO: Step 3 - For each repo from the previous step call findByRepositoryId piwik_site to get the full info of repo
+        Integer coPersonId = calls.getCoPersonIdByEmail(userEmail);
+        JsonArray roles;
+        ArrayList<String> rolesId = new ArrayList<>();
+        if (coPersonId != null ) {
+            roles = calls.getRoles(coPersonId);
+            for (JsonElement role : roles) {
+                JsonObject object = role.getAsJsonObject();
+                String roleStr = object.get("Name").getAsString().replaceAll(":", "$");
+                String repoBareId = calls.getRepoNameWithoutType(roleStr, "datasource.");
+                rolesId.add(roleStr);
+            }
+        }
+
         List<RepositorySnippet> resultSet = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
 
+        // here page should be 0
         UriComponents uriComponents = searchSnipperDatasource(page,size);
         RequestFilter requestFilter = new RequestFilter();
-        requestFilter.setRegisteredby(userEmail);
+
+        for ( int i = 0; i < rolesId.size(); i++ ) {
+            if ( rolesId.get(i) != "ROLE_ADMIN" && rolesId.get(i) != "ROLE_PROVIDE_ADMIN" && rolesId.get(i) != "ROLE_USER" )
+            requestFilter.setId(rolesId.get(i));
+
+            try{
+                String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
+                JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
+                resultSet.addAll(mapper.readValue(String.valueOf(jsonArray),
+                        mapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class)));
+            }catch (Exception e){
+                LOGGER.debug("Exception on getRepositoriesByCountry" , e);
+                throw e;
+            }
+        }
+        System.out.println("resultSet:" + resultSet);
+        resultSet.parallelStream().forEach(repositorySnippet -> {
+            repositorySnippet.setPiwikInfo(piWikService.getPiwikSiteForRepo(repositorySnippet.getId()));
+        });
+        return resultSet;
+    }
+
+    @Override
+    public RepositorySnippet getRepositorySnippetById(String id) throws JSONException,ResourceNotFoundException {
+
+        LOGGER.debug("Retreiving repositories with id : " + id );
+        RepositorySnippet repo = null;
+        UriComponents uriComponents = searchSnipperDatasource("0","100");
+        RequestFilter requestFilter = new RequestFilter();
+        requestFilter.setId(id);
 
         try{
             String rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
             JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
-            while (jsonArray.length() > 0 ) {
-                resultSet.addAll(mapper.readValue(String.valueOf(jsonArray),
-                        mapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class)));
-                page += 1;
-                uriComponents = searchSnipperDatasource(page,size);
-                rs = restTemplate.postForObject(uriComponents.toUri(),requestFilter, String.class);
-                jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
-            }
-            resultSet.parallelStream().forEach(repositorySnippet -> {
-                repositorySnippet.setPiwikInfo(piWikService.getPiwikSiteForRepo(repositorySnippet.getId()));
-            });
-            return resultSet;
-        }catch (Exception e){
-            LOGGER.debug("Exception on getRepositoriesByCountry" , e);
+
+            if(jsonArray.length() == 0)
+                throw new ResourceNotFoundException();
+
+            repo = Converter.jsonToRepositorySnippetObject(jsonArray.getJSONObject(0));
+            return repo;
+        }catch (JSONException e){
+            LOGGER.debug("Exception on getRepositoryById" , e);
+            emailUtils.reportException(e);
             throw e;
         }
+
     }
 
     @Override
@@ -450,6 +518,39 @@ public class RepositoryServiceImpl implements RepositoryService {
             this.latentUpdate(repository, SecurityContextHolder.getContext().getAuthentication());
         }
 
+        // TODO: Antonis K. - Create new role ROLE_(datasource.datasourceId) and assign it to the user that created the folder (+ replace :: with $$)
+        // Create new role ( careful ... replace :: with $$ )
+        String newRoleName = repository.getId().replaceAll(":", "\\$");
+        String newRoleDescr = repository.getId().replaceAll(":", "\\$");
+        Role newRole = new Role(newRoleName, newRoleDescr);
+        try {
+            calls.createRole(newRole);
+        } catch (Exception e) {
+            LOGGER.debug("Exception on create role during add repository" , e);
+            throw e;
+        }
+
+        // Assign new role to the user that created it
+        Integer coPersonId = calls.getCoPersonIdByIdentifier();
+        Integer couId = calls.getCouId("datasource", newRoleName);
+        if (couId != null) {
+            Integer role = calls.getRoleId(coPersonId, couId);
+            try{
+                calls.assignMemberRole(coPersonId, couId, role);
+                // TODO: Antonis K. This should be uncommented to make a role DATASOURCE.OP... for every new repo
+//                authoritiesUpdater.update(sendEmail(), old -> {
+//                    HashSet<SimpleGrantedAuthority> authorities = new HashSet<>((Collection<? extends SimpleGrantedAuthority>) old);
+//                    authorities.add(new SimpleGrantedAuthority(authorizationService.member("datasource", newRoleName)));
+//                    return authorities;
+//                });
+            } catch (Exception e) {
+                LOGGER.debug("Exception on assign role to user during add repository" , e);
+                throw e;
+            }
+
+        }
+
+
         return repository;
     }
 
@@ -468,8 +569,8 @@ public class RepositoryServiceImpl implements RepositoryService {
             ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(),HttpMethod.POST, httpEntity, ResponseEntity.class);
 
             if (responseEntity.getStatusCode().equals(HttpStatus.OK)) {
-                emailUtils.sendUserRegistrationEmail(repository, authentication);
-                emailUtils.sendAdminRegistrationEmail(repository, authentication);
+//                emailUtils.sendUserRegistrationEmail(repository, authentication);
+//                emailUtils.sendAdminRegistrationEmail(repository, authentication);
             } else
                 LOGGER.debug(responseEntity.getBody().toString());
 

@@ -1,8 +1,0 @@
-<p-fieldset legend="{{leftMenu.title}}"
-            [toggleable]="true">
-
-  <div class="p-text-center user-hello">{{'HELLO' | translate}} <strong>{{auth.userDetails?.name}}</strong></div>
-  <div class="session-timer"><i class="pi pi-clock"></i> {{'SESSION_TIMEOUT' | translate}}: {{auth.tokenExpiresInSec$ | async | hourMinutesSecs}}</div>
-  <p-menu [model]="leftMenu.items"></p-menu>
-
-</p-fieldset>

@@ -43,6 +43,7 @@ public class PiWikController {
     @Autowired
     private RepositoryService repositoryService;
 
+    // TODO: Antonis K. - replace here the registeredBy
 
     @RequestMapping(value = "/getPiwikSiteForRepo/{repositoryId}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody

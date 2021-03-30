@@ -24,6 +24,7 @@ public interface RepositoryService {
 
     List<RepositorySnippet> getRepositoriesSnippetOfUser(String userEmail, String page, String size) throws IOException, JSONException;
 
+    RepositorySnippet getRepositorySnippetById(String id) throws JSONException, ResourceNotFoundException;
     Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException;
 
     List<AggregationDetails> getRepositoryAggregations(String id, int from, int size) throws JSONException;

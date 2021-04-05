@@ -2,7 +2,6 @@ package eu.dnetlib.repo.manager.config;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cloud.client.circuitbreaker.EnableCircuitBreaker;
 import org.springframework.context.annotation.*;
 import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
 import org.springframework.http.HttpHeaders;
@@ -16,8 +15,6 @@ import javax.annotation.PostConstruct;
 
 @Configuration
 @EnableRedisHttpSession
-@EnableAspectJAutoProxy
-@EnableCircuitBreaker
 @PropertySource(value = {"classpath:application.properties"} )
 @ComponentScan(basePackages = {
         "org.eurocris.openaire.cris.validator.service",

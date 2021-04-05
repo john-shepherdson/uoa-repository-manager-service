@@ -1,7 +1,6 @@
 package eu.dnetlib.repo.manager.config;
 
 import eu.dnetlib.repo.manager.controllers.*;
-import org.springframework.cloud.client.circuitbreaker.EnableCircuitBreaker;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -24,7 +23,6 @@ import java.util.ArrayList;
 @Configuration
 @EnableSwagger2
 @EnableWebMvc
-@EnableCircuitBreaker
 @ComponentScan(basePackageClasses = {
         RepositoryController.class,
         MonitorController.class,

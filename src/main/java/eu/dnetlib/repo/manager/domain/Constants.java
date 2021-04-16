@@ -32,6 +32,7 @@ public class Constants{
     public static final String VALIDATION_MODE_LITERATURE = "literature";
     public static final String VALIDATION_MODE_DATA = "data";
     public static final String VALIDATION_MODE_CRIS = "cris";
+    public static final String VALIDATION_MODE_FAIR = "fair";
 
     public static final String VALIDATION_JOB_TYPE_COMPATIBILITY_TEST = "Compatibility Test";
     public static final String VALIDATION_JOB_TYPE_REGISTRATION_REQUEST = "Registration Request";

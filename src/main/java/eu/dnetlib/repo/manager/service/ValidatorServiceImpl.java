@@ -79,6 +79,8 @@ public class ValidatorServiceImpl implements ValidatorService {
                         key = Constants.VALIDATION_MODE_LITERATURE;
                     else if (ruleSet.getGuidelinesAcronym().matches("^openaire[1-9].0_cris$"))
                         key = Constants.VALIDATION_MODE_CRIS;
+                    else if (ruleSet.getGuidelinesAcronym().matches(".*fair$"))
+                        key = Constants.VALIDATION_MODE_FAIR;
 
                     if (rulesetMap.containsKey(key))
                         rulesetMap.get(key).add(ruleSet);

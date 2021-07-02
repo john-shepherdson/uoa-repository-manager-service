@@ -1,6 +1,5 @@
 package eu.dnetlib.repo.manager.config;
 
-import com.google.common.collect.ImmutableList;
 import org.mitre.oauth2.model.ClientDetailsEntity.AuthMethod;
 import org.mitre.oauth2.model.RegisteredClient;
 import org.mitre.openid.connect.client.OIDCAuthenticationFilter;
@@ -18,9 +17,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.preauth.AbstractPreAuthenticatedProcessingFilter;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.*;
 
@@ -46,11 +42,6 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
     @Value("${webapp.dev.front}")
     private String webAppFrontEnd;
 
-    private Map<String, String> userRoles = new HashMap<String, String>(){{
-        put("urn:geant:openaire.eu:group:Super+Administrator#aai.openaire.eu", "ROLE_ADMIN");
-        put("urn:geant:openaire.eu:group:Content+Provider+Dashboard+Administrator#aai.openaire.eu","ROLE_PROVIDE_ADMIN");
-    }};
-
     @Bean
     @Override
     public AuthenticationManager authenticationManagerBean() throws Exception {
@@ -58,12 +49,12 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
     }
 
     @Override
-    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
+    protected void configure(AuthenticationManagerBuilder auth) {
         auth.authenticationProvider(openIdConnectAuthenticationProvider());
     }
 
     @Override
-    public void configure(WebSecurity web) throws Exception {
+    public void configure(WebSecurity web) {
         web.ignoring().antMatchers("/stats/**");
     }
 
@@ -74,33 +65,33 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
                 .authorizeRequests()
                 .anyRequest().authenticated()
                 .and()
-                    .httpBasic()
-                    .authenticationEntryPoint(authenticationEntryPoint())
+                .httpBasic()
+                .authenticationEntryPoint(authenticationEntryPoint())
                 .and()
-                    .logout().logoutUrl("/openid_logout")
-                    .invalidateHttpSession(true)
-                    .deleteCookies("openAIRESession")
-                    .logoutSuccessUrl(logoutSuccessUrl)
+                .logout().logoutUrl("/openid_logout")
+                .invalidateHttpSession(true)
+                .deleteCookies("openAIRESession")
+                .logoutSuccessUrl(logoutSuccessUrl)
                 .and()
-                    .addFilterBefore(openIdConnectAuthenticationFilter(), AbstractPreAuthenticatedProcessingFilter.class)
+                .addFilterBefore(openIdConnectAuthenticationFilter(), AbstractPreAuthenticatedProcessingFilter.class)
         ;
     }
 
     @Bean
-    public OIDCAuthenticationProvider openIdConnectAuthenticationProvider(){
+    public OIDCAuthenticationProvider openIdConnectAuthenticationProvider() {
         OIDCAuthenticationProvider oidcProvider = new OIDCAuthenticationProvider();
         oidcProvider.setAuthoritiesMapper(authoritiesMapper());
         return oidcProvider;
     }
 
     @Bean
-    public OpenAireProviderAuthoritiesMapper authoritiesMapper(){
-        OpenAireProviderAuthoritiesMapper authoritiesMapper = new OpenAireProviderAuthoritiesMapper(userRoles);
+    public OpenAIREAuthoritiesMapper authoritiesMapper() {
+        OpenAIREAuthoritiesMapper authoritiesMapper = new OpenAIREAuthoritiesMapper();
         return authoritiesMapper;
     }
 
     @Bean
-    public StaticServerConfigurationService staticServerConfigurationService(){
+    public StaticServerConfigurationService staticServerConfigurationService() {
         StaticServerConfigurationService staticServerConfigurationService = new StaticServerConfigurationService();
         Map<String, ServerConfiguration> servers = new HashMap<>();
         servers.put(oidcIssuer, serverConfiguration());
@@ -109,49 +100,49 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
     }
 
     @Bean
-    public StaticClientConfigurationService staticClientConfigurationService(){
+    public StaticClientConfigurationService staticClientConfigurationService() {
         StaticClientConfigurationService staticClientConfigurationService = new StaticClientConfigurationService();
         Map<String, RegisteredClient> clients = new HashMap<>();
-        clients.put(oidcIssuer,registeredClient());
+        clients.put(oidcIssuer, registeredClient());
         staticClientConfigurationService.setClients(clients);
         return staticClientConfigurationService;
     }
 
     @Bean
-    public RegisteredClient registeredClient(){
+    public RegisteredClient registeredClient() {
         RegisteredClient registeredClient = new RegisteredClient();
         registeredClient.setClientId(oidcId);
         registeredClient.setClientSecret(oidcSecret);
-        registeredClient.setScope(new HashSet<>(Arrays.asList("openid","eduperson_entitlement","profile", "email")));
+        registeredClient.setScope(new HashSet<>(Arrays.asList("openid", "eduperson_entitlement", "profile", "email")));
         registeredClient.setTokenEndpointAuthMethod(AuthMethod.SECRET_BASIC);
         registeredClient.setRedirectUris(new HashSet<>(Collections.singletonList(oidcDevHome)));
         return registeredClient;
     }
 
     @Bean
-    public StaticAuthRequestOptionsService staticAuthRequestOptionsService(){
+    public StaticAuthRequestOptionsService staticAuthRequestOptionsService() {
         return new StaticAuthRequestOptionsService();
     }
 
     @Bean
-    public PlainAuthRequestUrlBuilder plainAuthRequestUrlBuilder(){
+    public PlainAuthRequestUrlBuilder plainAuthRequestUrlBuilder() {
         return new PlainAuthRequestUrlBuilder();
     }
 
     @Bean
-    public ServerConfiguration serverConfiguration(){
+    public ServerConfiguration serverConfiguration() {
         ServerConfiguration serverConfiguration = new ServerConfiguration();
         serverConfiguration.setIssuer(oidcIssuer);
-        serverConfiguration.setAuthorizationEndpointUri(oidcIssuer+"authorize");
-        serverConfiguration.setTokenEndpointUri(oidcIssuer+"token");
-        serverConfiguration.setUserInfoUri(oidcIssuer+"userinfo");
-        serverConfiguration.setJwksUri(oidcIssuer+"jwk");
-        serverConfiguration.setRevocationEndpointUri(oidcIssuer+"revoke");
+        serverConfiguration.setAuthorizationEndpointUri(oidcIssuer + "authorize");
+        serverConfiguration.setTokenEndpointUri(oidcIssuer + "token");
+        serverConfiguration.setUserInfoUri(oidcIssuer + "userinfo");
+        serverConfiguration.setJwksUri(oidcIssuer + "jwk");
+        serverConfiguration.setRevocationEndpointUri(oidcIssuer + "revoke");
         return serverConfiguration;
     }
 
     @Bean
-    public LoginUrlAuthenticationEntryPoint authenticationEntryPoint(){
+    public LoginUrlAuthenticationEntryPoint authenticationEntryPoint() {
         return new LoginUrlAuthenticationEntryPoint("/openid_connect_login");
     }
 
@@ -170,14 +161,14 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
     }
 
     @Bean
-    public StaticSingleIssuerService staticSingleIssuerService(){
+    public StaticSingleIssuerService staticSingleIssuerService() {
         StaticSingleIssuerService staticSingleIssuerService = new StaticSingleIssuerService();
         staticSingleIssuerService.setIssuer(oidcIssuer);
         return staticSingleIssuerService;
     }
 
     @Bean(initMethod = "init")
-    public FrontEndLinkURIAuthenticationSuccessHandler frontEndRedirect(){
+    public FrontEndLinkURIAuthenticationSuccessHandler frontEndRedirect() {
         FrontEndLinkURIAuthenticationSuccessHandler frontEnd = new FrontEndLinkURIAuthenticationSuccessHandler();
         frontEnd.setFrontEndURI(webAppFrontEnd);
         return frontEnd;

@@ -18,6 +18,7 @@ public class HttpUtils {
 
     private static final Logger logger = Logger.getLogger(HttpUtils.class);
 
+    //TODO: refactor
     // TODO: To be changed the values
 //    @Value("https://aai.openaire.eu/registry/")
     @Value("https://openaire-dev.aai-dev.grnet.gr/registry/")
@@ -35,7 +36,7 @@ public class HttpUtils {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> request = new HttpEntity<>(body.toString(), headers);
         ResponseEntity<String> responseEntity = restTemplate.exchange(issuer + path, HttpMethod.POST, request, String.class);
-        if(responseEntity.getBody() != null) {
+        if (responseEntity.getBody() != null) {
             return new JsonParser().parse(responseEntity.getBody());
         } else {
             return null;
@@ -48,7 +49,7 @@ public class HttpUtils {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> request = new HttpEntity<>(body.toString(), headers);
         ResponseEntity<String> responseEntity = restTemplate.exchange(issuer + path, HttpMethod.PUT, request, String.class);
-        if(responseEntity.getBody() != null) {
+        if (responseEntity.getBody() != null) {
             return new JsonParser().parse(responseEntity.getBody());
         } else {
             return null;
@@ -60,7 +61,7 @@ public class HttpUtils {
         String url = issuer + path + ((params != null) ? createParams(params) : null);
         ResponseEntity<String> responseEntity = restTemplate.exchange
                 (url, HttpMethod.GET, new HttpEntity<>(createHeaders(user, password)), String.class);
-        if(responseEntity.getBody() != null) {
+        if (responseEntity.getBody() != null) {
             return new JsonParser().parse(responseEntity.getBody());
         } else {
             return null;
@@ -72,7 +73,7 @@ public class HttpUtils {
         String url = issuer + path;
         ResponseEntity<String> responseEntity = restTemplate.exchange
                 (url, HttpMethod.DELETE, new HttpEntity<>(createHeaders(user, password)), String.class);
-        if(responseEntity.getBody() != null) {
+        if (responseEntity.getBody() != null) {
             return new JsonParser().parse(responseEntity.getBody());
         } else {
             return null;

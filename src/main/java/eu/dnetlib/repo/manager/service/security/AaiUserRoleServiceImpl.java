@@ -30,9 +30,10 @@ public class AaiUserRoleServiceImpl implements AaiUserRoleService {
     }
 
     @Override
-    public String getRoleIdByRepoId(String repoId, String prefix) {
+    public String getRoleIdByRepoId(String repoId) {
         String roleId = "";
-        if (repoId != null && prefix != null) {
+        String prefix = production ? null : "beta." + "datasource";
+        if (repoId != null) {
             roleId = createRepoRoleName(prefix, repoId);
             return roleId;
         } else {
@@ -62,9 +63,6 @@ public class AaiUserRoleServiceImpl implements AaiUserRoleService {
     @Override
     public SimpleGrantedAuthority convertRepoIdToAuthority(String repoId) {
         String role = convertRepoIdToEncodedAuthorityId(repoId);
-        if (role != null) {
-            role = URLEncoder.encode(role);
-        }
         return new SimpleGrantedAuthority(role);
     }
 

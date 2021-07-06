@@ -13,7 +13,8 @@ import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
-import eu.dnetlib.repo.manager.service.security.AuthorizationService;
+import eu.dnetlib.repo.manager.service.security.AaiUserRoleService;
+import eu.dnetlib.repo.manager.service.security.AuthoritiesUpdater;
 import eu.dnetlib.repo.manager.utils.Converter;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -24,12 +25,15 @@ import org.json.JSONObject;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
@@ -45,20 +49,22 @@ import java.util.stream.Collectors;
 @Service("repositoryService")
 public class RepositoryServiceImpl implements RepositoryService {
 
+    private static final Logger LOGGER = Logger.getLogger(RepositoryServiceImpl.class);
+
+    private final AaiUserRoleService aaiUserRoleService;
+    private final AaiRegistryService registryCalls;
+    private final AuthoritiesUpdater authoritiesUpdater;
+    private final RestTemplate restTemplate;
+    private final VocabularyLoader vocabularyLoader;
+    private final PiWikService piWikService;
+    private final EmailUtils emailUtils;
+    private final ValidatorService validatorService;
+
     @Value("${api.baseAddress}")
     private String baseAddress;
 
     @Value("${services.repo-manager.adminEmail}")
     private String adminEmail;
-
-    @Autowired
-    RestTemplate restTemplate;
-
-    private HttpHeaders httpHeaders;
-
-    private final String[] vocabularyNames = {"dnet:countries", "dnet:datasource_typologies", "dnet:compatibilityLevel"};
-
-    private static final Logger LOGGER = Logger.getLogger(RepositoryServiceImpl.class);
 
     @Value("${services.repomanager.usageStatisticsDiagramsBaseURL}")
     private String usageStatisticsDiagramsBaseURL;
@@ -66,37 +72,35 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Value("${services.repomanager.usageStatisticsNumbersBaseURL}")
     private String usageStatisticsNumbersBaseURL;
 
-    @Autowired
-    private VocabularyLoader vocabularyLoader;
+
+    private static final Map<String, List<String>> dataSourceClass = new HashMap<>();
+    private static final Map<String, String> invertedDataSourceClass = new HashMap<>();
+
+
+    private final String[] vocabularyNames = {"dnet:countries", "dnet:datasource_typologies", "dnet:compatibilityLevel"};
+    private final Map<String, Vocabulary> vocabularyMap = new ConcurrentHashMap<>();
+    private final Map<String, String> countriesMap = new HashMap<>();
+    private final Map<String, String> inverseCountriesMap = new HashMap<>();
+
+    private HttpHeaders httpHeaders;
 
     @Autowired
-    private PiWikService piWikService;
-
-    @Autowired
-    private EmailUtils emailUtils;
-
-    @Autowired
-    ValidatorService validatorService;
-
-    @Autowired
-    private AaiRegistryService registryCalls;
-
-    // TODO: Antonis K. This should be uncommented
-//    @Autowired
-//    private AuthoritiesUpdater authoritiesUpdater;
-
-    @Autowired
-    private AuthorizationService authorizationService;
-
-
-    private Map<String, Vocabulary> vocabularyMap = new ConcurrentHashMap<>();
-
-    private Map<String, String> countriesMap = new HashMap<>();
-    private Map<String, String> inverseCountriesMap = new HashMap<>();
-
-    private static Map<String, List<String>> dataSourceClass = new HashMap<>();
-
-    private static Map<String, String> invertedDataSourceClass = new HashMap<>();
+    public RepositoryServiceImpl(AaiUserRoleService aaiUserRoleService,
+                                 AaiRegistryService registryCalls,
+                                 AuthoritiesUpdater authoritiesUpdater,
+                                 VocabularyLoader vocabularyLoader, EmailUtils emailUtils,
+                                 RestTemplate restTemplate,
+                                 @Lazy ValidatorService validatorService,
+                                 @Lazy PiWikService piWikService) {
+        this.aaiUserRoleService = aaiUserRoleService;
+        this.registryCalls = registryCalls;
+        this.authoritiesUpdater = authoritiesUpdater;
+        this.vocabularyLoader = vocabularyLoader;
+        this.piWikService = piWikService;
+        this.emailUtils = emailUtils;
+        this.validatorService = validatorService;
+        this.restTemplate = restTemplate;
+    }
 
     private String sendEmail() {
         OIDCAuthenticationToken authenticationToken = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
@@ -508,31 +512,32 @@ public class RepositoryServiceImpl implements RepositoryService {
             this.latentUpdate(repository, SecurityContextHolder.getContext().getAuthentication());
         }
 
-        // TODO: Antonis K. - Create new role ROLE_(datasource.datasourceId) and assign it to the user that created the folder (+ replace :: with $$)
-        // Create new role ( careful ... replace :: with $$ )
-        String newRoleName = repository.getId().replaceAll(":", "\\$");
-        String newRoleDescr = repository.getId().replaceAll(":", "\\$");
-        Role newRole = new Role(newRoleName, newRoleDescr);
+        // TODO: move the following code elsewhere (creation and assignment of role to user) ??
+        // Create new role
+        String newRoleName = aaiUserRoleService.getRoleIdByRepoId(repository.getId());
+        Role newRole = new Role(newRoleName, repository.getOfficialName());
+        Integer couId = null;
         try {
-            registryCalls.createRole(newRole);
+            couId = registryCalls.createRole(newRole);
+        } catch (HttpClientErrorException e) {
+            couId = registryCalls.getCouId(newRoleName);
+            if (couId == null) {
+                LOGGER.error(String.format("Could not create role '%s'", newRoleName), e);
+            }
         } catch (Exception e) {
-            LOGGER.debug("Exception on create role during add repository", e);
+            LOGGER.error(String.format("Could not create role '%s'", newRoleName), e);
             throw e;
         }
 
         // Assign new role to the user that created it
         Integer coPersonId = registryCalls.getCoPersonIdByIdentifier();
-        Integer couId = registryCalls.getCouId("datasource", newRoleName);
         if (couId != null) {
             Integer role = registryCalls.getRoleId(coPersonId, couId);
             try {
                 registryCalls.assignMemberRole(coPersonId, couId, role);
-                // TODO: Antonis K. This should be uncommented to make a role DATASOURCE.OP... for every new repo
-//                authoritiesUpdater.update(sendEmail(), old -> {
-//                    HashSet<SimpleGrantedAuthority> authorities = new HashSet<>((Collection<? extends SimpleGrantedAuthority>) old);
-//                    authorities.add(new SimpleGrantedAuthority(authorizationService.member("datasource", newRoleName)));
-//                    return authorities;
-//                });
+
+                // Add role to current user authorities
+                authoritiesUpdater.addRole(aaiUserRoleService.convertRepoIdToAuthority(repository.getId()));
             } catch (Exception e) {
                 LOGGER.debug("Exception on assign role to user during add repository", e);
                 throw e;

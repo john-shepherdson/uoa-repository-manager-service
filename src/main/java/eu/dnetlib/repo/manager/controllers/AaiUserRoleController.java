@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
+import eu.dnetlib.repo.manager.service.security.AaiUserRoleService;
+import eu.dnetlib.repo.manager.service.security.AuthoritiesUpdater;
 import eu.dnetlib.repo.manager.utils.JsonUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -26,17 +28,16 @@ import java.util.List;
 public class AaiUserRoleController {
 
     private final AaiRegistryService aaiRegistryService;
-
-    // TODO: Antonis K. This should be uncommented
-//    @Autowired
-//    private AuthoritiesUpdater authoritiesUpdater;
-//
-//    @Autowired
-//    private AuthorizationService authorizationService;
+    private final AuthoritiesUpdater authoritiesUpdater;
+    private final AaiUserRoleService aaiUserRoleService;
 
     @Autowired
-    AaiUserRoleController(AaiRegistryService aaiRegistryService) {
+    AaiUserRoleController(AaiRegistryService aaiRegistryService,
+                          AuthoritiesUpdater authoritiesUpdater,
+                          AaiUserRoleService aaiUserRoleService) {
         this.aaiRegistryService = aaiRegistryService;
+        this.authoritiesUpdater = authoritiesUpdater;
+        this.aaiUserRoleService = aaiUserRoleService;
     }
 
     private String sendEmail() {
@@ -45,10 +46,10 @@ public class AaiUserRoleController {
     }
 
     /**
-     * Create a new role with the given name and description.
+     * Get the role with the given name and description.
      **/
     @RequestMapping(method = RequestMethod.GET, path = "/role/id/get")
-//    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')") // TODO: Perhaps less roles here
+//    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')")
     public Response getRole(@RequestParam(value = "type", defaultValue = "datasource") String type, @RequestParam("id") String id) {
         int roleId = aaiRegistryService.getCouId(type, id);
         return Response.status(HttpStatus.OK.value()).entity(JsonUtils.createResponse("Role id is: " + roleId).toString()).type(MediaType.APPLICATION_JSON).build();
@@ -58,7 +59,7 @@ public class AaiUserRoleController {
      * Create a new role with the given name and description.
      **/
     @RequestMapping(method = RequestMethod.POST, path = "/createRole")
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')") // TODO: Perhaps less roles here
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
     public Response createRole(@RequestBody Role role) {
         aaiRegistryService.createRole(role);
         return Response.status(HttpStatus.OK.value()).entity(JsonUtils.createResponse("Role has been created").toString()).type(MediaType.APPLICATION_JSON).build();
@@ -69,8 +70,7 @@ public class AaiUserRoleController {
      */
     @ApiOperation(value = "subscribe")
     @RequestMapping(method = RequestMethod.POST, path = "/subscribe/{type}/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN') or (hasRole(@Converter.convertRepoIdToRoleId(#repository.id)) or hasRole(@Converter.convertRepoIdToRoleId(returnObject.id)))")
-    // TODO: Perhaps less roles here
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')")
     public Response subscribe(@PathVariable("type") String type, @PathVariable("id") String id) {
         Integer coPersonId = aaiRegistryService.getCoPersonIdByIdentifier();
         if (coPersonId == null) {
@@ -80,12 +80,10 @@ public class AaiUserRoleController {
         if (couId != null) {
             Integer role = aaiRegistryService.getRoleId(coPersonId, couId);
             aaiRegistryService.assignMemberRole(coPersonId, couId, role);
-            // TODO: Antonis K. This should be uncommented to make a role DATASOURCE.OP... for every new repo
-//            authoritiesUpdater.update(sendEmail(), old -> {
-//                HashSet<SimpleGrantedAuthority> authorities = new HashSet<>((Collection<? extends SimpleGrantedAuthority>) old);
-//                authorities.add(new SimpleGrantedAuthority(authorizationService.member(type, id)));
-//                return authorities;
-//            });
+
+            // Add role to current user authorities
+            authoritiesUpdater.addRole(aaiUserRoleService.convertRepoIdToAuthority(id));
+
             return Response.status(HttpStatus.OK.value()).entity(JsonUtils.createResponse("Role has been assigned").toString()).type(MediaType.APPLICATION_JSON).build();
         } else {
             return Response.status(HttpStatus.NOT_FOUND.value()).entity(JsonUtils.createResponse("Role has not been found").toString()).type(MediaType.APPLICATION_JSON).build();
@@ -98,7 +96,7 @@ public class AaiUserRoleController {
      */
     @ApiOperation(value = "Remove role from member")
     @RequestMapping(method = RequestMethod.DELETE, path = "/{type}/{id}/member/{email}")
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')") // TODO: Perhaps less roles here
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')") // FIXME: ??
     public Response removeMemberRole(@PathVariable("type") String type, @PathVariable("id") String
             id, @PathVariable("email") String email) {
         Integer coPersonId = aaiRegistryService.getCoPersonIdByEmail(email);
@@ -110,12 +108,10 @@ public class AaiUserRoleController {
             }
             if (couId != null && role != null) {
                 aaiRegistryService.removeMemberRole(coPersonId, couId, role);
-                // TODO: Antonis K. This should be uncommented to make a role DATASOURCE.OP... for every new repo
-//                authoritiesUpdater.update(email, old -> {
-//                    HashSet<SimpleGrantedAuthority> authorities = new HashSet<>((Collection<? extends SimpleGrantedAuthority>) old);
-//                    authorities.remove(new SimpleGrantedAuthority(authorizationService.member(type, id)));
-//                    return authorities;
-//                });
+
+                // Remove role from current user authorities
+                authoritiesUpdater.removeRole(aaiUserRoleService.convertRepoIdToAuthority(id));
+
                 return Response.status(HttpStatus.OK.value()).entity(JsonUtils.createResponse("Role has been removed").toString()).type(MediaType.APPLICATION_JSON).build();
             } else {
                 return Response.status(HttpStatus.NOT_FOUND.value()).entity(JsonUtils.createResponse("Role has not been found").toString()).type(MediaType.APPLICATION_JSON).build();
@@ -130,7 +126,7 @@ public class AaiUserRoleController {
      * Subscribe to role-repo by his email
      */
     @RequestMapping(method = RequestMethod.POST, path = "/subscribe/repo-role/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')") // TODO: Perhaps less roles here
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN') or @aaiUserRoleService.isMemberOf(#id)")
     public Response subscribeRoleByEmail(@PathVariable("id") String id, @RequestParam("email") String email) {
         Integer coPersonId = aaiRegistryService.getCoPersonIdByEmail(email);
         if (coPersonId != null) {
@@ -138,12 +134,10 @@ public class AaiUserRoleController {
             if (couId != null) {
                 Integer role = aaiRegistryService.getRoleId(coPersonId, couId);
                 aaiRegistryService.assignMemberRole(coPersonId, couId, role);
-                // TODO: Antonis K. This should be uncommented to make a role DATASOURCE.OP... for every new repo
-//                    authoritiesUpdater.update(sendEmail(), old -> {
-//                        HashSet<SimpleGrantedAuthority> authorities = new HashSet<>((Collection<? extends SimpleGrantedAuthority>) old);
-//                        authorities.add(new SimpleGrantedAuthority(authorizationService.member("datasource", id)));
-//                        return authorities;
-//                    });
+
+                // Add role to current user authorities
+                authoritiesUpdater.addRole(aaiUserRoleService.convertRepoIdToAuthority(id));
+
                 return Response.status(HttpStatus.OK.value()).entity(JsonUtils.createResponse("Role has been assigned").toString()).type(MediaType.APPLICATION_JSON).build();
             } else {
                 return Response.status(HttpStatus.NOT_FOUND.value()).entity(JsonUtils.createResponse("Role has not been found").toString()).type(MediaType.APPLICATION_JSON).build();
@@ -160,7 +154,7 @@ public class AaiUserRoleController {
      * Get all the users that have the role that is associated with repoId
      */
     @RequestMapping(method = RequestMethod.GET, path = "/repo/{id}/all-users")
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')") // TODO: Perhaps less roles here
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')") // FIXME: ??
     public ResponseEntity<List<String>> getAllUsersOfARepo(@PathVariable("id") String id) {
 
         List<String> userList = new ArrayList<>();
@@ -181,7 +175,7 @@ public class AaiUserRoleController {
     /////////////////////////////////////////////////////////////////////////////////////////////
 
     @RequestMapping(method = RequestMethod.GET, path = "/users/couid/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')")
     public ResponseEntity<String> getUsersByCouId(@PathVariable("id") Integer id) {
 //        calls.getUserByCoId()
         return ResponseEntity.ok(aaiRegistryService.getUsersByCouId(id).toString());
@@ -189,7 +183,7 @@ public class AaiUserRoleController {
 
 
     @RequestMapping(method = RequestMethod.GET, path = "/user/roles")
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN') or hasRole('ROLE_USER') and authentication.userInfo.email==#email")
     public ResponseEntity<List<String>> getRolesByEmail(@RequestParam("email") String email) {
         int coPersonId = aaiRegistryService.getCoPersonIdByEmail(email);
         List<String> list = new ArrayList<>();

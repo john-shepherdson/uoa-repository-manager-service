@@ -1,8 +1,9 @@
 package eu.dnetlib.repo.manager.service.security;
 
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-public interface AaiUserRoleService {
+public interface RoleMappingService {
 
     /**
      * @param fullName
@@ -12,10 +13,28 @@ public interface AaiUserRoleService {
     String getRepoNameWithoutType(String fullName, String prefix);
 
     /**
+     * @param roleId Role Id
+     * @return Converts {@param roleId} to a repo Id.
+     */
+    String getRepoIdByRoleId(String roleId);
+
+    /**
      * @param repoId Repository Id
      * @return Converts {@param repoId} to a role Id.
      */
     String getRoleIdByRepoId(String repoId);
+
+    /**
+     * @param authorityId Authority Id
+     * @return Converts {@param authorityId} to repo Id.
+     */
+    String convertAuthorityIdToRepoId(String authorityId);
+
+    /**
+     * @param authority Granted authority
+     * @return Converts {@param authority} to repo Id.
+     */
+    String convertAuthorityToRepoId(GrantedAuthority authority);
 
     /**
      * @param repoId Repository Id
@@ -36,11 +55,5 @@ public interface AaiUserRoleService {
      * // TODO: remove role encoding and perform url decoding when mapping authorities. (Must be performed in all OpenAIRE projects because of Redis)
      */
     SimpleGrantedAuthority convertRepoIdToAuthority(String repoId);
-
-    /**
-     * @param repoId Repository Id to check.
-     * @return Checks if a user is a member of a repository or not.
-     */
-    boolean isMemberOf(String repoId);
 
 }

@@ -13,7 +13,7 @@ import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
-import eu.dnetlib.repo.manager.service.security.AaiUserRoleService;
+import eu.dnetlib.repo.manager.service.security.RoleMappingService;
 import eu.dnetlib.repo.manager.service.security.AuthoritiesUpdater;
 import eu.dnetlib.repo.manager.utils.Converter;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
@@ -30,7 +30,6 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -51,7 +50,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
     private static final Logger LOGGER = Logger.getLogger(RepositoryServiceImpl.class);
 
-    private final AaiUserRoleService aaiUserRoleService;
+    private final RoleMappingService roleMappingService;
     private final AaiRegistryService registryCalls;
     private final AuthoritiesUpdater authoritiesUpdater;
     private final RestTemplate restTemplate;
@@ -85,14 +84,15 @@ public class RepositoryServiceImpl implements RepositoryService {
     private HttpHeaders httpHeaders;
 
     @Autowired
-    public RepositoryServiceImpl(AaiUserRoleService aaiUserRoleService,
+    public RepositoryServiceImpl(RoleMappingService roleMappingService,
                                  AaiRegistryService registryCalls,
                                  AuthoritiesUpdater authoritiesUpdater,
-                                 VocabularyLoader vocabularyLoader, EmailUtils emailUtils,
+                                 VocabularyLoader vocabularyLoader,
                                  RestTemplate restTemplate,
+                                 @Lazy EmailUtils emailUtils,
                                  @Lazy ValidatorService validatorService,
                                  @Lazy PiWikService piWikService) {
-        this.aaiUserRoleService = aaiUserRoleService;
+        this.roleMappingService = roleMappingService;
         this.registryCalls = registryCalls;
         this.authoritiesUpdater = authoritiesUpdater;
         this.vocabularyLoader = vocabularyLoader;
@@ -514,7 +514,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         // TODO: move the following code elsewhere (creation and assignment of role to user) ??
         // Create new role
-        String newRoleName = aaiUserRoleService.getRoleIdByRepoId(repository.getId());
+        String newRoleName = roleMappingService.getRoleIdByRepoId(repository.getId());
         Role newRole = new Role(newRoleName, repository.getOfficialName());
         Integer couId = null;
         try {
@@ -537,7 +537,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                 registryCalls.assignMemberRole(coPersonId, couId, role);
 
                 // Add role to current user authorities
-                authoritiesUpdater.addRole(aaiUserRoleService.convertRepoIdToAuthority(repository.getId()));
+                authoritiesUpdater.addRole(roleMappingService.convertRepoIdToAuthority(repository.getId()));
             } catch (Exception e) {
                 LOGGER.debug("Exception on assign role to user during add repository", e);
                 throw e;
@@ -686,9 +686,14 @@ public class RepositoryServiceImpl implements RepositoryService {
         this.updateCompliance(repoId, repositoryInterface.getId(), repositoryInterface.getCompliance());
         this.updateValidationSet(repoId, repositoryInterface.getId(), repositoryInterface.getAccessSet());
 
-        Repository e = this.getRepositoryById(repoId);
-        emailUtils.sendAdminUpdateInterfaceEmail(e, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
-        emailUtils.sendUserUpdateInterfaceEmail(e, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+        Repository repository = this.getRepositoryById(repoId);
+        try {
+            emailUtils.sendAdminUpdateInterfaceEmail(repository, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+            emailUtils.sendUserUpdateInterfaceEmail(repository, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+        } catch (Exception e) {
+            LOGGER.warn("Could not send emails", e);
+        }
+
         submitInterfaceValidation(getRepositoryById(repoId), registeredBy, repositoryInterface, true);
 
         return repositoryInterface;

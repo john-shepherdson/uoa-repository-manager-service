@@ -33,11 +33,9 @@ public class EmailUtilsImpl implements EmailUtils {
     private boolean override = false, logonly = false;
     private String overrideEmail = null, from = null;
 
-    @Autowired
-    private MailLibrary mailLibrary;
-
-    @Autowired
-    private CascadingPropertyLoader pLoader;
+    private final MailLibrary mailLibrary;
+    private final CascadingPropertyLoader pLoader;
+    private final RepositoryService repositoryService;
 
     @Value("${services.repo-manager.baseUrl}")
     private String baseUrl;
@@ -55,7 +53,12 @@ public class EmailUtilsImpl implements EmailUtils {
     private String valBaseUrl;
 
     @Autowired
-    private RepositoryService repositoryService;
+    EmailUtilsImpl(MailLibrary mailLibrary, CascadingPropertyLoader pLoader,
+                   RepositoryService repositoryService) {
+        this.mailLibrary = mailLibrary;
+        this.pLoader = pLoader;
+        this.repositoryService = repositoryService;
+    }
 
 
     @PostConstruct

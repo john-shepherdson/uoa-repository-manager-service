@@ -2,16 +2,16 @@ package eu.dnetlib.repo.manager.service.security;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
 
-@Service("aaiUserRoleService")
-public class AaiUserRoleServiceImpl implements AaiUserRoleService {
+@Service("roleMappingService")
+public class AaiRoleMappingService implements RoleMappingService {
 
-    private static final Logger logger = Logger.getLogger(AaiUserRoleServiceImpl.class);
+    private static final Logger logger = Logger.getLogger(AaiRoleMappingService.class);
 
     @Value("${registry.production:true}")
     private boolean production;
@@ -30,6 +30,11 @@ public class AaiUserRoleServiceImpl implements AaiUserRoleService {
     }
 
     @Override
+    public String getRepoIdByRoleId(String roleId) {
+        return roleId.replaceFirst(".*datasource\\.", "").replace("$", ":");
+    }
+
+    @Override
     public String getRoleIdByRepoId(String repoId) {
         String roleId = "";
         String prefix = production ? null : "beta." + "datasource";
@@ -40,6 +45,23 @@ public class AaiUserRoleServiceImpl implements AaiUserRoleService {
             return null;
         }
 
+    }
+
+    @Override
+    public String convertAuthorityIdToRepoId(String authorityId) {
+        String repo = "";
+        if (authorityId != null) {
+            repo = authorityId
+                    .replaceFirst(".*datasource\\.", "")
+                    .replace("$", ":")
+                    .toLowerCase();
+        }
+        return repo;
+    }
+
+    @Override
+    public String convertAuthorityToRepoId(GrantedAuthority authority) {
+        return convertAuthorityIdToRepoId(authority.toString());
     }
 
     @Override
@@ -64,13 +86,5 @@ public class AaiUserRoleServiceImpl implements AaiUserRoleService {
     public SimpleGrantedAuthority convertRepoIdToAuthority(String repoId) {
         String role = convertRepoIdToEncodedAuthorityId(repoId);
         return new SimpleGrantedAuthority(role);
-    }
-
-
-    @Override
-    public boolean isMemberOf(String repoId) {
-        String repoRole = convertRepoIdToEncodedAuthorityId(repoId);
-        return SecurityContextHolder.getContext().getAuthentication().getAuthorities()
-                .parallelStream().anyMatch(authority -> authority.toString().equals(repoRole));
     }
 }

@@ -84,7 +84,7 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
         accessToken.setPath("/");
 
 
-        Cookie openAIREUser = new Cookie("openAIREUser", new Gson().toJson(userInfo));
+        Cookie openAIREUser = new Cookie("openAIREUser", URLEncoder.encode(new Gson().toJson(userInfo), "UTF-8"));
         openAIREUser.setMaxAge(accessToken.getMaxAge());
         openAIREUser.setPath("/");
         if (aai_mode.equalsIgnoreCase("production") || aai_mode.equalsIgnoreCase("beta"))

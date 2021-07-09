@@ -3,6 +3,7 @@ package eu.dnetlib.repo.manager.service.aai.registry;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import eu.dnetlib.repo.manager.domain.dto.Role;
+import eu.dnetlib.repo.manager.domain.dto.User;
 
 import java.util.List;
 import java.util.Map;
@@ -247,4 +248,7 @@ public interface AaiRegistryService {
      * @return
      */
     Map<Integer, String> getCouNames(List<Integer> couIds);
+
+    // TODO: add description
+    List<User> getUsers(Integer couId);
 }

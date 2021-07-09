@@ -26,61 +26,69 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
     @Autowired
     FindByIndexNameSessionRepository sessions;
 
-    public void update(String id, Collection<? extends GrantedAuthority> authorities) {
+    public void update(String email, Collection<? extends GrantedAuthority> authorities) {
         if (sessions != null) {
             Map<String, ExpiringSession> map = sessions.
-                    findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, id);
-            logger.debug(map.values().toArray().length);
-            for (ExpiringSession session : map.values()) {
-                logger.debug(session.getId());
-                if (!session.isExpired()) {
-                    SecurityContext securityContext = session.getAttribute(SPRING_SECURITY_CONTEXT_KEY);
-                    Authentication authentication = securityContext.getAuthentication();
-                    if (authentication instanceof OIDCAuthenticationToken) {
-                        OIDCAuthenticationToken authOIDC = (OIDCAuthenticationToken) authentication;
-                        logger.debug(authorities);
-                        securityContext.setAuthentication(new OIDCAuthenticationToken(authOIDC.getSub(), authOIDC.getIssuer(),
-                                authOIDC.getUserInfo(), authorities, authOIDC.getIdToken(),
-                                authOIDC.getAccessTokenValue(), authOIDC.getRefreshTokenValue()));
-                        logger.debug("Update authorities");
-                        session.setAttribute(SPRING_SECURITY_CONTEXT_KEY, securityContext);
-                        sessions.save(session);
+                    findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, email);
+            if (map != null) {
+                logger.debug(map.values().toArray().length);
+                for (ExpiringSession session : map.values()) {
+                    logger.debug(session.getId());
+                    if (!session.isExpired()) {
+                        SecurityContext securityContext = session.getAttribute(SPRING_SECURITY_CONTEXT_KEY);
+                        Authentication authentication = securityContext.getAuthentication();
+                        if (authentication instanceof OIDCAuthenticationToken) {
+                            OIDCAuthenticationToken authOIDC = (OIDCAuthenticationToken) authentication;
+                            logger.debug(authorities);
+                            securityContext.setAuthentication(new OIDCAuthenticationToken(authOIDC.getSub(), authOIDC.getIssuer(),
+                                    authOIDC.getUserInfo(), authorities, authOIDC.getIdToken(),
+                                    authOIDC.getAccessTokenValue(), authOIDC.getRefreshTokenValue()));
+                            logger.debug("Update authorities");
+                            session.setAttribute(SPRING_SECURITY_CONTEXT_KEY, securityContext);
+                            sessions.save(session);
+                        }
                     }
                 }
             }
         }
     }
 
-    public void update(String id, Update update) {
+    public void update(String email, Update update) {
         Collection<? extends GrantedAuthority> authorities = update.authorities(SecurityContextHolder.getContext().getAuthentication().getAuthorities());
-        this.update(id, authorities);
+        this.update(email, authorities);
+    }
+
+    public void addRole(String email, GrantedAuthority role) {
+        this.update(email, old -> {
+            HashSet<GrantedAuthority> authorities = new HashSet<>(old);
+            authorities.add(role);
+            return authorities;
+        });
     }
 
     public void addRole(GrantedAuthority role) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof OIDCAuthenticationToken) {
             OIDCAuthenticationToken oidcAuth = (OIDCAuthenticationToken) auth;
-            this.update(oidcAuth.getUserInfo().getEmail(), old -> {
-                HashSet<GrantedAuthority> authorities = new HashSet<>(old);
-                authorities.add(role);
-                return authorities;
-            });
+            this.addRole(oidcAuth.getUserInfo().getEmail(), role);
         } else {
             throw new UnauthorizedClientException("User auth is not instance of OIDCAuthenticationToken");
         }
+    }
+
+    public void removeRole(String email, GrantedAuthority role) {
+        this.update(email, old -> {
+            HashSet<GrantedAuthority> authorities = new HashSet<>(old);
+            authorities.remove(role);
+            return authorities;
+        });
     }
 
     public void removeRole(GrantedAuthority role) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof OIDCAuthenticationToken) {
             OIDCAuthenticationToken oidcAuth = (OIDCAuthenticationToken) auth;
-            this.update(oidcAuth.getUserInfo().getEmail(), old -> {
-                HashSet<GrantedAuthority> authorities = new HashSet<>(old);
-                authorities.remove(role);
-                return authorities;
-            });
-        } else {
-            throw new UnauthorizedClientException("User auth is not instance of OIDCAuthenticationToken");
+            this.removeRole(oidcAuth.getUserInfo().getEmail(), role);
         }
     }
 

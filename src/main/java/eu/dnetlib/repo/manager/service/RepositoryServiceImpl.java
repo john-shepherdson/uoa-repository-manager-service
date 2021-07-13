@@ -13,8 +13,9 @@ import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
-import eu.dnetlib.repo.manager.service.security.RoleMappingService;
 import eu.dnetlib.repo.manager.service.security.AuthoritiesUpdater;
+import eu.dnetlib.repo.manager.service.security.AuthorizationService;
+import eu.dnetlib.repo.manager.service.security.RoleMappingService;
 import eu.dnetlib.repo.manager.utils.Converter;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -50,6 +51,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
     private static final Logger LOGGER = Logger.getLogger(RepositoryServiceImpl.class);
 
+    private final AuthorizationService authorizationService;
     private final RoleMappingService roleMappingService;
     private final AaiRegistryService registryCalls;
     private final AuthoritiesUpdater authoritiesUpdater;
@@ -84,7 +86,8 @@ public class RepositoryServiceImpl implements RepositoryService {
     private HttpHeaders httpHeaders;
 
     @Autowired
-    public RepositoryServiceImpl(RoleMappingService roleMappingService,
+    public RepositoryServiceImpl(AuthorizationService authorizationService,
+                                 RoleMappingService roleMappingService,
                                  AaiRegistryService registryCalls,
                                  AuthoritiesUpdater authoritiesUpdater,
                                  VocabularyLoader vocabularyLoader,
@@ -92,6 +95,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                                  @Lazy EmailUtils emailUtils,
                                  @Lazy ValidatorService validatorService,
                                  @Lazy PiWikService piWikService) {
+        this.authorizationService = authorizationService;
         this.roleMappingService = roleMappingService;
         this.registryCalls = registryCalls;
         this.authoritiesUpdater = authoritiesUpdater;
@@ -102,7 +106,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         this.restTemplate = restTemplate;
     }
 
-    private String sendEmail() {
+    private String getAuthenticatedUserEmail() {
         OIDCAuthenticationToken authenticationToken = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
         return authenticationToken.getUserInfo().getEmail();
     }
@@ -152,6 +156,83 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .fromHttpUrl(baseAddress + "/ds/countries")
                 .build().encode();
         return restTemplate.getForObject(uriComponents.toUri(), Country[].class);
+    }
+    
+    // FIXME: with the new roles of the users the "requestFilter.setRegisteredby(userEmail)" can no longer be used
+    //  and the "requestFilter.setId(repoId)" should return only one result at a time, thus,
+    //  another way for paging must be implemented.
+    @Override
+    public List<Repository> getRepositories(List<String> ids) throws JSONException {
+        return getRepositories(ids, 0, 10);
+    }
+
+    // FIXME: with the new roles of the users the "requestFilter.setRegisteredby(userEmail)" can no longer be used
+    //  and the "requestFilter.setId(repoId)" should return only one result at a time, thus,
+    //  another way for paging must be implemented.
+    @Override
+    public List<Repository> getRepositories(List<String> ids, int page, int size) throws JSONException {
+        List<Repository> repos = new ArrayList<>();
+        LOGGER.debug("Retreiving repositories with ids : " + String.join(", ", ids));
+        UriComponents uriComponents = searchDatasource(Integer.toString(Math.abs(page)), Integer.toString(Math.abs(size)));
+        RequestFilter requestFilter = new RequestFilter();
+
+        try {
+            for (String repoId : ids) {
+                requestFilter.setId(repoId);
+                String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
+
+                repos.addAll(Converter.jsonToRepositoryList(new JSONObject(rs)));
+            }
+        } catch (JSONException e) {
+            LOGGER.debug("Exception on getRepositoriesOfUser", e);
+            emailUtils.reportException(e);
+            throw e;
+        }
+
+        for (Repository r : repos)
+            r.setPiwikInfo(piWikService.getPiwikSiteForRepo(r.getId()));
+        return repos;
+    }
+
+    // FIXME: with the new roles of the users the "requestFilter.setRegisteredby(userEmail)" can no longer be used
+    //  and the "requestFilter.setId(repoId)" should return only one result at a time, thus,
+    //  another way for paging must be implemented.
+    @Override
+    public List<RepositorySnippet> getRepositoriesSnippets(List<String> ids) throws Exception {
+        return getRepositoriesSnippets(ids, 0, 10);
+    }
+
+    // FIXME: with the new roles of the users the "requestFilter.setRegisteredby(userEmail)" can no longer be used
+    //  and the "requestFilter.setId(repoId)" should return only one result at a time, thus,
+    //  another way for paging must be implemented.
+    @Override
+    public List<RepositorySnippet> getRepositoriesSnippets(List<String> ids, int page, int size) throws Exception {
+        List<RepositorySnippet> resultSet = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
+
+        // here page should be 0
+        UriComponents uriComponents = searchSnipperDatasource(Integer.toString(Math.abs(page)), Integer.toString(Math.abs(size)));
+        RequestFilter requestFilter = new RequestFilter();
+
+        try {
+            for (String repoId : ids) {
+                requestFilter.setId(repoId);
+
+                String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
+                JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
+                resultSet.addAll(mapper.readValue(String.valueOf(jsonArray),
+                        mapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class)));
+            }
+        } catch (Exception e) {
+            LOGGER.debug("Exception on getRepositoriesSnippetOfUser", e);
+            throw e;
+        }
+
+        LOGGER.debug("resultSet:" + resultSet);
+        resultSet.parallelStream().forEach(repositorySnippet -> {
+            repositorySnippet.setPiwikInfo(piWikService.getPiwikSiteForRepo(repositorySnippet.getId()));
+        });
+        return resultSet;
     }
 
 
@@ -255,68 +336,30 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public List<Repository> getRepositoriesOfUser(String userEmail,
-                                                  String page,
-                                                  String size) throws JSONException {
-
-        LOGGER.debug("Retreiving repositories of user : " + userEmail);
-        UriComponents uriComponents = searchDatasource(page, size);
-        RequestFilter requestFilter = new RequestFilter();
-//        requestFilter.setRegisteredby(userEmail);
-
-        List<String> repoIds = getRepoIdsFromUserRoles(userEmail);
-        List<Repository> repos = new ArrayList<>();
-
-        try {
-            for (String repoId : repoIds) {
-                requestFilter.setId(repoId);
-                String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
-
-                repos.addAll(Converter.jsonToRepositoryList(new JSONObject(rs)));
-            }
-        } catch (Exception e) {
-            LOGGER.debug("Exception on getRepositoriesOfUser", e);
-            emailUtils.reportException(e);
-            throw e;
-        }
-
-        for (Repository r : repos)
-            r.setPiwikInfo(piWikService.getPiwikSiteForRepo(r.getId()));
-        return repos;
+    public List<Repository> getRepositoriesOfUser(String page, String size) throws JSONException {
+        String userEmail = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail();
+        LOGGER.debug("Retreiving repositories of authenticated user : " + userEmail);
+        Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles());
+        return getRepositories(new ArrayList<>(repoIds));
     }
 
     @Override
-    public List<RepositorySnippet> getRepositoriesSnippetOfUser(String userEmail, String page, String size) throws IOException, JSONException {
+    public List<Repository> getRepositoriesOfUser(String userEmail, String page, String size) throws JSONException {
+        LOGGER.debug("Retreiving repositories of authenticated user : " + userEmail);
+        Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles(userEmail));
+        return getRepositories(new ArrayList<>(repoIds));
+    }
 
-        // TODO: Step 3 - For each repo from the previous step call findByRepositoryId piwik_site to get the full info of repo
-        List<String> repoIds = getRepoIdsFromUserRoles(userEmail);
+    @Override
+    public List<RepositorySnippet> getRepositoriesSnippetOfUser(String page, String size) throws Exception {
+        Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles());
+        return getRepositoriesSnippets(new ArrayList<>(repoIds));
+    }
 
-        List<RepositorySnippet> resultSet = new ArrayList<>();
-        ObjectMapper mapper = new ObjectMapper();
-
-        // here page should be 0
-        UriComponents uriComponents = searchSnipperDatasource(page, size);
-        RequestFilter requestFilter = new RequestFilter();
-
-        try {
-            for (String repoId : repoIds) {
-                requestFilter.setId(repoId);
-
-                String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
-                JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
-                resultSet.addAll(mapper.readValue(String.valueOf(jsonArray),
-                        mapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class)));
-            }
-        } catch (Exception e) {
-            LOGGER.debug("Exception on getRepositoriesSnippetOfUser", e);
-            throw e;
-        }
-
-        LOGGER.debug("resultSet:" + resultSet);
-        resultSet.parallelStream().forEach(repositorySnippet -> {
-            repositorySnippet.setPiwikInfo(piWikService.getPiwikSiteForRepo(repositorySnippet.getId()));
-        });
-        return resultSet;
+    @Override
+    public List<RepositorySnippet> getRepositoriesSnippetOfUser(String userEmail, String page, String size) throws Exception {
+        Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles(userEmail));
+        return getRepositoriesSnippets(new ArrayList<>(repoIds));
     }
 
     @Override

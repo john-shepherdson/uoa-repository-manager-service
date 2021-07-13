@@ -16,13 +16,25 @@ public interface RepositoryService {
 
     Country[] getCountries() ;
 
+    List<Repository> getRepositories(List<String> ids) throws JSONException;
+
+    List<Repository> getRepositories(List<String> ids, int page, int size) throws JSONException;
+
+    List<RepositorySnippet> getRepositoriesSnippets(List<String> ids) throws Exception;
+
+    List<RepositorySnippet> getRepositoriesSnippets(List<String> ids, int page, int size) throws Exception;
+
     List<RepositorySnippet> getRepositoriesByCountry(String country, String mode, Boolean managed) throws JSONException, IOException;
+
+    List<Repository> getRepositoriesOfUser(String page, String size) throws JSONException, IOException;
 
     List<Repository> getRepositoriesOfUser(String userEmail,
                                            String page,
                                            String size) throws JSONException, IOException;
 
-    List<RepositorySnippet> getRepositoriesSnippetOfUser(String userEmail, String page, String size) throws IOException, JSONException;
+    List<RepositorySnippet> getRepositoriesSnippetOfUser(String page, String size) throws Exception;
+
+    List<RepositorySnippet> getRepositoriesSnippetOfUser(String userEmail, String page, String size) throws Exception;
 
     RepositorySnippet getRepositorySnippetById(String id) throws JSONException, ResourceNotFoundException;
     Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException;

@@ -92,7 +92,7 @@ public class BrokerServiceImpl implements BrokerService {
 //            if (Boolean.parseBoolean(includeByOthers)) {
 //                ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
 //            }
-        } catch (BrokerException | IOException e) {
+        } catch (Exception e) {
             LOGGER.debug("Exception on getDatasourcesOfUser" , e);
             emailUtils.reportException(e);
         }

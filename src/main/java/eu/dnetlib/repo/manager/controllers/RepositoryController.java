@@ -66,8 +66,8 @@ public class RepositoryController {
     @PreAuthorize("hasAuthority('REGISTERED_USER')")
     public List<RepositorySnippet> getRepositoriesSnippetOfUser(
             @PathVariable("page") String page,
-            @PathVariable("size") String size) throws JSONException, IOException {
-        return repositoryService.getRepositoriesSnippetOfUser(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail(), page, size);
+            @PathVariable("size") String size) throws Exception {
+        return repositoryService.getRepositoriesSnippetOfUser(page, size);
     }
 
     @RequestMapping(value = "/user/repositories/{page}/{size}", method = RequestMethod.GET,
@@ -77,7 +77,7 @@ public class RepositoryController {
     public List<Repository> getRepositoriesOfUser(
             @PathVariable("page") String page,
             @PathVariable("size") String size) throws JSONException, IOException {
-        return repositoryService.getRepositoriesOfUser(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail(), page, size);
+        return repositoryService.getRepositoriesOfUser(page, size);
     }
 
     @RequestMapping(value = "/searchRegisteredRepositories/{page}/{size}", method = RequestMethod.GET,

@@ -7,6 +7,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
+import java.util.Collection;
+import java.util.stream.Collectors;
 
 @Service("roleMappingService")
 public class AaiRoleMappingService implements RoleMappingService {
@@ -35,6 +37,14 @@ public class AaiRoleMappingService implements RoleMappingService {
     }
 
     @Override
+    public Collection<String> getRepoIdsByRoleIds(Collection<String> roleIds) {
+        return roleIds
+                .stream()
+                .map(this::getRepoIdByRoleId)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public String getRoleIdByRepoId(String repoId) {
         String roleId = "";
         String prefix = production ? null : "beta." + "datasource";
@@ -45,6 +55,14 @@ public class AaiRoleMappingService implements RoleMappingService {
             return null;
         }
 
+    }
+
+    @Override
+    public Collection<String> getRoleIdsByRepoIds(Collection<String> repoIds) {
+        return repoIds
+                .stream()
+                .map(this::getRoleIdByRepoId)
+                .collect(Collectors.toList());
     }
 
     @Override

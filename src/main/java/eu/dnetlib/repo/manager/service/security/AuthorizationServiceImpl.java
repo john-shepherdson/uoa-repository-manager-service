@@ -5,11 +5,14 @@ import com.google.gson.JsonElement;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
+import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.mitre.openid.connect.model.UserInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 @Service("authorizationService")
@@ -115,6 +118,32 @@ public class AuthorizationServiceImpl implements AuthorizationService {
         } else {
             throw new ResourceNotFoundException("Cannot find coPersonId for user with email: " + email);
         }
+    }
+
+    @Override
+    public Collection<String> getUserRoles() {
+        List<String> roles;
+        JsonArray entitlements;
+        UserInfo userInfo = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo();
+        if (userInfo.getSource().getAsJsonArray("edu_person_entitlements") != null) {
+            entitlements = userInfo.getSource().getAsJsonArray("edu_person_entitlements");
+        } else if (userInfo.getSource().getAsJsonArray("eduperson_entitlement") != null) {
+            entitlements = userInfo.getSource().getAsJsonArray("eduperson_entitlement");
+        } else {
+            entitlements = new JsonArray();
+        }
+        roles = AuthoritiesMapper.entitlementRoles(entitlements);
+        return roles;
+    }
+
+    @Override
+    public Collection<String> getUserRoles(String email) {
+        int coPersonId = aaiRegistryService.getCoPersonIdByEmail(email);
+        List<Integer> list = new ArrayList<>();
+        for (JsonElement element : aaiRegistryService.getRolesWithStatus(coPersonId, AaiRegistryService.RoleStatus.ACTIVE)) {
+            list.add(element.getAsJsonObject().get("CouId").getAsInt());
+        }
+        return aaiRegistryService.getCouNames(list).values();
     }
 
 }

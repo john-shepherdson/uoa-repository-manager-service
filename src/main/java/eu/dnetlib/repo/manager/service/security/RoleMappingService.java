@@ -3,6 +3,8 @@ package eu.dnetlib.repo.manager.service.security;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.util.Collection;
+
 public interface RoleMappingService {
 
     /**
@@ -19,10 +21,23 @@ public interface RoleMappingService {
     String getRepoIdByRoleId(String roleId);
 
     /**
+     *
+     * @param roleIds Collection of roles
+     * @return Converts {@param roleIds} to a repo Ids.
+     */
+    Collection<String> getRepoIdsByRoleIds(Collection<String> roleIds);
+
+    /**
      * @param repoId Repository Id
      * @return Converts {@param repoId} to a role Id.
      */
     String getRoleIdByRepoId(String repoId);
+
+    /**
+     * @param repoIds Collection of Repository Ids
+     * @return Converts {@param repoIds} to role Ids.
+     */
+    Collection<String> getRoleIdsByRepoIds(Collection<String> repoIds);
 
     /**
      * @param authorityId Authority Id

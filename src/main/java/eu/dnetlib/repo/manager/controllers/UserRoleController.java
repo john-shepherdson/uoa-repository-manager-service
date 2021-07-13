@@ -1,29 +1,22 @@
 package eu.dnetlib.repo.manager.controllers;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
-import eu.dnetlib.repo.manager.service.security.RoleMappingService;
-import eu.dnetlib.repo.manager.service.security.AuthoritiesMapper;
 import eu.dnetlib.repo.manager.service.security.AuthoritiesUpdater;
+import eu.dnetlib.repo.manager.service.security.AuthorizationService;
+import eu.dnetlib.repo.manager.service.security.RoleMappingService;
 import eu.dnetlib.repo.manager.utils.JsonUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
-import org.mitre.openid.connect.model.UserInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 
 @RestController
 @RequestMapping(value = "/role-management")
@@ -33,14 +26,17 @@ public class UserRoleController {
     private final AaiRegistryService aaiRegistryService;
     private final AuthoritiesUpdater authoritiesUpdater;
     private final RoleMappingService roleMappingService;
+    private final AuthorizationService authorizationService;
 
     @Autowired
     UserRoleController(AaiRegistryService aaiRegistryService,
                        AuthoritiesUpdater authoritiesUpdater,
-                       RoleMappingService roleMappingService) {
+                       RoleMappingService roleMappingService,
+                       AuthorizationService authorizationService) {
         this.aaiRegistryService = aaiRegistryService;
         this.authoritiesUpdater = authoritiesUpdater;
         this.roleMappingService = roleMappingService;
+        this.authorizationService = authorizationService;
     }
 
     /**
@@ -101,30 +97,14 @@ public class UserRoleController {
     @RequestMapping(method = RequestMethod.GET, path = "/users/{email}/roles")
     @PreAuthorize("hasAnyAuthority('SUPER_ADMINISTRATOR', 'CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or hasAuthority('REGISTERED_USER') and authentication.userInfo.email==#email")
     public ResponseEntity<Collection<String>> getRolesByEmail(@PathVariable("email") String email) {
-        int coPersonId = aaiRegistryService.getCoPersonIdByEmail(email);
-        List<Integer> list = new ArrayList<>();
-        for (JsonElement element : aaiRegistryService.getRolesWithStatus(coPersonId, AaiRegistryService.RoleStatus.ACTIVE)) {
-            list.add(element.getAsJsonObject().get("CouId").getAsInt());
-        }
-        return ResponseEntity.ok(aaiRegistryService.getCouNames(list).values());
+        return ResponseEntity.ok(authorizationService.getUserRoles(email));
     }
 
 
     @RequestMapping(method = RequestMethod.GET, path = "/user/roles/my")
     @PreAuthorize("hasAuthority('REGISTERED_USER')")
     public ResponseEntity<Collection<String>> getRoleNames() {
-        List<String> roles;
-        JsonArray entitlements = null;
-        UserInfo userInfo = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo();
-        if (userInfo.getSource().getAsJsonArray("edu_person_entitlements") != null) {
-            entitlements = userInfo.getSource().getAsJsonArray("edu_person_entitlements");
-        } else if (userInfo.getSource().getAsJsonArray("eduperson_entitlement") != null) {
-            entitlements = userInfo.getSource().getAsJsonArray("eduperson_entitlement");
-        } else {
-            return ResponseEntity.ok(null);
-        }
-        roles = AuthoritiesMapper.entitlementRoles(entitlements);
-        return ResponseEntity.ok(roles);
+        return ResponseEntity.ok(authorizationService.getUserRoles());
     }
 
 }

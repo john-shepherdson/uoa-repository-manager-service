@@ -3,6 +3,7 @@ package eu.dnetlib.repo.manager.service.security;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface AuthorizationService {
@@ -48,4 +49,11 @@ public interface AuthorizationService {
      * @throws ResourceNotFoundException
      */
     boolean removeAdmin(String id, String email) throws ResourceNotFoundException;
+
+
+    Collection<String> getUserRoles();
+
+
+    Collection<String> getUserRoles(String email);
+
 }

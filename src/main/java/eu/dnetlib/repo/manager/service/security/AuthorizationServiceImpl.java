@@ -15,9 +15,9 @@ import java.util.List;
 @Service("authorizationService")
 public class AuthorizationServiceImpl implements AuthorizationService {
 
-    public final String ROLE_ADMIN = "ROLE_ADMIN";
-    public final String ROLE_PROVIDE_ADMIN = "ROLE_PROVIDE_ADMIN";
-    public final String ROLE_USER = "ROLE_USER";
+    public static final String SUPER_ADMINISTRATOR = "SUPER_ADMINISTRATOR";
+    public static final String CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR = "CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR";
+    public static final String REGISTERED_USER = "REGISTERED_USER";
 
     private final RoleMappingService roleMappingService;
     private final AaiRegistryService aaiRegistryService;

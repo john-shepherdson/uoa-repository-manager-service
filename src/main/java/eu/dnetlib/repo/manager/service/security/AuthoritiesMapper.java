@@ -21,7 +21,6 @@ public class AuthoritiesMapper {
 
     public static Collection<GrantedAuthority> map(JsonArray entitlements) {
         HashSet<GrantedAuthority> authorities = new HashSet<>();
-        provideRoles(entitlements, authorities);
         entityRoles(entitlements, authorities);
         return authorities;
     }
@@ -68,25 +67,6 @@ public class AuthoritiesMapper {
                     authorities.add(new SimpleGrantedAuthority(sb.toString()));
                 }
             }
-        }
-    }
-
-    // TODO: remove when ROLE_ADMIN and ROLE_PROVIDE_ADMIN are removed from project
-    private static void provideRoles(JsonArray entitlements, Set<GrantedAuthority> authorities) {
-        Map<String, String> userRoles = new HashMap() {{
-            put("urn:geant:openaire.eu:group:Super+Administrator:role=member#aai.openaire.eu", "ROLE_ADMIN");
-            put("urn:geant:openaire.eu:group:Content+Provider+Dashboard+Administrator:role=member#aai.openaire.eu", "ROLE_PROVIDE_ADMIN");
-        }};
-        Map<String, SimpleGrantedAuthority> userRolesMap = new HashMap<>();
-        userRoles.forEach((openaireRole, appRole) -> userRolesMap.put(openaireRole, new SimpleGrantedAuthority(appRole)));
-        authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
-        if (entitlements != null) {
-            entitlements.forEach(role -> {
-                SimpleGrantedAuthority authority = userRolesMap.get(role.getAsString());
-                if (authority != null) {
-                    authorities.add(authority);
-                }
-            });
         }
     }
 

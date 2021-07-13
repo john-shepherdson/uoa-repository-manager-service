@@ -47,7 +47,7 @@ public class UserRoleController {
      * Get the role with the given id.
      **/
     @RequestMapping(method = RequestMethod.GET, path = "/role/{id}")
-//    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')")
+//    @PreAuthorize("hasAnyAuthority('REGISTERED_USER', 'SUPER_ADMINISTRATOR', 'CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR')")
     public Response getRole(@RequestParam(value = "type", defaultValue = "datasource") String type, @PathVariable("id") String id) {
         int roleId = aaiRegistryService.getCouId(type, id);
         return Response.status(HttpStatus.OK.value()).entity(JsonUtils.createResponse("Role id is: " + roleId).toString()).type(MediaType.APPLICATION_JSON).build();
@@ -57,7 +57,7 @@ public class UserRoleController {
      * Create a new role with the given name and description.
      **/
     @RequestMapping(method = RequestMethod.POST, path = "/role")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SUPER_ADMINISTRATOR')")
     public Response createRole(@RequestBody Role role) {
         aaiRegistryService.createRole(role);
         return Response.status(HttpStatus.OK.value()).entity(JsonUtils.createResponse("Role has been created").toString()).type(MediaType.APPLICATION_JSON).build();
@@ -68,7 +68,7 @@ public class UserRoleController {
      */
     @ApiOperation(value = "subscribe")
     @RequestMapping(method = RequestMethod.POST, path = "/subscribe/{type}/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SUPER_ADMINISTRATOR', 'CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR')")
     public Response subscribe(@PathVariable("type") String type, @PathVariable("id") String id) {
         Integer coPersonId = aaiRegistryService.getCoPersonIdByIdentifier();
         if (coPersonId == null) {
@@ -91,7 +91,7 @@ public class UserRoleController {
     /////////////////////////////////////////////////////////////////////////////////////////////
 
     @RequestMapping(method = RequestMethod.GET, path = "/users/couid/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SUPER_ADMINISTRATOR', 'CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR')")
     public ResponseEntity<String> getUsersByCouId(@PathVariable("id") Integer id) {
 //        calls.getUserByCoId()
         return ResponseEntity.ok(aaiRegistryService.getUsersByCouId(id).toString());
@@ -99,12 +99,11 @@ public class UserRoleController {
 
 
     @RequestMapping(method = RequestMethod.GET, path = "/users/{email}/roles")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_PROVIDE_ADMIN') or hasRole('ROLE_USER') and authentication.userInfo.email==#email")
+    @PreAuthorize("hasAnyAuthority('SUPER_ADMINISTRATOR', 'CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or hasAuthority('REGISTERED_USER') and authentication.userInfo.email==#email")
     public ResponseEntity<Collection<String>> getRolesByEmail(@PathVariable("email") String email) {
         int coPersonId = aaiRegistryService.getCoPersonIdByEmail(email);
         List<Integer> list = new ArrayList<>();
-        // FIXME: getRoles returns all roles of user, requested and active
-        for (JsonElement element : aaiRegistryService.getRoles(coPersonId)) {
+        for (JsonElement element : aaiRegistryService.getRolesWithStatus(coPersonId, AaiRegistryService.RoleStatus.ACTIVE)) {
             list.add(element.getAsJsonObject().get("CouId").getAsInt());
         }
         return ResponseEntity.ok(aaiRegistryService.getCouNames(list).values());
@@ -112,7 +111,7 @@ public class UserRoleController {
 
 
     @RequestMapping(method = RequestMethod.GET, path = "/user/roles/my")
-    @PreAuthorize("hasRole('ROLE_USER')")
+    @PreAuthorize("hasAuthority('REGISTERED_USER')")
     public ResponseEntity<Collection<String>> getRoleNames() {
         List<String> roles;
         JsonArray entitlements = null;

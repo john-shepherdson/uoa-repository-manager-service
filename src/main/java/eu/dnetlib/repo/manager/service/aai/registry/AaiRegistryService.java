@@ -90,6 +90,14 @@ public interface AaiRegistryService {
     JsonArray getRoles(Integer coPersonId);
 
     /**
+     * 5.2 Get User non admin active roles
+     *
+     * @param coPersonId
+     * @return
+     */
+    JsonArray getRolesWithStatus(Integer coPersonId, RoleStatus status);
+
+    /**
      * 6. Get Role id of User base on couId.
      *
      * @param coPersonId
@@ -251,4 +259,15 @@ public interface AaiRegistryService {
 
     // TODO: add description
     List<User> getUsers(Integer couId);
+
+    enum RoleStatus {
+        ACTIVE("Active"),
+        DELETED("Deleted");
+
+        public final String status;
+
+        RoleStatus(String status) {
+            this.status = status;
+        }
+    }
 }

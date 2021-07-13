@@ -1027,7 +1027,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         ArrayList<String> roleIds = new ArrayList<>();
         ArrayList<Integer> couIds = new ArrayList<>();
         if (coPersonId != null) {
-            roles = registryCalls.getRoles(coPersonId);
+            roles = registryCalls.getRolesWithStatus(coPersonId, AaiRegistryService.RoleStatus.ACTIVE);
             for (JsonElement role : roles) {
                 JsonObject object = role.getAsJsonObject();
                 if (object.get("CouId") == null) {

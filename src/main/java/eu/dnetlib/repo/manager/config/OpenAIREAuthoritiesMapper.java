@@ -12,9 +12,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 @ComponentScan
 @Component
@@ -28,21 +26,18 @@ public class OpenAIREAuthoritiesMapper implements OIDCAuthoritiesMapper {
     @Override
     public Collection<? extends GrantedAuthority> mapAuthorities(JWT jwtToken, UserInfo userInfo) {
         JsonArray entitlements = null;
-        List<GrantedAuthority> authorities = new ArrayList<>();
+        Set<GrantedAuthority> authorities = new HashSet<>();
         if (userInfo != null && userInfo.getSource() != null) {
             if (userInfo.getSource().getAsJsonArray("edu_person_entitlements") != null) {
                 entitlements = userInfo.getSource().getAsJsonArray("edu_person_entitlements");
             } else if (userInfo.getSource().getAsJsonArray("eduperson_entitlement") != null) {
                 entitlements = userInfo.getSource().getAsJsonArray("eduperson_entitlement");
-            } else {
-                authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
-                logger.error("Could not read user 'edu_person_entitlements' && 'eduperson_entitlement'\nAdding default role 'ROLE_USER' to user: " + userInfo.toString());
             }
             logger.debug("user info: " + userInfo + "\nentitlements: " + entitlements);
 
-            // FIXME: delete this if statement
+            // FIXME: delete this if statement when super administrators are set
             if (userInfo.getEmail() != null && userInfo.getEmail().equals(adminEmail)) {
-                authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+                authorities.add(new SimpleGrantedAuthority("SUPER_ADMINISTRATOR"));
             }
 
             authorities.addAll(AuthoritiesMapper.map(entitlements));

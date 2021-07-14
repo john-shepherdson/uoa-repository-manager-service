@@ -156,19 +156,19 @@ public class Converter {
 
 
         repositorySnippet.setId(repositorySnippetObject.get("id").toString());
-        repositorySnippet.setOfficialname(repositorySnippetObject.get("officialname").toString());
+        repositorySnippet.setOfficialName(repositorySnippetObject.get("officialname").toString());
 
-        repositorySnippet.setEnglishname(repositorySnippetObject.get("englishname").toString());
-        if (repositorySnippet.getEnglishname().equals("null"))
-            repositorySnippet.setEnglishname("");
+        repositorySnippet.setEnglishName(repositorySnippetObject.get("englishname").toString());
+        if (repositorySnippet.getEnglishName().equals("null"))
+            repositorySnippet.setEnglishName("");
 
-        repositorySnippet.setWebsiteurl(repositorySnippetObject.get("websiteurl").toString());
-        if (repositorySnippet.getWebsiteurl().equals("null"))
-            repositorySnippet.setWebsiteurl("");
+        repositorySnippet.setWebsiteUrl(repositorySnippetObject.get("websiteurl").toString());
+        if (repositorySnippet.getWebsiteUrl().equals("null"))
+            repositorySnippet.setWebsiteUrl("");
 
-        repositorySnippet.setRegisteredby(repositorySnippetObject.get("registeredby").toString());
-        if (repositorySnippet.getRegisteredby().equals("null"))
-            repositorySnippet.setRegisteredby("");
+        repositorySnippet.setRegisteredBy(repositorySnippetObject.get("registeredby").toString());
+        if (repositorySnippet.getRegisteredBy().equals("null"))
+            repositorySnippet.setRegisteredBy("");
         return repositorySnippet;
 
     }

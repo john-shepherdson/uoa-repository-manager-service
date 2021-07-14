@@ -5,7 +5,7 @@ import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
-import eu.dnetlib.repo.manager.service.RepositoryServiceImpl;
+import eu.dnetlib.repo.manager.service.RepositoryService;
 import eu.dnetlib.repo.manager.service.security.AuthorizationService;
 import eu.dnetlib.repo.manager.utils.JsonUtils;
 import io.swagger.annotations.Api;
@@ -28,24 +28,24 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping(value = "/repository")
-@Api(description = "Repository API", tags = {"repository"})
+@RequestMapping(value = "/repositories")
+@Api(description = "Repository API", tags = {"repositories"})
 public class RepositoryController {
 
     private static final Logger logger = Logger.getLogger(RepositoryController.class);
 
-    private final RepositoryServiceImpl repositoryService; //TODO: why not RepositoryService??
+    private final RepositoryService repositoryService;
     private final AuthorizationService authorizationService;
 
     @Autowired
-    RepositoryController(RepositoryServiceImpl repositoryService,
+    RepositoryController(RepositoryService repositoryService,
                          AuthorizationService authorizationService) {
         this.repositoryService = repositoryService;
         this.authorizationService = authorizationService;
     }
 
 
-    @RequestMapping(value = "/getCountries", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = "/countries", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Country[] getCountries() {
         return repositoryService.getCountries();
@@ -60,24 +60,12 @@ public class RepositoryController {
         return repositoryService.getRepositoriesByCountry(country, mode, managed);
     }
 
-    @RequestMapping(value = "/getRepositoriesOfUser/{page}/{size}", method = RequestMethod.GET,
+    @RequestMapping(value = "/snippets/user", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasAuthority('REGISTERED_USER')")
-    public List<RepositorySnippet> getRepositoriesSnippetOfUser(
-            @PathVariable("page") String page,
-            @PathVariable("size") String size) throws Exception {
-        return repositoryService.getRepositoriesSnippetOfUser(page, size);
-    }
-
-    @RequestMapping(value = "/user/repositories/{page}/{size}", method = RequestMethod.GET,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    @PreAuthorize("hasAuthority('REGISTERED_USER')")
-    public List<Repository> getRepositoriesOfUser(
-            @PathVariable("page") String page,
-            @PathVariable("size") String size) throws JSONException, IOException {
-        return repositoryService.getRepositoriesOfUser(page, size);
+    public List<RepositorySnippet> getRepositoriesSnippetsOfUser() throws Exception {
+        return repositoryService.getRepositoriesSnippetOfUser("0", "100");
     }
 
     @RequestMapping(value = "/searchRegisteredRepositories/{page}/{size}", method = RequestMethod.GET,

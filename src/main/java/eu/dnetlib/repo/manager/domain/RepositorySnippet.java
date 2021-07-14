@@ -8,13 +8,13 @@ import java.util.Date;
 public class RepositorySnippet {
 
     private String id;
-    private String officialname;
-    private String englishname;
-    private String websiteurl;
+    private String officialName;
+    private String englishName;
+    private String websiteUrl;
     private String typology;
-    private String registeredby;
+    private String registeredBy;
     private Organization[] organizations;
-    private String registrationdate;
+    private String registrationDate;
     private String logoUrl;
     private String description;
     private String fullTextDownload;
@@ -24,7 +24,8 @@ public class RepositorySnippet {
 
     private PiwikInfo piwikInfo;
 
-    public RepositorySnippet() {}
+    public RepositorySnippet() {
+    }
 
     public String getId() {
         return id;
@@ -34,36 +35,36 @@ public class RepositorySnippet {
         this.id = id;
     }
 
-    public String getOfficialname() {
-        return officialname;
+    public String getOfficialName() {
+        return officialName;
     }
 
-    public void setOfficialname(String officialname) {
-        this.officialname = officialname;
+    public void setOfficialName(String officialName) {
+        this.officialName = officialName;
     }
 
-    public String getEnglishname() {
-        return englishname;
+    public String getEnglishName() {
+        return englishName;
     }
 
-    public void setEnglishname(String englishname) {
-        this.englishname = englishname;
+    public void setEnglishName(String englishName) {
+        this.englishName = englishName;
     }
 
-    public String getWebsiteurl() {
-        return websiteurl;
+    public String getWebsiteUrl() {
+        return websiteUrl;
     }
 
-    public void setWebsiteurl(String websiteurl) {
-        this.websiteurl = websiteurl;
+    public void setWebsiteUrl(String websiteUrl) {
+        this.websiteUrl = websiteUrl;
     }
 
-    public String getRegisteredby() {
-        return registeredby;
+    public String getRegisteredBy() {
+        return registeredBy;
     }
 
-    public void setRegisteredby(String registeredby) {
-        this.registeredby = registeredby;
+    public void setRegisteredBy(String registeredBy) {
+        this.registeredBy = registeredBy;
     }
 
     public String getTypology() {
@@ -82,12 +83,12 @@ public class RepositorySnippet {
         this.organizations = organizations;
     }
 
-    public String getRegistrationdate() {
-        return registrationdate;
+    public String getRegistrationDate() {
+        return registrationDate;
     }
 
-    public void setRegistrationdate(String registrationdate) {
-        this.registrationdate = registrationdate;
+    public void setRegistrationDate(String registrationDate) {
+        this.registrationDate = registrationDate;
     }
 
     public PiwikInfo getPiwikInfo() {

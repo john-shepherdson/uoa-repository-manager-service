@@ -32,11 +32,11 @@ public class DashboardServiceImpl implements DashboardService {
 
         try {
 
-            List<RepositorySnippet> repositoriesOfUser = repositoryService.getRepositoriesSnippetOfUser(userEmail, page, size);
+            List<RepositorySnippet> repositoriesOfUser = repositoryService.getRepositoriesSnippetsOfUser(userEmail, page, size);
             for (RepositorySnippet repository : repositoriesOfUser) {
                 RepositorySummaryInfo repositorySummaryInfo = new RepositorySummaryInfo();
                 repositorySummaryInfo.setId(repository.getId());
-                repositorySummaryInfo.setRepositoryName(repository.getOfficialName());
+                repositorySummaryInfo.setRepositoryName(repository.getOfficialname());
                 repositorySummaryInfo.setLogoURL(repository.getLogoUrl());
 
                 //TODO getRepositoryAggregations returns only the 20 more recent items. Is it positive that we will find an indexed version there?
@@ -65,7 +65,7 @@ public class DashboardServiceImpl implements DashboardService {
 
                 try {
 
-                    List<BrowseEntry> events = brokerService.getTopicsForDatasource(repository.getOfficialName());
+                    List<BrowseEntry> events = brokerService.getTopicsForDatasource(repository.getOfficialname());
                     Long totalEvents = 0L;
                     for (BrowseEntry browseEntry : events)
                         totalEvents += browseEntry.getSize();

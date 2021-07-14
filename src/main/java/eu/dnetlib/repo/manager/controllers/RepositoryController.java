@@ -65,7 +65,7 @@ public class RepositoryController {
     @ResponseBody
     @PreAuthorize("hasAuthority('REGISTERED_USER')")
     public List<RepositorySnippet> getRepositoriesSnippetsOfUser() throws Exception {
-        return repositoryService.getRepositoriesSnippetOfUser("0", "100");
+        return repositoryService.getRepositoriesSnippetsOfUser("0", "100");
     }
 
     @RequestMapping(value = "/searchRegisteredRepositories/{page}/{size}", method = RequestMethod.GET,

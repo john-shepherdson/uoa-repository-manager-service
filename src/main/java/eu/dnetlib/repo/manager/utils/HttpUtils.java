@@ -18,16 +18,13 @@ public class HttpUtils {
 
     private static final Logger logger = Logger.getLogger(HttpUtils.class);
 
-    //TODO: refactor
-    // TODO: To be changed the values
-//    @Value("https://aai.openaire.eu/registry/")
-    @Value("https://openaire-dev.aai-dev.grnet.gr/registry/")
-    private String issuer;
+    @Value("${aai.registry.url}")
+    private String registryUrl;
 
-    @Value("kostis30fylloy")
+    @Value("${aai.registry.authentication.username}")
     private String user;
 
-    @Value("fynhWc7F*2y4me4U")
+    @Value("${aai.registry.authentication.password}")
     private String password;
 
     public JsonElement post(String path, JsonObject body) {
@@ -35,7 +32,7 @@ public class HttpUtils {
         HttpHeaders headers = createHeaders(user, password);
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> request = new HttpEntity<>(body.toString(), headers);
-        ResponseEntity<String> responseEntity = restTemplate.exchange(issuer + path, HttpMethod.POST, request, String.class);
+        ResponseEntity<String> responseEntity = restTemplate.exchange(registryUrl + path, HttpMethod.POST, request, String.class);
         return getResponseEntityAsJsonElement(responseEntity);
     }
 
@@ -44,13 +41,13 @@ public class HttpUtils {
         HttpHeaders headers = createHeaders(user, password);
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> request = new HttpEntity<>(body.toString(), headers);
-        ResponseEntity<String> responseEntity = restTemplate.exchange(issuer + path, HttpMethod.PUT, request, String.class);
+        ResponseEntity<String> responseEntity = restTemplate.exchange(registryUrl + path, HttpMethod.PUT, request, String.class);
         return getResponseEntityAsJsonElement(responseEntity);
     }
 
     public JsonElement get(String path, Map<String, String> params) {
         RestTemplate restTemplate = new RestTemplate();
-        String url = issuer + path + ((params != null) ? createParams(params) : null);
+        String url = registryUrl + path + ((params != null) ? createParams(params) : null);
         ResponseEntity<String> responseEntity = restTemplate.exchange
                 (url, HttpMethod.GET, new HttpEntity<>(createHeaders(user, password)), String.class);
         return getResponseEntityAsJsonElement(responseEntity);
@@ -58,7 +55,7 @@ public class HttpUtils {
 
     public JsonElement delete(String path) {
         RestTemplate restTemplate = new RestTemplate();
-        String url = issuer + path;
+        String url = registryUrl + path;
         ResponseEntity<String> responseEntity = restTemplate.exchange
                 (url, HttpMethod.DELETE, new HttpEntity<>(createHeaders(user, password)), String.class);
         return getResponseEntityAsJsonElement(responseEntity);

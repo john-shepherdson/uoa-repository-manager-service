@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service("roleMappingService")
@@ -15,7 +16,7 @@ public class AaiRoleMappingService implements RoleMappingService {
 
     private static final Logger logger = Logger.getLogger(AaiRoleMappingService.class);
 
-    @Value("${registry.production:true}")
+    @Value("${aai.registry.production:true}")
     private boolean production;
 
 
@@ -33,6 +34,9 @@ public class AaiRoleMappingService implements RoleMappingService {
 
     @Override
     public String getRepoIdByRoleId(String roleId) {
+        if (!roleActive(roleId)) {
+            return null;
+        }
         return roleId.replaceFirst(".*datasource\\.", "").replace("$", ":");
     }
 
@@ -40,7 +44,9 @@ public class AaiRoleMappingService implements RoleMappingService {
     public Collection<String> getRepoIdsByRoleIds(Collection<String> roleIds) {
         return roleIds
                 .stream()
+                //.filter(this::roleActive) //  implicitly executed in the next statement
                 .map(this::getRepoIdByRoleId)
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 
@@ -62,13 +68,14 @@ public class AaiRoleMappingService implements RoleMappingService {
         return repoIds
                 .stream()
                 .map(this::getRoleIdByRepoId)
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 
     @Override
     public String convertAuthorityIdToRepoId(String authorityId) {
         String repo = "";
-        if (authorityId != null) {
+        if (authorityId != null && roleActive(authorityId)) {
             repo = authorityId
                     .replaceFirst(".*datasource\\.", "")
                     .replace("$", ":")
@@ -104,5 +111,10 @@ public class AaiRoleMappingService implements RoleMappingService {
     public SimpleGrantedAuthority convertRepoIdToAuthority(String repoId) {
         String role = convertRepoIdToEncodedAuthorityId(repoId);
         return new SimpleGrantedAuthority(role);
+    }
+
+    private boolean roleActive(String roleId) {
+        return (production && !roleId.toLowerCase().startsWith("beta."))
+                || (!production && roleId.toLowerCase().startsWith("beta."));
     }
 }

@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -29,7 +30,7 @@ public class RegistryCalls implements AaiRegistryService {
     public final RegistryUtils jsonUtils;
 
     @Autowired
-    RegistryCalls(@Value("${registry.coid:2}") String coid,
+    RegistryCalls(@Value("${aai.registry.coid:2}") String coid,
                   HttpUtils httpUtils, RegistryUtils registryUtils) {
         this.coid = coid;
         this.httpUtils = httpUtils;
@@ -121,7 +122,7 @@ public class RegistryCalls implements AaiRegistryService {
         Map<String, String> params = new HashMap<>();
         params.put("coid", coid);
         if (name != null) {
-            params.put("name", name.toLowerCase());
+            params.put("name", URLEncoder.encode(name).toLowerCase());
         }
         JsonElement response = httpUtils.get("cous.json", params);
         return (response != null) ? response.getAsJsonObject().get("Cous").getAsJsonArray() : new JsonArray();
@@ -245,6 +246,9 @@ public class RegistryCalls implements AaiRegistryService {
     @Override
     public JsonArray getUserEmailByCouId(Integer couId, boolean admin) {
         Map<String, String> params = new HashMap<>();
+        if (couId == null) {
+            throw new IllegalArgumentException("Provided 'couId' is null");
+        }
         params.put("couid", couId.toString());
         if (admin) {
             params.put("admin", "true");

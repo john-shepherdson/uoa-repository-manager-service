@@ -262,7 +262,19 @@ public interface AaiRegistryService {
 
     enum RoleStatus {
         ACTIVE("Active"),
-        DELETED("Deleted");
+        APPROVED("Approved"),
+        CONFIRMED("Confirmed"),
+        DECLINED("Declined"),
+        DELETED("Deleted"),
+        DENIED("Denied"),
+        DUPLICATE("Duplicate"),
+        EXPIRED("Expired"),
+        GRACE_PERIOD("GracePeriod"),
+        INVITED("Invited"),
+        PENDING("Pending"),
+        PENDING_APPROVAL("PendingApproval"),
+        PENDING_CONFIRMATION("PendingConfirmation"),
+        SUSPENDED("Suspended");
 
         public final String status;
 

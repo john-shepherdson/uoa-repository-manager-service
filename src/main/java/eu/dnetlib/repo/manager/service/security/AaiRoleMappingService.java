@@ -53,7 +53,7 @@ public class AaiRoleMappingService implements RoleMappingService {
     @Override
     public String getRoleIdByRepoId(String repoId) {
         String roleId = "";
-        String prefix = production ? null : "beta." + "datasource";
+        String prefix = (production ? "" : "beta.") + "datasource";
         if (repoId != null) {
             roleId = createRepoRoleName(prefix, repoId);
             return roleId;

@@ -7,6 +7,7 @@ import java.util.Date;
 
 public class RepositorySnippet {
 
+    // Do not refactor names to keep compatibility with external api.
     private String id;
     private String officialname;
     private String englishname;
@@ -24,7 +25,8 @@ public class RepositorySnippet {
 
     private PiwikInfo piwikInfo;
 
-    public RepositorySnippet() {}
+    public RepositorySnippet() {
+    }
 
     public String getId() {
         return id;

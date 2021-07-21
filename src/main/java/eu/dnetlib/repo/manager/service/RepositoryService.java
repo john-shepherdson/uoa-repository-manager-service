@@ -14,29 +14,46 @@ import java.util.Map;
 public interface RepositoryService {
 
 
-    Country[] getCountries() ;
+    // TODO: move this elsewhere
+    Country[] getCountries();
+
+    List<Repository> getRepositories(List<String> ids) throws JSONException;
+
+    List<Repository> getRepositories(List<String> ids, int page, int size) throws JSONException;
+
+    List<RepositorySnippet> getRepositoriesSnippets(List<String> ids) throws Exception;
+
+    List<RepositorySnippet> getRepositoriesSnippets(List<String> ids, int page, int size) throws Exception;
 
     List<RepositorySnippet> getRepositoriesByCountry(String country, String mode, Boolean managed) throws JSONException, IOException;
 
+    // TODO: remove?
+    List<Repository> getRepositoriesOfUser(String page, String size) throws JSONException, IOException;
+
+    // TODO: remove?
     List<Repository> getRepositoriesOfUser(String userEmail,
                                            String page,
                                            String size) throws JSONException, IOException;
 
-    List<RepositorySnippet> getRepositoriesSnippetOfUser(String userEmail, String page, String size) throws IOException, JSONException;
+    List<RepositorySnippet> getRepositoriesSnippetsOfUser(String page, String size) throws Exception;
+
+    List<RepositorySnippet> getRepositoriesSnippetsOfUser(String userEmail, String page, String size) throws Exception;
+
+    RepositorySnippet getRepositorySnippetById(String id) throws JSONException, ResourceNotFoundException;
 
     Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException;
 
     List<AggregationDetails> getRepositoryAggregations(String id, int from, int size) throws JSONException;
 
-    Map<String,List<AggregationDetails>> getRepositoryAggregationsByYear(String id) throws JSONException;
+    Map<String, List<AggregationDetails>> getRepositoryAggregationsByYear(String id) throws JSONException;
 
     List<Repository> getRepositoriesByName(String name,
                                            String page,
                                            String size) throws JSONException;
 
     List<RepositorySnippet> searchRegisteredRepositories(String country, String typology, String englishName,
-                                                                String officialName, String requestSortBy, String order,
-                                                                int page, int pageSize) throws Exception;
+                                                         String officialName, String requestSortBy, String order,
+                                                         int page, int pageSize) throws Exception;
 
     List<RepositoryInterface> getRepositoryInterface(String id) throws JSONException;
 
@@ -59,7 +76,7 @@ public interface RepositoryService {
 
     List<String> getUrlsOfUserRepos(String user_email,
                                     String page,
-                                    String size) throws JSONException;
+                                    String size);
 
     List<String> getDatasourceVocabularies(String mode);
 
@@ -71,7 +88,7 @@ public interface RepositoryService {
 
     MetricsInfo getMetricsInfoForRepository(String repoId) throws RepositoryServiceException;
 
-    Map<String, String> getListLatestUpdate(String mode) throws RepositoryServiceException, JSONException;
+    Map<String, String> getListLatestUpdate(String mode) throws JSONException;
 
     RepositoryInterface updateRepositoryInterface(String repoId, String registeredBy, String comment, RepositoryInterface repositoryInterface) throws Exception;
 

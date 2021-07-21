@@ -2,12 +2,12 @@ package eu.dnetlib.repo.manager.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.repo.manager.domain.BrokerException;
 import eu.dnetlib.repo.manager.domain.RepositorySnippet;
 import eu.dnetlib.repo.manager.domain.Term;
 import eu.dnetlib.repo.manager.domain.Tuple;
 import eu.dnetlib.repo.manager.domain.broker.*;
+import org.apache.commons.lang.NotImplementedException;
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,11 +44,11 @@ public class BrokerServiceImpl implements BrokerService {
             .getLogger(BrokerServiceImpl.class);
 
     @Autowired
-    RestTemplate restTemplate ;
+    RestTemplate restTemplate;
 
     private HttpHeaders httpHeaders;
 
-    private HashMap<String,Term> topics = new HashMap<String, Term>();
+    private HashMap<String, Term> topics = new HashMap<String, Term>();
 
     @Autowired
     private EmailUtils emailUtils;
@@ -60,29 +60,29 @@ public class BrokerServiceImpl implements BrokerService {
         httpHeaders.set("Content-Type", "application/json");
 
         LOGGER.debug("Init dnet topics!");
-        try (InputStream is = new URL(topicsURL).openStream() ){
+        try (InputStream is = new URL(topicsURL).openStream()) {
             ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(is);
-            for (JsonNode term : root.path("terms") )
+            for (JsonNode term : root.path("terms"))
                 topics.put(term.path("code").textValue(), parseTerm(term));
         } catch (IOException e) {
-            LOGGER.debug("Exception on initDnetTopicsMap" , e);
+            LOGGER.debug("Exception on initDnetTopicsMap", e);
             emailUtils.reportException(e);
         }
     }
 
     private Term parseTerm(JsonNode term) {
-        return new Term(term.path("englishName").textValue(),term.path("nativeName").textValue(),
-                term.path("encoding").textValue(),term.path("code").textValue());
+        return new Term(term.path("englishName").textValue(), term.path("nativeName").textValue(),
+                term.path("encoding").textValue(), term.path("code").textValue());
     }
 
 
     @Override
-    public DatasourcesBroker getDatasourcesOfUser(String user,String includeShared,String includeByOthers) throws JSONException {
+    public DatasourcesBroker getDatasourcesOfUser(String user, String includeShared, String includeByOthers) throws JSONException {
         long start = System.currentTimeMillis();
         DatasourcesBroker ret = new DatasourcesBroker();
         try {
-            ret.setDatasourcesOfUser(getDatasourcesOfUserType(repoAPI.getRepositoriesSnippetOfUser(user,"0","100")));
+            ret.setDatasourcesOfUser(getDatasourcesOfUserType(repoAPI.getRepositoriesSnippetsOfUser(user, "0", "100")));
             //TODO fix bug when values are true
 //            if (Boolean.parseBoolean(includeShared)) {
 //                List<String> sharedDatasourceIds = new ArrayList<String>();
@@ -92,12 +92,12 @@ public class BrokerServiceImpl implements BrokerService {
 //            if (Boolean.parseBoolean(includeByOthers)) {
 //                ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
 //            }
-        } catch (BrokerException | IOException e) {
-            LOGGER.debug("Exception on getDatasourcesOfUser" , e);
+        } catch (Exception e) {
+            LOGGER.debug("Exception on getDatasourcesOfUser", e);
             emailUtils.reportException(e);
         }
         long end = System.currentTimeMillis();
-        System.out.println("Getting datasources of user in " + (end-start)+"ms");
+        System.out.println("Getting datasources of user in " + (end - start) + "ms");
         return ret;
     }
 
@@ -117,7 +117,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<List<BrowseEntry>>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on getTopicsForDatasource" , e);
+            LOGGER.debug("Exception on getTopicsForDatasource", e);
             emailUtils.reportException(e);
             throw new BrokerException(e);
         }
@@ -128,7 +128,7 @@ public class BrokerServiceImpl implements BrokerService {
     @Override
     public EventsPage advancedShowEvents(String page,
                                          String size,
-                                         AdvQueryObject advQueryObject) throws BrokerException, JSONException ,IOException {
+                                         AdvQueryObject advQueryObject) throws BrokerException, JSONException, IOException {
 
         final String service = "/events/{page}/{pageSize}";
 
@@ -151,7 +151,7 @@ public class BrokerServiceImpl implements BrokerService {
                     }
             );
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on advancedShowEvents" , e);
+            LOGGER.debug("Exception on advancedShowEvents", e);
             emailUtils.reportException(e);
             throw new BrokerException(e);
         }
@@ -183,29 +183,9 @@ public class BrokerServiceImpl implements BrokerService {
             }
         });
         long stop = System.currentTimeMillis();
-        System.out.println("getDatasourcesOfUserType returned in " + (stop-start) + "ms ");
+        System.out.println("getDatasourcesOfUserType returned in " + (stop - start) + "ms ");
 
         return entries;
-    }
-
-    private List<Repository> getRepositoriesOfUser(String userEmail) throws JSONException {
-
-        int page = 0;
-        int size = 50;
-        List<Repository> rs ;
-        List<Repository> resultSet = new ArrayList<>();
-
-        while (true){
-            rs = repoAPI.getRepositoriesOfUser(userEmail, String.valueOf(page), String.valueOf(size));
-            resultSet.addAll(rs);
-            page+=1;
-            if(rs.size() == 0) break;
-        }
-        return resultSet;
-    }
-
-    private List<Repository> getRepositoriesByIds(List<String> sharedDatasourceIds) {
-        return null;
     }
 
     @Override
@@ -230,7 +210,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<EventsPage>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on showEvents" , e);
+            LOGGER.debug("Exception on showEvents", e);
             emailUtils.reportException(e);
             throw new BrokerException(e);
         }
@@ -256,7 +236,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Map<String, List<SimpleSubscriptionDesc>>>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on getSimpleSubscriptionsOfUser" , e);
+            LOGGER.debug("Exception on getSimpleSubscriptionsOfUser", e);
             emailUtils.reportException(e);
             throw new BrokerException(e);
         }
@@ -266,8 +246,8 @@ public class BrokerServiceImpl implements BrokerService {
     @Override
     public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUserByRepoId(String userEmail, String repoId) throws BrokerException {
         Map<String, List<SimpleSubscriptionDesc>> subscriptionsOfUser = getSimpleSubscriptionsOfUser(userEmail);
-
-        return null;
+        throw new NotImplementedException();
+//        return null;
     }
 
     @Override
@@ -292,7 +272,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Subscription>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on OpenaireSubscription" , e);
+            LOGGER.debug("Exception on OpenaireSubscription", e);
             emailUtils.reportException(e);
             throw new BrokerException(e);
         }
@@ -316,15 +296,15 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Void>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on unsubscribe" , e);
+            LOGGER.debug("Exception on unsubscribe", e);
             emailUtils.reportException(e);
             throw new BrokerException(e);
         }
-        return new ResponseEntity<>("OK",HttpStatus.OK);
+        return new ResponseEntity<>("OK", HttpStatus.OK);
     }
 
     @Override
-    public Subscription getSubscription( String subscriptionId) throws BrokerException {
+    public Subscription getSubscription(String subscriptionId) throws BrokerException {
         final String service = "/subscriptions/" + subscriptionId;
 
         //build the uri params
@@ -340,7 +320,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Subscription>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on getSubscription" , e);
+            LOGGER.debug("Exception on getSubscription", e);
             emailUtils.reportException(e);
             throw new BrokerException(e);
         }
@@ -360,7 +340,7 @@ public class BrokerServiceImpl implements BrokerService {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(openairePath + "/notifications/")
                 .path("/{id}/{page}/{size}/")
-                .build().expand(subscriptionId,page, size).encode();
+                .build().expand(subscriptionId, page, size).encode();
 
         ResponseEntity<EventsPage> resp;
         try {
@@ -371,7 +351,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<EventsPage>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on getNotificationsBySubscriptionId" , e);
+            LOGGER.debug("Exception on getNotificationsBySubscriptionId", e);
             emailUtils.reportException(e);
             throw new BrokerException(e);
         }
@@ -383,16 +363,16 @@ public class BrokerServiceImpl implements BrokerService {
             throws BrokerException {
 
         Map<String, List<SimpleSubscriptionDesc>> simpleSubs = getSimpleSubscriptionsOfUser(userEmail);
-        Map<String,List<Subscription>> subs = new HashMap<>();
+        Map<String, List<Subscription>> subs = new HashMap<>();
         List<Subscription> subscriptions = null;
 
-        for(String s:simpleSubs.keySet()){
+        for (String s : simpleSubs.keySet()) {
             List<SimpleSubscriptionDesc> simpleSubscriptionDescs = simpleSubs.get(s);
-            for(SimpleSubscriptionDesc simpleSubscriptionDesc : simpleSubscriptionDescs) {
+            for (SimpleSubscriptionDesc simpleSubscriptionDesc : simpleSubscriptionDescs) {
                 subscriptions = new ArrayList<>();
                 subscriptions.add(getSubscription(simpleSubscriptionDesc.getId()));
             }
-            subs.put(s,subscriptions);
+            subs.put(s, subscriptions);
         }
         return subs;
     }

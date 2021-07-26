@@ -60,11 +60,14 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        http.csrf().disable()
-                .anonymous().disable()
+        http
+                .csrf().disable()
                 .authorizeRequests()
-                .anyRequest().authenticated()
+                    .regexMatchers("/actuator/.*").permitAll()
+                    .regexMatchers("/metrics").permitAll()
+                    .anyRequest().authenticated()
                 .and()
+//                .anonymous().disable()
                 .httpBasic()
                 .authenticationEntryPoint(authenticationEntryPoint())
                 .and()

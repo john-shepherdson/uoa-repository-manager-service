@@ -67,9 +67,9 @@ public class PiWikServiceImpl implements PiWikService {
 
     @Override
     public PiwikInfo getPiwikSiteForRepo(String repositoryId) {
-        try{
+        try {
             return new JdbcTemplate(dataSource).queryForObject(GET_PIWIK_SITE, new String[]{repositoryId}, new int[]{Types.VARCHAR}, piwikRowMapper);
-        }catch (EmptyResultDataAccessException e){
+        } catch (EmptyResultDataAccessException e) {
             return null;
         }
     }
@@ -86,59 +86,59 @@ public class PiWikServiceImpl implements PiWikService {
 
     @Override
     public List<PiwikInfo> getPiwikSitesForRepos(OrderByField orderByField, OrderByType orderByType, int from, int quantity, String searchField) {
-        try{
-            String finalizedQuery = GET_PIWIK_SITES + " where ("+
+        try {
+            String finalizedQuery = GET_PIWIK_SITES + " where (" +
                     " repositoryid ilike ? " +
                     " or siteid ilike ?" +
                     " or requestorname ilike ?" +
                     " or requestoremail ilike ?" +
                     " or comment ilike ?" +
-                    " or repositoryname ilike ?"+
+                    " or repositoryname ilike ?" +
                     " or country ilike ?"
-                    +") order by "+orderByField + " " + orderByType + " offset ? limit ?";
+                    + ") order by " + orderByField + " " + orderByType + " offset ? limit ?";
 
             return new JdbcTemplate(dataSource).query(finalizedQuery, preparedStatement -> {
-                preparedStatement.setString(1,"%"+searchField+"%");
-                preparedStatement.setString(2,"%"+searchField+"%");
-                preparedStatement.setString(3,"%"+searchField+"%");
-                preparedStatement.setString(4,"%"+searchField+"%");
-                preparedStatement.setString(5,"%"+searchField+"%");
-                preparedStatement.setString(6,"%"+searchField+"%");
-                preparedStatement.setString(7,"%"+searchField+"%");
-                preparedStatement.setInt(8,from);
-                preparedStatement.setInt(9,quantity);
+                preparedStatement.setString(1, "%" + searchField + "%");
+                preparedStatement.setString(2, "%" + searchField + "%");
+                preparedStatement.setString(3, "%" + searchField + "%");
+                preparedStatement.setString(4, "%" + searchField + "%");
+                preparedStatement.setString(5, "%" + searchField + "%");
+                preparedStatement.setString(6, "%" + searchField + "%");
+                preparedStatement.setString(7, "%" + searchField + "%");
+                preparedStatement.setInt(8, from);
+                preparedStatement.setInt(9, quantity);
             }, piwikRowMapper);
-        }catch (EmptyResultDataAccessException e){
+        } catch (EmptyResultDataAccessException e) {
             return null;
         }
 
     }
 
     @Override
-    public int getPiwikSitesTotals(String searchField){
-        try{
-            String finalizedQuery = GET_PIWIK_SITES_TOTAL + " where ("+
+    public int getPiwikSitesTotals(String searchField) {
+        try {
+            String finalizedQuery = GET_PIWIK_SITES_TOTAL + " where (" +
                     " repositoryid ilike ? " +
                     " or siteid ilike ?" +
                     " or requestorname ilike ?" +
                     " or requestoremail ilike ?" +
                     " or comment ilike ?" +
-                    " or repositoryname ilike ?"+
+                    " or repositoryname ilike ?" +
                     " or country ilike ?)";
 
             return new JdbcTemplate(dataSource).query(finalizedQuery, preparedStatement -> {
-                preparedStatement.setString(1,"%"+searchField+"%");
-                preparedStatement.setString(2,"%"+searchField+"%");
-                preparedStatement.setString(3,"%"+searchField+"%");
-                preparedStatement.setString(4,"%"+searchField+"%");
-                preparedStatement.setString(5,"%"+searchField+"%");
-                preparedStatement.setString(6,"%"+searchField+"%");
-                preparedStatement.setString(7,"%"+searchField+"%");
-            },rowMapper -> {
+                preparedStatement.setString(1, "%" + searchField + "%");
+                preparedStatement.setString(2, "%" + searchField + "%");
+                preparedStatement.setString(3, "%" + searchField + "%");
+                preparedStatement.setString(4, "%" + searchField + "%");
+                preparedStatement.setString(5, "%" + searchField + "%");
+                preparedStatement.setString(6, "%" + searchField + "%");
+                preparedStatement.setString(7, "%" + searchField + "%");
+            }, rowMapper -> {
                 rowMapper.next();
                 return rowMapper.getInt("totals");
             });
-        }catch (EmptyResultDataAccessException e){
+        } catch (EmptyResultDataAccessException e) {
             return 0;
         }
     }
@@ -146,8 +146,8 @@ public class PiWikServiceImpl implements PiWikService {
     @Override
     @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR')")
     public ResponseEntity<Object> approvePiwikSite(String repositoryId) {
-        new JdbcTemplate(dataSource).update(APPROVE_PIWIK_SITE, new Object[] {repositoryId}, new int[] {Types.VARCHAR});
-        return new ResponseEntity<>("OK",HttpStatus.OK);
+        new JdbcTemplate(dataSource).update(APPROVE_PIWIK_SITE, new Object[]{repositoryId}, new int[]{Types.VARCHAR});
+        return new ResponseEntity<>("OK", HttpStatus.OK);
     }
 
     @Override
@@ -175,7 +175,7 @@ public class PiWikServiceImpl implements PiWikService {
             LOGGER.error("Error while sending email to administrator or user about the enabling of metrics", e);
             emailUtils.reportException(e);
         }
-        return new ResponseEntity<>("OK",HttpStatus.OK);
+        return new ResponseEntity<>("OK", HttpStatus.OK);
     }
 
     @Override
@@ -188,7 +188,7 @@ public class PiWikServiceImpl implements PiWikService {
                     + URLEncoder.encode(repoWebsite, "UTF-8");
             Map map = new ObjectMapper().readValue(new URL(URL), Map.class);
             String siteId = null;
-            if(map.get("value")!=null) {
+            if (map.get("value") != null) {
                 siteId = map.get("value").toString();
             }
             piwikInfo.setSiteId(siteId);
@@ -217,5 +217,14 @@ public class PiWikServiceImpl implements PiWikService {
         return piwikInfo;
     }
 
+    @Override
+    public Integer getTotal() {
+        return new JdbcTemplate(dataSource).queryForObject(GET_PIWIK_SITES_TOTAL, new Object[]{}, Integer.class);
+    }
 
+    @Override
+    public Integer getValidated(boolean validated) {
+        String finalizedQuery = GET_PIWIK_SITES_TOTAL + " where validated = ?";
+        return new JdbcTemplate(dataSource).queryForObject(finalizedQuery, new Object[]{validated}, Integer.class);
+    }
 }

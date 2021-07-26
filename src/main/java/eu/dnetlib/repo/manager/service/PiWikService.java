@@ -27,4 +27,8 @@ public interface PiWikService {
     ResponseEntity<Object> markPiwikSiteAsValidated(String repositoryId) throws RepositoryServiceException;
 
     PiwikInfo enableMetricsForRepository(String officialName, String repoWebsite, PiwikInfo piwikInfo) throws RepositoryServiceException;
+
+    Integer getTotal();
+
+    Integer getValidated(boolean validated);
 }

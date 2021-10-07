@@ -8,31 +8,31 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class MailConfig {
 
-    @Value("${services.validator.mail.host}")
+    @Value("${services.repomanager.mail.host}")
     private String host;
 
-    @Value("${services.validator.mail.port}")
+    @Value("${services.repomanager.mail.port}")
     private int port;
 
-    @Value("${services.validator.mail.authenticate}")
+    @Value("${services.repomanager.mail.authenticate}")
     private boolean authenticate;
 
-    @Value("${services.validator.mail.username}")
+    @Value("${services.repomanager.mail.username}")
     private String username;
 
-    @Value("${services.validator.mail.password}")
+    @Value("${services.repomanager.mail.password}")
     private String password;
 
-    @Value("${services.validator.mail.from}")
+    @Value("${services.repomanager.mail.from}")
     private String from;
 
-    @Value("${services.validator.mail.replyTo}")
+    @Value("${services.repomanager.mail.replyTo}")
     private String replyTo;
 
-    @Value("${services.validator.mail.mode}")
+    @Value("${services.repomanager.mail.mode}")
     private String mode;
 
-    @Value("${services.validator.mail.debug}")
+    @Value("${services.repomanager.mail.debug}")
     private boolean debug;
 
     @Bean

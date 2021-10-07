@@ -2,7 +2,6 @@ package eu.dnetlib.repo.manager.service;
 
 import eu.dnetlib.usagestats.sushilite.domain.ReportItem;
 import eu.dnetlib.usagestats.sushilite.domain.ReportResponseWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
@@ -10,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -23,9 +21,6 @@ public class SushiliteServiceImpl implements SushiliteService {
 
     @Value("${services.repomanager.usagestats.sushiliteEndpoint}")
     private String usagestatsSushiliteEndpoint;
-
-    @Autowired
-    private EmailUtils emailUtils;
 
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(SushiliteServiceImpl.class);
 
@@ -63,19 +58,14 @@ public class SushiliteServiceImpl implements SushiliteService {
             template.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
 
             ResponseEntity<ReportResponseWrapper> resp;
-            try {
-                //communicate with endpoint
-                resp = template.exchange(
-                        builder.build().encode().toUri(),
-                        HttpMethod.GET,
-                        null,
-                        new ParameterizedTypeReference<ReportResponseWrapper>() {
-                        });
-            } catch (RestClientException e) {
-                LOGGER.debug("Exception on getReportResults" , e);
-                emailUtils.reportException(e);
-                throw e;
-            }
+
+            //communicate with endpoint
+            resp = template.exchange(
+                    builder.build().encode().toUri(),
+                    HttpMethod.GET,
+                    null,
+                    new ParameterizedTypeReference<ReportResponseWrapper>() {
+                    });
 
             // check remote api's response
             System.out.println("sushi responded status " + resp.getStatusCode());

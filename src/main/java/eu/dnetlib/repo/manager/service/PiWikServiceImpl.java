@@ -169,11 +169,10 @@ public class PiWikServiceImpl implements PiWikService {
 
         } catch (EmptyResultDataAccessException e) {
             LOGGER.error("Error while approving piwik site: ", e);
-            emailUtils.reportException(e);
             throw new RepositoryServiceException("General error", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         } catch (Exception e) {
             LOGGER.error("Error while sending email to administrator or user about the enabling of metrics", e);
-            emailUtils.reportException(e);
+            throw new RepositoryServiceException(e, RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         }
         return new ResponseEntity<>("OK", HttpStatus.OK);
     }
@@ -204,15 +203,13 @@ public class PiWikServiceImpl implements PiWikService {
             emailUtils.sendUserRequestToEnableMetrics(piwikInfo);
         } catch (UnsupportedEncodingException uee) {
             LOGGER.error("Error while creating piwikScript URL", uee);
-            emailUtils.reportException(uee);
             throw new RepositoryServiceException("login.generalError", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         } catch (IOException ioe) {
             LOGGER.error("Error while creating piwik site", ioe);
-            emailUtils.reportException(ioe);
             throw new RepositoryServiceException("login.generalError", RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         } catch (Exception e) {
             LOGGER.error("Error while sending email to administrator or user about the request to enable metrics", e);
-            emailUtils.reportException(e);
+            throw new RepositoryServiceException(e, RepositoryServiceException.ErrorCode.GENERAL_ERROR);
         }
         return piwikInfo;
     }

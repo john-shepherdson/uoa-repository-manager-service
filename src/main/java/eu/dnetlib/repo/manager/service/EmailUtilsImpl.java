@@ -4,7 +4,6 @@ import eu.dnetlib.domain.data.PiwikInfo;
 import eu.dnetlib.domain.data.Repository;
 import eu.dnetlib.domain.data.RepositoryInterface;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
-import eu.dnetlib.repo.manager.config.CascadingPropertyLoader;
 import eu.dnetlib.repo.manager.domain.ValidationServiceException;
 import eu.dnetlib.utils.MailLibrary;
 import org.apache.log4j.Logger;
@@ -15,74 +14,34 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.io.Writer;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-
 
 @Component("emailUtils")
 public class EmailUtilsImpl implements EmailUtils {
 
-    private static Logger LOGGER = Logger.getLogger(EmailUtilsImpl.class);
-
-    private List<String> specialRecipients = new ArrayList<String>();
-    private boolean override = false, logonly = false;
-    private String overrideEmail = null, from = null;
+    private final static Logger LOGGER = Logger.getLogger(EmailUtilsImpl.class);
 
     private final MailLibrary mailLibrary;
-    private final CascadingPropertyLoader pLoader;
     private final RepositoryService repositoryService;
 
-    @Value("${services.repo-manager.baseUrl}")
+    @Value("${services.repomanager.baseUrl}")
     private String baseUrl;
-
-    @Value("${services.repo-manager.adminEmail}")
-    private String adminEmail;
 
     @Value("${services.repomanager.usagestats.adminEmail}")
     private String usageStatsAdminEmail;
 
-    @Value("${services.provide.adminEmail}")
+    @Value("${services.repomanager.provide.adminEmail}")
     private String provideAdminEmail;
 
     @Value("${validator.results.url}")
     private String valBaseUrl;
 
     @Autowired
-    EmailUtilsImpl(MailLibrary mailLibrary, CascadingPropertyLoader pLoader,
-                   RepositoryService repositoryService) {
+    EmailUtilsImpl(MailLibrary mailLibrary, RepositoryService repositoryService) {
         this.mailLibrary = mailLibrary;
-        this.pLoader = pLoader;
         this.repositoryService = repositoryService;
-    }
-
-
-    @PostConstruct
-    public void init(){
-        System.out.println("url -> " + this.baseUrl);
-    }
-
-
-    @Override
-    public void reportException(Exception exception) {
-        Writer writer = new StringWriter();
-        PrintWriter printWriter = new PrintWriter(writer);
-        exception.printStackTrace(printWriter);
-
-        List<String> recipients = new ArrayList<String>();
-
-        try {
-            recipients.add(this.adminEmail);
-            String message = "An exception has occurred:\n"+writer.toString();
-            String subject = "Automatic Bug Report";
-            this.sendMail(recipients, subject, message, false, null);
-        } catch (Exception e) {
-            LOGGER.error("Error sending error report", e);
-        }
     }
 
     @Override
@@ -106,7 +65,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Best,\n" +
                     "The OpenAIRE team";
 
-            this.sendMail(this.usageStatsAdminEmail, subject, message, false, null);
+            this.sendMail(this.usageStatsAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending request to enable metrics email to administrator: " + this.usageStatsAdminEmail, e);
@@ -143,7 +102,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Best,\n" +
                     "The OpenAIRE team";
 
-            this.sendMail(piwikInfo.getRequestorEmail(), subject, message, false, null);
+            this.sendMail(piwikInfo.getRequestorEmail(), subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending request to enable metrics email to user: " + piwikInfo.getRequestorEmail(), e);
@@ -170,7 +129,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Best,\n" +
                     "The OpenAIRE team";
 
-            this.sendMail(this.usageStatsAdminEmail, subject, message, false, null);
+            this.sendMail(this.usageStatsAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending metrics enabled notification email to administator: " + this.usageStatsAdminEmail, e);
@@ -198,7 +157,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Best,\n" +
                     "The OpenAIRE team";
 
-            this.sendMail(piwikInfo.getRequestorEmail(), subject, message, false, null);
+            this.sendMail(piwikInfo.getRequestorEmail(), subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending metrics enabled notification email to user: " + piwikInfo.getRequestorEmail(), e);
@@ -224,7 +183,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+            this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to the administrator", e);
@@ -250,7 +209,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
+            this.sendMail(repository.getRegisteredBy(), subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
@@ -285,7 +244,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+            this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration of interface notification email to the administrator", e);
@@ -319,7 +278,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
+            this.sendMail(repository.getRegisteredBy(), subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration of interface notification email to user: " + repository.getRegisteredBy(), e);
@@ -352,7 +311,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
+            this.sendMail(repository.getRegisteredBy(), subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
@@ -385,7 +344,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+            this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
@@ -417,7 +376,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
+            this.sendMail(repository.getRegisteredBy(), subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
@@ -450,7 +409,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+            this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
@@ -481,7 +440,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(issuer, subject, message, false, null);
+            this.sendMail(issuer, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to the administrator", e);
@@ -512,7 +471,7 @@ public class EmailUtilsImpl implements EmailUtils {
                         "Regards,\n" +
                         "the OpenAIRE technical team\n";
 
-                this.sendMail(this.provideAdminEmail, subject, message, false, null);
+                this.sendMail(this.provideAdminEmail, subject, message);
 
             } catch (Exception e) {
                 LOGGER.error("Error while sending registration notification email to the administrator", e);
@@ -545,7 +504,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(issuer, subject, message, false, null);
+            this.sendMail(issuer, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
@@ -578,7 +537,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+            this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
@@ -601,7 +560,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(issuer, subject, message, false, null);
+            this.sendMail(issuer, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending validation submission notification email to user: " + issuer, e);
@@ -624,7 +583,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+            this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending validation submission notification email to user: " + issuer, e);
@@ -644,7 +603,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+            this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending validation submission notification email to user: " + issuer, e);
@@ -666,7 +625,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+            this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to the administrator", e);
@@ -690,7 +649,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
+            this.sendMail(repository.getRegisteredBy(), subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
@@ -723,7 +682,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(this.provideAdminEmail, subject, message, false, null);
+            this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to the administrator", e);
@@ -757,7 +716,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(repository.getRegisteredBy(), subject, message, false, null);
+            this.sendMail(repository.getRegisteredBy(), subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredBy(), e);
@@ -780,7 +739,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
 
-            this.sendMail(jobForValidation.getUserEmail(), subject, message, false, null);
+            this.sendMail(jobForValidation.getUserEmail(), subject, message);
 
         } catch (Exception e) {
             LOGGER.error("Error while sending validation submission notification email to user: " + jobForValidation.getUserEmail(), e);
@@ -833,73 +792,17 @@ public class EmailUtilsImpl implements EmailUtils {
 
     }
 
-
-    private void sendMail(String email, String subject, String message, boolean sendToSpecial, List<String> repoAdminMails) throws Exception {
-        ArrayList<String> to = new ArrayList<String>();
-        to.add(email);
-        this.sendMail(to,subject,message,sendToSpecial,repoAdminMails);
+    private void sendMail(String email, String subject, String message) throws Exception {
+        this.sendMail(Collections.singletonList(email), subject, message);
     }
 
-    public void sendMail(List<String> recipients, String subject, String message, boolean sendToSpecial, List<String> repoAdminMails) throws Exception {
-
+    public void sendMail(List<String> recipients, String subject, String message) throws Exception {
         try {
-            if (sendToSpecial) {
-                recipients.addAll(this.specialRecipients);
-            }
-
-            if (repoAdminMails != null)
-                recipients.addAll(repoAdminMails);
-
-            if (this.override) {
-                recipients.clear();
-                recipients.add(overrideEmail);
-            }
-            if (!logonly)
-                mailLibrary.sendEmail(recipients.toArray(new String[]{}), subject, message);
             LOGGER.debug("Sending mail to Recipients: " + recipients + " Subject: " + subject + " Message: " + message);
+            mailLibrary.sendEmail(recipients.toArray(new String[]{}), subject, message);
         } catch (Exception e) {
             LOGGER.error("Error sending mail to Recipients: " + recipients + " Subject: " + subject + " Message: " + message, e);
-            throw new Exception(e);
+            throw e;
         }
     }
-
-    private String getEmailProperty(String key) {
-        return pLoader.getProperties().getProperty(key);
-    }
-
-    public void setSpecialRecipients(String specialRecipients) {
-        String[] recps = specialRecipients.split(",");
-
-        for (String recp : recps) {
-            recp = recp.trim();
-
-            this.specialRecipients.add(recp);
-        }
-    }
-
-
-    public void setOverride(boolean override) {
-        this.override = override;
-    }
-
-    public void setOverrideEmail(String overrideEmail) {
-        this.overrideEmail = overrideEmail;
-    }
-
-    public String getFrom() {
-        return from;
-    }
-
-    public void setFrom(String from) {
-        this.from = from;
-    }
-
-    public boolean isLogonly() {
-        return logonly;
-    }
-
-    public void setLogonly(boolean logonly) {
-        this.logonly = logonly;
-    }
-
 }

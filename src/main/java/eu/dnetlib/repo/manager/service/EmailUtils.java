@@ -8,9 +8,6 @@ import org.springframework.security.core.Authentication;
 
 public interface EmailUtils {
 
-
-    void reportException(Exception exception);
-
     void sendAdministratorRequestToEnableMetrics(PiwikInfo piwikInfo) throws Exception;
 
     void sendUserRequestToEnableMetrics(PiwikInfo piwikInfo) throws Exception;

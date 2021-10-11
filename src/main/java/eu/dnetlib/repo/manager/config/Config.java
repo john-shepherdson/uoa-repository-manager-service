@@ -10,15 +10,7 @@ import java.io.IOException;
 
 @Configuration
 @ImportResource("classpath*:/gr/uoa/di/driver/app/springContext-commons.xml")
+@PropertySource("application-compat.properties")
 public class Config {
 
-    @Bean
-    public PropertySourcesPlaceholderConfigurer getPropertySourcesPlaceholderConfigurer() throws IOException {
-        PropertySourcesPlaceholderConfigurer ppc = new PropertySourcesPlaceholderConfigurer();
-
-        ppc.setLocations((new PathMatchingResourcePatternResolver().getResources("classpath*:/**/springContext-*.properties")));
-        ppc.setIgnoreResourceNotFound(true);
-        
-        return ppc;
-    }
 }

@@ -55,6 +55,8 @@ public interface RepositoryService {
                                                          String officialName, String requestSortBy, String order,
                                                          int page, int pageSize) throws Exception;
 
+    int getTotalRegisteredRepositories();
+
     List<RepositoryInterface> getRepositoryInterface(String id) throws JSONException;
 
     Repository addRepository(String datatype, Repository repository) throws Exception;

@@ -19,6 +19,7 @@ import eu.dnetlib.repo.manager.service.security.RoleMappingService;
 import eu.dnetlib.repo.manager.utils.Converter;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.apache.http.entity.ContentType;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -33,6 +34,7 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.MimeType;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -308,6 +310,16 @@ public class RepositoryServiceImpl implements RepositoryService {
             LOGGER.error("Error searching registered datasources", e);
             throw e;
         }
+    }
+
+    @Override
+    public int getTotalRegisteredRepositories() {
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(baseAddress + "/ds/countregistered")
+                .queryParam("fromDate", "1900-01-01")
+                .build().encode();
+
+        return restTemplate.getForObject(uriComponents.toUri(), Integer.class);
     }
 
     private Repository updateRepositoryInfo(Repository r) throws JSONException {

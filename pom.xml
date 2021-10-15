@@ -20,25 +20,107 @@
     </properties>
 
     <dependencies>
+	<dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-log4j2</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
-            <version>${spring.boot.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jdbc</artifactId>
-            <version>${spring.boot.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-actuator-autoconfigure</artifactId>
-            <version>${spring.boot.version}</version>
+	</dependency>
+	<dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-tomcat</artifactId>
+	    <!--<scope>provided</scope>-->
         </dependency>
+	<dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+	<dependency>
+	     <groupId>org.springframework.boot</groupId>
+	     <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+	<!-- https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-netflix-hystrix -->
+	<!--
+<dependency>
+    <groupId>org.springframework.cloud</groupId>
+    <artifactId>spring-cloud-starter-netflix-hystrix</artifactId>
+    <version>2.2.9.RELEASE</version>
+</dependency>
+<dependency>
+  <groupId>org.springframework.cloud</groupId>
+  <artifactId>spring-cloud-starter-bootstrap</artifactId>
+  <version>3.0.1</version>
+</dependency>
+-->
+<!--
+	<dependency>
+	     <groupId>javax.el</groupId>
+	     <artifactId>javax.el-api</artifactId>
+	     <version>3.0.0</version>
+	</dependency>
+-->
         <dependency>
             <groupId>eu.dnetlib</groupId>
             <artifactId>uoa-clients</artifactId>
             <version>[2.0.0-SNAPSHOT, 3.0.0)</version>
+	    <exclusions>
+		    <exclusion>
+			    <groupId>log4j</groupId>
+			    <artifactId>log4j</artifactId>
+		    </exclusion>
+
+		    <exclusion>
+			    <groupId>javax.servlet</groupId>
+			    <artifactId>javax.servlet-api</artifactId>
+		    </exclusion>
+		    <exclusion>
+			    <groupId>com.google.gwt</groupId>
+			    <artifactId>gwt-user</artifactId>
+		    </exclusion>
+	    </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>eu.dnetlib</groupId>
+            <artifactId>dnet-runtime</artifactId>
+            <version>1.0.2-SNAPSHOT</version>
+	    <exclusions>
+                    <exclusion>
+                            <groupId>log4j</groupId>
+                            <artifactId>log4j</artifactId>
+                    </exclusion>
+            </exclusions>
+        </dependency>
+	<dependency>
+            <groupId>eu.dnetlib</groupId>
+            <artifactId>uoa-hcm</artifactId>
+            <version>[2.0.0-SNAPSHOT, 3.0.0)</version>
+	    <exclusions>
+		    <exclusion>
+			    <groupId>log4j</groupId>
+			    <artifactId>log4j</artifactId>
+		    </exclusion>
+	    </exclusions>
         </dependency>
 <!--        <dependency>-->
 <!--            <groupId>org.springframework</groupId>-->
@@ -64,6 +146,10 @@
                     <groupId>cglib</groupId>
                     <artifactId>cglib</artifactId>
                 </exclusion>
+		    <exclusion>
+			    <groupId>log4j</groupId>
+			    <artifactId>log4j</artifactId>
+		    </exclusion>
             </exclusions>
         </dependency>
         <dependency>
@@ -99,11 +185,11 @@
             <artifactId>oai4j</artifactId>
             <version>[0.6b1,)</version>
         </dependency>
-<!--        <dependency>-->
-<!--            <groupId>xalan</groupId>-->
-<!--            <artifactId>xalan</artifactId>-->
-<!--            <version>2.7.2</version>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>xalan</groupId>
+            <artifactId>xalan</artifactId>
+            <version>2.7.2</version>
+        </dependency>
 
 <!--        <dependency>-->
 <!--            <groupId>xerces</groupId>-->
@@ -111,19 +197,20 @@
 <!--            <version>2.11.0</version>-->
 <!--        </dependency>-->
 
+<!--
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-core</artifactId>
-            <version>2.5.1</version>
+            <version>2.9.4</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>2.5.1</version>
+            <version>2.9.4</version>
             <scope>compile</scope>
         </dependency>
-
+-->
 <!--        <dependency>-->
 <!--            <groupId>org.springframework</groupId>-->
 <!--            <artifactId>spring-context</artifactId>-->
@@ -204,15 +291,27 @@
         <dependency>
             <groupId>org.springframework.session</groupId>
             <artifactId>spring-session-data-redis</artifactId>
-            <version>1.3.1.RELEASE</version>
+    </dependency>
+	<!--
+        <dependency>
+            <groupId>org.springframework.session</groupId>
+            <artifactId>spring-session-data-redis</artifactId>
+	    <version>2.5.1</version>
             <type>pom</type>
-        </dependency>
+    </dependency>
+-->
+    
         <!-- https://mvnrepository.com/artifact/redis.clients/jedis -->
         <dependency>
             <groupId>redis.clients</groupId>
             <artifactId>jedis</artifactId>
-            <version>2.9.0</version>
-        </dependency>
+	    <version>${jedis.version}</version>
+	    <!--<version>3.7.0</version>-->
+	</dependency>
+<dependency>
+<groupId>org.apache.commons</groupId>
+<artifactId>commons-pool2</artifactId>
+</dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
@@ -224,18 +323,18 @@
             <artifactId>cors-filter</artifactId>
             <version>2.5</version>
         </dependency>
-
         <dependency>
             <groupId>com.netflix.hystrix</groupId>
             <artifactId>hystrix-core</artifactId>
             <version>1.5.18</version>
-        </dependency>
+	</dependency>
+	<!--
         <dependency>
             <groupId>com.netflix.rxjava</groupId>
             <artifactId>rxjava-core</artifactId>
             <version>0.20.7</version>
         </dependency>
-
+-->
         <!-- https://mvnrepository.com/artifact/javax.xml.ws/jaxws-api -->
         <dependency>
             <groupId>javax.xml.ws</groupId>
@@ -315,9 +414,23 @@
 
     </dependencies>
 
+
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.session</groupId>
+      <artifactId>spring-session-bom</artifactId>
+      <version>2021.0.2</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+
     <build>
         <outputDirectory>${project.build.directory}/${project.build.finalName}/WEB-INF/classes</outputDirectory>
         <plugins>
+<!--
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -328,7 +441,6 @@
                     <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
-
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
@@ -336,7 +448,13 @@
                 <configuration>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
-            </plugin>
+	    </plugin>
+		-->
+<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+
             <plugin>
                 <groupId>cz.habarta.typescript-generator</groupId>
                 <artifactId>typescript-generator-maven-plugin</artifactId>

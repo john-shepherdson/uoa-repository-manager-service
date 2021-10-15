@@ -258,6 +258,9 @@ public class RepositoryServiceImpl implements RepositoryService {
         String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
         JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
         while (jsonArray.length() > 0) {
+
+LOGGER.debug("json: " + jsonArray);
+
             resultSet.addAll(mapper.readValue(String.valueOf(jsonArray),
                     mapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class)));
             page += 1;

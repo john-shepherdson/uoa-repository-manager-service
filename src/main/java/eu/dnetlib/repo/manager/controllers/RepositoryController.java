@@ -235,7 +235,7 @@ public class RepositoryController {
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOf(#id)")
-    public RepositoryInterface updateRepositoryInterface(@RequestParam("id") String id,
+    public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String id,
                                                          @RequestParam("registeredBy") String registeredBy,
                                                          @RequestParam(value = "comment", required = false) String comment,
                                                          @RequestBody RepositoryInterface repositoryInterface) throws Exception {

@@ -169,7 +169,7 @@ public class RepositoryController {
     }
 
     @RequestMapping(value = "/deleteInterface/", method = RequestMethod.DELETE)
-    @PreAuthorize("@authorizationService.isMemberOf(#id)")
+    @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOf(#id)")
     public void deleteRepositoryInterface(@RequestParam("id") String id,
                                           @RequestParam("registeredBy") String registeredBy) {
         repositoryService.deleteRepositoryInterface(id, registeredBy);
@@ -185,6 +185,17 @@ public class RepositoryController {
                                                       @RequestParam(value = "comment", required = false) String comment,
                                                       @RequestBody RepositoryInterface repositoryInterface) throws Exception {
         return repositoryService.addRepositoryInterface(datatype, id, registeredBy, comment, repositoryInterface);
+    }
+
+    @RequestMapping(value = "/updateRepositoryInterface", method = RequestMethod.POST,
+            consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOf(#id)")
+    public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String id,
+                                                         @RequestParam("registeredBy") String registeredBy,
+                                                         @RequestParam(value = "comment", required = false) String comment,
+                                                         @RequestBody RepositoryInterface repositoryInterface) throws Exception {
+        return repositoryService.updateRepositoryInterface(id, registeredBy, comment, repositoryInterface);
     }
 
     @RequestMapping(value = "/getUrlsOfUserRepos/{page}/{size}/", method = RequestMethod.GET,
@@ -230,18 +241,6 @@ public class RepositoryController {
     public Map<String, String> getListLatestUpdate(@PathVariable("mode") String mode) throws JSONException {
         return repositoryService.getListLatestUpdate(mode);
     }
-
-    @RequestMapping(value = "/updateRepositoryInterface", method = RequestMethod.POST,
-            consumes = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOf(#id)")
-    public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String id,
-                                                         @RequestParam("registeredBy") String registeredBy,
-                                                         @RequestParam(value = "comment", required = false) String comment,
-                                                         @RequestBody RepositoryInterface repositoryInterface) throws Exception {
-        return repositoryService.updateRepositoryInterface(id, registeredBy, comment, repositoryInterface);
-    }
-
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////

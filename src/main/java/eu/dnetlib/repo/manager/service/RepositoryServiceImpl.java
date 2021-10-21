@@ -657,8 +657,8 @@ LOGGER.debug("json: " + jsonArray);
         try {
             emailUtils.sendAdminRegisterInterfaceEmail(e, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
             emailUtils.sendUserRegisterInterfaceEmail(e, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
-        } catch (Exception e) {
-            LOGGER.error("Error sending emails: " + e);
+        } catch (Exception ex) {
+            LOGGER.error("Error sending emails: " + ex);
         }
 
         submitInterfaceValidation(e, registeredBy, repositoryInterface, false);

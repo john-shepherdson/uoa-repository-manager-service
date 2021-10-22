@@ -9,7 +9,8 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.common.exceptions.UnauthorizedClientException;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.session.ExpiringSession;
+import org.springframework.session.Session;
+//import org.springframework.session.ExpiringSession;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.stereotype.Service;
 
@@ -28,11 +29,11 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
 
     public void update(String email, Collection<? extends GrantedAuthority> authorities) {
         if (sessions != null) {
-            Map<String, ExpiringSession> map = sessions.
+            Map<String, Session> map = sessions.
                     findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, email);
             if (map != null) {
                 logger.debug(map.values().toArray().length);
-                for (ExpiringSession session : map.values()) {
+                for (Session session : map.values()) {
                     logger.debug(session.getId());
                     if (!session.isExpired()) {
                         SecurityContext securityContext = session.getAttribute(SPRING_SECURITY_CONTEXT_KEY);

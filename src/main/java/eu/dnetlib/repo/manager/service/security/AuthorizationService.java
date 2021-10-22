@@ -21,6 +21,11 @@ public interface AuthorizationService {
      */
     boolean isMemberOf(String id);
 
+    /**
+     * @param id repository interface Id to check.
+     * @return Checks if a user is a member of a repository interface.
+     */
+    boolean isMemberOfInterface(String id);
 
     /**
      * Returns a list of admins of the resource.

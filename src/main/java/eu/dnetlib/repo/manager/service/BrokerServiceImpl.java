@@ -50,9 +50,6 @@ public class BrokerServiceImpl implements BrokerService {
 
     private HashMap<String, Term> topics = new HashMap<String, Term>();
 
-    @Autowired
-    private EmailUtils emailUtils;
-
     @PostConstruct
     private void initDnetTopicsMap() {
 
@@ -66,8 +63,7 @@ public class BrokerServiceImpl implements BrokerService {
             for (JsonNode term : root.path("terms"))
                 topics.put(term.path("code").textValue(), parseTerm(term));
         } catch (IOException e) {
-            LOGGER.debug("Exception on initDnetTopicsMap", e);
-            emailUtils.reportException(e);
+            LOGGER.error("Exception on initDnetTopicsMap", e);
         }
     }
 
@@ -93,8 +89,7 @@ public class BrokerServiceImpl implements BrokerService {
 //                ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
 //            }
         } catch (Exception e) {
-            LOGGER.debug("Exception on getDatasourcesOfUser", e);
-            emailUtils.reportException(e);
+            LOGGER.error("Exception on getDatasourcesOfUser", e);
         }
         long end = System.currentTimeMillis();
         System.out.println("Getting datasources of user in " + (end - start) + "ms");
@@ -117,8 +112,6 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<List<BrowseEntry>>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on getTopicsForDatasource", e);
-            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
 
@@ -151,13 +144,9 @@ public class BrokerServiceImpl implements BrokerService {
                     }
             );
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on advancedShowEvents", e);
-            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return resp.getBody();
-
-
     }
 
 
@@ -210,8 +199,6 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<EventsPage>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on showEvents", e);
-            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -236,8 +223,6 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Map<String, List<SimpleSubscriptionDesc>>>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on getSimpleSubscriptionsOfUser", e);
-            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -272,8 +257,6 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Subscription>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on OpenaireSubscription", e);
-            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
 
@@ -296,8 +279,6 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Void>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on unsubscribe", e);
-            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return new ResponseEntity<>("OK", HttpStatus.OK);
@@ -320,8 +301,6 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Subscription>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on getSubscription", e);
-            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -351,8 +330,6 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<EventsPage>() {
                     });
         } catch (RestClientException e) {
-            LOGGER.debug("Exception on getNotificationsBySubscriptionId", e);
-            emailUtils.reportException(e);
             throw new BrokerException(e);
         }
         return resp.getBody();

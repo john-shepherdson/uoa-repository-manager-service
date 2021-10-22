@@ -53,7 +53,16 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     public boolean isMemberOf(String repoId) {
         String repoRole = roleMappingService.convertRepoIdToEncodedAuthorityId(repoId);
         return SecurityContextHolder.getContext().getAuthentication().getAuthorities()
-                .parallelStream().anyMatch(authority -> authority.toString().equals(repoRole));
+                .stream().anyMatch(authority -> authority.toString().equals(repoRole));
+    }
+
+    @Override
+    public boolean isMemberOfInterface(String interfaceId) {
+
+        //TODO blame Konstantinos Spyrou. He forced my hand...
+        String repoId = interfaceId.split("::")[1] + "::" + interfaceId.split("::")[2];
+
+        return isMemberOf(repoId);
     }
 
     @Override

@@ -21,21 +21,6 @@
 
     <!--<import resource="classpath*:/gr/uoa/di/driver/app/springContext-registrator.xml"/>-->
 
-
-
-
-    <bean id="maillib" class="eu.dnetlib.utils.MailLibrary" init-method="init">
-        <property name="mailhost" value="${services.validator.mail.host}"/>
-        <property name="smtpPort" value="${services.validator.mail.port}"/>
-        <property name="authenticate" value="${services.validator.mail.authenticate}"/>
-        <property name="username" value="${services.validator.mail.username}"/>
-        <property name="password" value="${services.validator.mail.password}"/>
-        <property name="from" value="${services.validator.mail.fromAddress}"/>
-        <property name="replyTo" value="${services.validator.mail.replyToAddress}"/>
-        <property name="mode" value="${services.validator.mail.mode}"/>
-        <property name="debug" value="${services.validator.mail.debug}"/>
-    </bean>
-
     <bean class="eu.dnetlib.repo.manager.config.CascadingPropertyLoader"
           id="propertyLoader">
         <property name="order" value="2"/>

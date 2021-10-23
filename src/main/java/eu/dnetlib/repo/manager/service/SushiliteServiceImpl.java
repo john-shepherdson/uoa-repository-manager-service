@@ -19,7 +19,7 @@ import java.util.List;
 public class SushiliteServiceImpl implements SushiliteService {
 
 
-    @Value("${services.repomanager.usagestats.sushiliteEndpoint}")
+    @Value("${services.provide.usagestats.sushiliteEndpoint}")
     private String usagestatsSushiliteEndpoint;
 
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(SushiliteServiceImpl.class);

@@ -30,7 +30,7 @@ public class RegistryCalls implements AaiRegistryService {
     public final RegistryUtils jsonUtils;
 
     @Autowired
-    RegistryCalls(@Value("${aai.registry.coid:2}") String coid,
+    RegistryCalls(@Value("${services.provide.aai.registry.coid:2}") String coid,
                   HttpUtils httpUtils, RegistryUtils registryUtils) {
         this.coid = coid;
         this.httpUtils = httpUtils;

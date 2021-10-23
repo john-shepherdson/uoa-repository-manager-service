@@ -20,7 +20,7 @@ public class OpenAIREAuthoritiesMapper implements OIDCAuthoritiesMapper {
 
     private static final Logger logger = Logger.getLogger(OpenAIREAuthoritiesMapper.class);
 
-    @Value("${services.repo-manager.adminEmail}")
+    @Value("${services.provide.adminEmail}")
     String adminEmail;
 
     @Override

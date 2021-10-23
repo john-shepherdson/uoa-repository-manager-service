@@ -19,7 +19,6 @@ import eu.dnetlib.repo.manager.service.security.RoleMappingService;
 import eu.dnetlib.repo.manager.utils.Converter;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.apache.http.entity.ContentType;
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -34,7 +33,6 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.MimeType;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
@@ -62,16 +60,16 @@ public class RepositoryServiceImpl implements RepositoryService {
     private final EmailUtils emailUtils;
     private final ValidatorService validatorService;
 
-    @Value("${api.baseAddress}")
+    @Value("${services.provide.clients.dsm}")
     private String baseAddress;
 
-    @Value("${services.repo-manager.adminEmail}")
+    @Value("${services.provide.adminEmail}")
     private String adminEmail;
 
-    @Value("${services.repomanager.usageStatisticsDiagramsBaseURL}")
+    @Value("${services.provide.usageStatisticsDiagramsBaseURL}")
     private String usageStatisticsDiagramsBaseURL;
 
-    @Value("${services.repomanager.usageStatisticsNumbersBaseURL}")
+    @Value("${services.provide.usageStatisticsNumbersBaseURL}")
     private String usageStatisticsNumbersBaseURL;
 
 

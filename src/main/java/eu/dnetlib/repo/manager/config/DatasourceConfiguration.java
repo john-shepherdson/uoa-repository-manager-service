@@ -14,16 +14,16 @@ public class DatasourceConfiguration {
 
     private static Logger LOGGER = Logger.getLogger(DatasourceConfiguration.class);
 
-    @Value("${services.repomanager.db.driverClassName}")
+    @Value("${services.provide.db.driverClassName}")
     private String driverClassname;
 
-    @Value("${services.repomanager.db.url}")
+    @Value("${services.provide.db.url}")
     private String URL;
 
-    @Value("${services.repomanager.db.username}")
+    @Value("${services.provide.db.username}")
     private String username;
 
-    @Value("${services.repomanager.db.password}")
+    @Value("${services.provide.db.password}")
     private String password;
 
     @Bean

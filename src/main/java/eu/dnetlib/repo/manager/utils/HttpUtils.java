@@ -18,13 +18,13 @@ public class HttpUtils {
 
     private static final Logger logger = Logger.getLogger(HttpUtils.class);
 
-    @Value("${aai.registry.url}")
+    @Value("${services.provide.aai.registry.url}")
     private String registryUrl;
 
-    @Value("${aai.registry.authentication.username}")
+    @Value("${services.provide.aai.registry.username}")
     private String user;
 
-    @Value("${aai.registry.authentication.password}")
+    @Value("${services.provide.aai.registry.password}")
     private String password;
 
     public JsonElement post(String path, JsonObject body) {

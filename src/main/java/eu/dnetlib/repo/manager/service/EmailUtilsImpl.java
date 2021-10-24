@@ -32,7 +32,7 @@ public class EmailUtilsImpl implements EmailUtils {
     @Value("${services.provide.usagestats.adminEmail}")
     private String usageStatsAdminEmail;
 
-    @Value("${services.repomanager.provide.adminEmail}")
+    @Value("${services.provide.adminEmail}")
     private String provideAdminEmail;
 
     @Value("${services.provide.validator.results.url}")

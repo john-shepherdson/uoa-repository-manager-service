@@ -15,7 +15,6 @@ import javax.annotation.PostConstruct;
 
 @Configuration
 @EnableRedisHttpSession
-@PropertySource(value = {"classpath:application.properties"} )
 @ComponentScan(basePackages = {
         "org.eurocris.openaire.cris.validator.service",
         "eu.dnetlib.repo.manager.*"})

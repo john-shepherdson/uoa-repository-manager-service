@@ -15,7 +15,6 @@ import javax.annotation.PostConstruct;
 
 @Configuration
 @EnableRedisHttpSession
-@PropertySource(value = {"classpath:application.properties"} )
 @ComponentScan(basePackages = {
         "org.eurocris.openaire.cris.validator.service",
         "eu.dnetlib.repo.manager.*"})
@@ -23,17 +22,17 @@ public class RedisConfiguration {
 
     private static Logger LOGGER = Logger.getLogger(RedisConfiguration.class);
 
-    @Value("${redis.host}")
+    @Value("${services.provide.redis.host}")
     private String host;
 
-    @Value("${redis.port:6379}")
+    @Value("${services.provide.redis.port:6379}")
     private String port;
 
-    @Value("${redis.password}")
+    @Value("${services.provide.redis.password}")
     private String password;
 
-    @Value("${aai.mode}")
-    private String aai_mode;
+    @Value("${services.provide.aai.oidc.domain}")
+    private String domain;
 
     @PostConstruct
     private void init(){
@@ -56,9 +55,7 @@ public class RedisConfiguration {
         DefaultCookieSerializer serializer = new DefaultCookieSerializer();
         serializer.setCookieName("openAIRESession");
         serializer.setCookiePath("/");
-        if(aai_mode.equalsIgnoreCase("production") || aai_mode.equalsIgnoreCase("beta"))
-            serializer.setDomainName(".openaire.eu");
-//        serializer.setDomainName(".athenarc.gr");
+        serializer.setDomainName(domain);
         LOGGER.info("Serializer : " + serializer);
         return serializer;
     }

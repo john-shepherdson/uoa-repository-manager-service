@@ -16,7 +16,7 @@ public class AaiRoleMappingService implements RoleMappingService {
 
     private static final Logger logger = Logger.getLogger(AaiRoleMappingService.class);
 
-    @Value("${aai.registry.production:true}")
+    @Value("${services.provide.aai.registry.production:true}")
     private boolean production;
 
 

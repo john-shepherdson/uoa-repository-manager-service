@@ -19,9 +19,6 @@ public class UserServiceImpl implements UserService {
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger
             .getLogger(UserServiceImpl.class);
 
-    @Value("${oidc.issuer}")
-    private String oidc_issuer;
-
     @Override
     public ResponseEntity<Object> login() {
         OIDCAuthenticationToken authentication = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();

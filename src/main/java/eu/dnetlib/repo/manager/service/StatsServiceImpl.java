@@ -15,11 +15,11 @@ public class StatsServiceImpl implements StatsService {
     @Autowired
     RestTemplate restTemplate;
 
-    @Value("${search.api.baseAddress}")
+    @Value("${services.provide.clients.search}")
     private String baseAddress;
-    @Value("${search.api.usagestats}")
+    @Value("${services.provide.clients.usagestats}")
     private String usagestatsBaseAddress;
-    @Value("${search.api.usageEvents}")
+    @Value("${services.provide.clients.usageEvents}")
     private String usagestatsEvents;
 
     @Override

@@ -18,9 +18,9 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.Collection;
 
-@RestController
-@RequestMapping(value = "/role-management")
-@Api(description = "Role Management", value = "role-management")
+//@RestController
+//@RequestMapping(value = "/role-management")
+//@Api(description = "Role Management", value = "role-management")
 public class UserRoleController {
 
     private final AaiRegistryService aaiRegistryService;

@@ -33,11 +33,11 @@ public class BrokerServiceImpl implements BrokerService {
 
     @Autowired
     private RepositoryServiceImpl repoAPI;
-    @Value("${services.broker.url}:${services.broker.port}/${services.broker.api}${services.broker.openaire}")
+    @Value("${services.provide.broker.url}:${services.provide.broker.port}/${services.provide.broker.api}${services.provide.broker.openaire}")
     private String openairePath;
-    @Value("${services.broker.url}:${services.broker.port}/${services.broker.api}")
+    @Value("${services.provide.broker.url}:${services.provide.broker.port}/${services.provide.broker.api}")
     private String apiPath;
-    @Value("${topic_types.url}")
+    @Value("${services.provide.topic_types.url}")
     private String topicsURL;
 
     private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger

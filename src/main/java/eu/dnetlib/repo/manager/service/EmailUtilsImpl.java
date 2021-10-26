@@ -26,16 +26,16 @@ public class EmailUtilsImpl implements EmailUtils {
     private final MailLibrary mailLibrary;
     private final RepositoryService repositoryService;
 
-    @Value("${services.repomanager.baseUrl}")
+    @Value("${services.provide.baseUrl}")
     private String baseUrl;
 
-    @Value("${services.repomanager.usagestats.adminEmail}")
+    @Value("${services.provide.usagestats.adminEmail}")
     private String usageStatsAdminEmail;
 
-    @Value("${services.repomanager.provide.adminEmail}")
+    @Value("${services.provide.adminEmail}")
     private String provideAdminEmail;
 
-    @Value("${validator.results.url}")
+    @Value("${services.provide.validator.results.url}")
     private String valBaseUrl;
 
     @Autowired

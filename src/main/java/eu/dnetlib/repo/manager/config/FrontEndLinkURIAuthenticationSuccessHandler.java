@@ -30,8 +30,8 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
     }
 
 
-    @Value("${aai.mode}")
-    private String aai_mode;
+    @Value("${services.provide.aai.oidc.domain}")
+    private String domain;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
@@ -47,8 +47,7 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
         } else {
             accessToken.setMaxAge(3600);
         }
-        if (aai_mode.equalsIgnoreCase("production") || aai_mode.equalsIgnoreCase("beta"))
-            accessToken.setDomain(".openaire.eu");
+        accessToken.setDomain(domain);
         accessToken.setPath("/");
 
         response.addCookie(accessToken);

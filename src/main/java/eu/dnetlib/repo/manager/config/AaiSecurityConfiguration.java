@@ -24,22 +24,22 @@ import java.util.*;
 @EnableWebSecurity
 public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
 
-    @Value("${webapp.dev.front}")
+    @Value("${services.provide.aai.oidc.webURL}")
     private String logoutSuccessUrl;
 
-    @Value("${oidc.issuer}")
+    @Value("${services.provide.aai.oidc.issuer}")
     private String oidcIssuer;
 
-    @Value("${oidc.id}")
+    @Value("${services.provide.aai.oidc.id}")
     private String oidcId;
 
-    @Value("${oidc.secret}")
+    @Value("${services.provide.aai.oidc.secret}")
     private String oidcSecret;
 
-    @Value("${oidc.dev.home}")
+    @Value("${services.provide.aai.oidc.redirectURL}")
     private String oidcDevHome;
 
-    @Value("${webapp.dev.front}")
+    @Value("${services.provide.aai.oidc.webURL}")
     private String webAppFrontEnd;
 
     @Bean

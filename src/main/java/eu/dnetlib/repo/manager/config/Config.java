@@ -20,10 +20,10 @@ import org.springframework.context.annotation.*;
 @Configuration
 public class Config {
 
-    @Value("${ISLookUpService.url}")
+    @Value("${services.provide.iSLookUpService.url}")
     private String lookupURL;
 
-	@Value("${ValidatorService.url}")
+	@Value("${services.provide.validatorService.url}")
     private String validatorUrl;
 
     @Bean(name="vocabularyLoader")

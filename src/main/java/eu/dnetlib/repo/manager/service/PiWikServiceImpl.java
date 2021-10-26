@@ -36,7 +36,7 @@ public class PiWikServiceImpl implements PiWikService {
     private DataSource dataSource;
 
 
-    @Value("${services.repomanager.analyticsURL}")
+    @Value("${services.provide.analyticsURL}")
     private String analyticsURL;
 
 

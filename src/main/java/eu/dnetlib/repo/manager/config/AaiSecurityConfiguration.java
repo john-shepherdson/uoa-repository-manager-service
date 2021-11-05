@@ -67,10 +67,6 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
                     .regexMatchers("/metrics").permitAll()
                     .anyRequest().authenticated()
                 .and()
-//                .anonymous().disable()
-                .httpBasic()
-                .authenticationEntryPoint(authenticationEntryPoint())
-                .and()
                 .logout().logoutUrl("/openid_logout")
                 .invalidateHttpSession(true)
                 .deleteCookies("openAIRESession")
@@ -143,12 +139,6 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
         serverConfiguration.setRevocationEndpointUri(oidcIssuer + "revoke");
         return serverConfiguration;
     }
-
-    @Bean
-    public LoginUrlAuthenticationEntryPoint authenticationEntryPoint() {
-        return new LoginUrlAuthenticationEntryPoint("/openid_connect_login");
-    }
-
 
     @Bean
     public OIDCAuthenticationFilter openIdConnectAuthenticationFilter() throws Exception {

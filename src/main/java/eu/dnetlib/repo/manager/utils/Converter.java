@@ -31,7 +31,8 @@ public class Converter {
 
         Repository repository = new Repository();
 
-        JSONObject datasource = repositoryObject.getJSONObject("datasource");
+//        JSONObject datasource = repositoryObject.getJSONObject("datasource");
+        JSONObject datasource = repositoryObject;
 
         //if( datasource.equals(null))
         //    return null;
@@ -103,9 +104,21 @@ public class Converter {
             repository.setCountryCode(countryCode);
         }
 
+        repository.setConsentTermsOfUse(convertStringToBoolean(datasource.get("consentTermsOfUse").toString()));
+        try {
+            repository.setConsentTermsOfUseDate(convertStringToDate(datasource.get("consentTermsOfUseDate").toString()));
+        } catch (JSONException e) {
+            repository.setConsentTermsOfUseDate(null);
+        }
+        repository.setFullTextDownload(convertStringToBoolean(datasource.get("fullTextDownload").toString()));
+
         /* identities field  */
 
         return repository;
+    }
+
+    public static Boolean convertStringToBoolean(String value) {
+        return value.equals("null") ? null : Boolean.valueOf(value);
     }
 
     public static Date convertStringToDate(String date) {
@@ -169,6 +182,11 @@ public class Converter {
         repositorySnippet.setRegisteredby(repositorySnippetObject.get("registeredby").toString());
         if (repositorySnippet.getRegisteredby().equals("null"))
             repositorySnippet.setRegisteredby("");
+
+        repositorySnippet.setConsentTermsOfUse(repositorySnippetObject.get("consenttermsofuse").toString());
+        repositorySnippet.setFullTextDownload(repositorySnippetObject.get("fulltextdownload").toString());
+        repositorySnippet.setConsentTermsOfUseDate(convertStringToDate(repositorySnippetObject.get("consenttermsofusedate").toString()));
+
         return repositorySnippet;
 
     }
@@ -296,6 +314,9 @@ public class Converter {
         }
 
         repositoryMap.put("subjects", "");
+        repositoryMap.put("consentTermsOfUse", repository.getConsentTermsOfUse());
+        repositoryMap.put("fullTextDownload", repository.getFullTextDownload());
+        repositoryMap.put("consentTermsOfUseDate", convertDateToString(repository.getConsentTermsOfUseDate()));
 
         return mapper.writeValueAsString(repositoryMap);
     }

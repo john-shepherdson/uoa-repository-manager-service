@@ -981,7 +981,7 @@ LOGGER.debug("json: " + jsonArray);
     private UriComponents searchDatasource(String page, String size) {
 
         return UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/search/")
+                .fromHttpUrl(baseAddress + "/ds/searchdetails/")
                 .path("/{page}/{size}/")
                 .queryParam("requestSortBy", "officialname")
                 .queryParam("order", "ASCENDING")

@@ -10,7 +10,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.common.exceptions.UnauthorizedClientException;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.session.Session;
-//import org.springframework.session.ExpiringSession;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.stereotype.Service;
 
@@ -27,10 +26,10 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
     @Autowired
     FindByIndexNameSessionRepository sessions;
 
-    public void update(String email, Collection<? extends GrantedAuthority> authorities) {
+    public void update(String id, Update update) {
         if (sessions != null) {
             Map<String, Session> map = sessions.
-                    findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, email);
+                    findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, id);
             if (map != null) {
                 logger.debug(map.values().toArray().length);
                 for (Session session : map.values()) {
@@ -40,9 +39,9 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
                         Authentication authentication = securityContext.getAuthentication();
                         if (authentication instanceof OIDCAuthenticationToken) {
                             OIDCAuthenticationToken authOIDC = (OIDCAuthenticationToken) authentication;
-                            logger.debug(authorities);
+                            logger.debug(update.authorities(authOIDC.getAuthorities()));
                             securityContext.setAuthentication(new OIDCAuthenticationToken(authOIDC.getSub(), authOIDC.getIssuer(),
-                                    authOIDC.getUserInfo(), authorities, authOIDC.getIdToken(),
+                                    authOIDC.getUserInfo(), update.authorities(authOIDC.getAuthorities()), authOIDC.getIdToken(),
                                     authOIDC.getAccessTokenValue(), authOIDC.getRefreshTokenValue()));
                             logger.debug("Update authorities");
                             session.setAttribute(SPRING_SECURITY_CONTEXT_KEY, securityContext);
@@ -54,13 +53,8 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
         }
     }
 
-    public void update(String email, Update update) {
-        Collection<? extends GrantedAuthority> authorities = update.authorities(SecurityContextHolder.getContext().getAuthentication().getAuthorities());
-        this.update(email, authorities);
-    }
-
-    public void addRole(String email, GrantedAuthority role) {
-        this.update(email, old -> {
+    public void addRole(String id, GrantedAuthority role) {
+        this.update(id, old -> {
             HashSet<GrantedAuthority> authorities = new HashSet<>(old);
             authorities.add(role);
             return authorities;
@@ -77,8 +71,8 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
         }
     }
 
-    public void removeRole(String email, GrantedAuthority role) {
-        this.update(email, old -> {
+    public void removeRole(String id, GrantedAuthority role) {
+        this.update(id, old -> {
             HashSet<GrantedAuthority> authorities = new HashSet<>(old);
             authorities.remove(role);
             return authorities;

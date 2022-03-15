@@ -5,18 +5,25 @@ import com.google.gson.JsonElement;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
+import org.apache.log4j.LogManager;
+import org.apache.log4j.Logger;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.mitre.openid.connect.model.UserInfo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service("authorizationService")
 public class AuthorizationServiceImpl implements AuthorizationService {
+
+    private static final Logger logger = LogManager.getLogger(AuthorizationServiceImpl.class);
 
     public static final String SUPER_ADMINISTRATOR = "SUPER_ADMINISTRATOR";
     public static final String CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR = "CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR";
@@ -131,17 +138,11 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 
     @Override
     public Collection<String> getUserRoles() {
-        List<String> roles;
-        JsonArray entitlements;
+        Collection<String> roles;
         UserInfo userInfo = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo();
-        if (userInfo.getSource().getAsJsonArray("edu_person_entitlements") != null) {
-            entitlements = userInfo.getSource().getAsJsonArray("edu_person_entitlements");
-        } else if (userInfo.getSource().getAsJsonArray("eduperson_entitlement") != null) {
-            entitlements = userInfo.getSource().getAsJsonArray("eduperson_entitlement");
-        } else {
-            entitlements = new JsonArray();
-        }
-        roles = AuthoritiesMapper.entitlementRoles(entitlements);
+        roles = getUserRoles(userInfo.getEmail());
+
+        logger.debug(String.format("User Roles: %s", String.join(",", roles)));
         return roles;
     }
 

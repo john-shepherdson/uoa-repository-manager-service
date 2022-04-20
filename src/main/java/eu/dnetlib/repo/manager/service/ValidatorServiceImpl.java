@@ -140,7 +140,8 @@ public class ValidatorServiceImpl implements ValidatorService {
             // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
             /////////////////////////////////////////////////////////////////////////////////////////
             if (jobForValidation.getSelectedContentRules()!=null && jobForValidation.getSelectedContentRules().size() == 1 &&
-                    jobForValidation.getSelectedContentRules().contains(-1000)) {
+                    jobForValidation.getSelectedContentRules().contains(-1000)
+                    || jobForValidation.getDesiredCompatibilityLevel().matches("openaire-cris_1.1")) {
                 crisValidatorExecutor.submit(jobForValidation.getBaseUrl(), jobForValidation.getUserEmail());
             } else {
                 this.getValidationService().submitValidationJob(jobForValidation);

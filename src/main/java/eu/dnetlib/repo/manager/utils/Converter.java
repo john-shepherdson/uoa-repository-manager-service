@@ -402,16 +402,11 @@ public class Converter {
         return list;
     }
 
-    public static List<AggregationDetails> getAggregationHistoryFromJson(JSONObject datasourceInfo) throws JSONException {
-        JSONArray rs;
+    public static List<AggregationDetails> getAggregationHistoryFromJson(JSONArray aggregationInfo) throws JSONException {
         List<AggregationDetails> aggregationDetailsList = new ArrayList<>();
 
-        if (datasourceInfo.get("aggregationHistory") != null && !datasourceInfo.get("aggregationHistory").toString().equals("null")) {
-            rs = new JSONArray(datasourceInfo.get("aggregationHistory").toString());
-
-            for (int i = 0; i < rs.length(); i++)
-                aggregationDetailsList.add(jsonToAggregationDetails(rs.getJSONObject(i)));
-        }
+        for (int i = 0; i < aggregationInfo.length(); i++)
+            aggregationDetailsList.add(jsonToAggregationDetails(aggregationInfo.getJSONObject(i)));
 
         return aggregationDetailsList;
     }
@@ -420,16 +415,17 @@ public class Converter {
 
         AggregationDetails aggregationDetails = new AggregationDetails();
 
-        aggregationDetails.setAggregationStage(aggregationObject.get("aggregationStage").toString());
         if (aggregationObject.has("collectionMode"))
             aggregationDetails.setCollectionMode(aggregationObject.get("collectionMode").toString());
         if (aggregationObject.has("indexedVersion"))
             aggregationDetails.setIndexedVersion(Boolean.parseBoolean(aggregationObject.get("indexedVersion").toString()));
+
+        aggregationDetails.setAggregationStage(aggregationObject.get("aggregationStage").toString());
         aggregationDetails.setDate(convertStringToDate(aggregationObject.get("date").toString()));
         aggregationDetails.setNumberOfRecords(Integer.parseInt(aggregationObject.get("numberOfRecords").toString()));
+
         return aggregationDetails;
     }
-
 
     public static List<Timezone> toTimezones(List<String> timezones) {
 

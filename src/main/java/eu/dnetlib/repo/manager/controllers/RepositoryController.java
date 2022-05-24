@@ -80,7 +80,7 @@ public class RepositoryController {
                 Repository repository = repositoryService.getRepositoryById(terms.getId());
                 repository.setConsentTermsOfUse(terms.getConsentTermsOfUse());
                 repository.setFullTextDownload(terms.getFullTextDownload());
-                repository.setConsentTermsOfUseDate(date);
+                repository.setLastConsentTermsOfUseDate(date);
                 repositoryService.updateRepository(repository, SecurityContextHolder.getContext().getAuthentication());
             }
         }

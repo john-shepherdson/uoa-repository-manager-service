@@ -9,6 +9,7 @@ public class RepositoryTerms {
     private Boolean consentTermsOfUse;
     private Boolean fullTextDownload;
     private Date consentTermsOfUseDate;
+    private Date lastConsentTermsOfUseDate;
 
     public RepositoryTerms() {
     }
@@ -51,5 +52,13 @@ public class RepositoryTerms {
 
     public void setConsentTermsOfUseDate(Date consentTermsOfUseDate) {
         this.consentTermsOfUseDate = consentTermsOfUseDate;
+    }
+
+    public Date getLastConsentTermsOfUseDate() {
+        return lastConsentTermsOfUseDate;
+    }
+
+    public void setLastConsentTermsOfUseDate(Date lastConsentTermsOfUseDate) {
+        this.lastConsentTermsOfUseDate = lastConsentTermsOfUseDate;
     }
 }

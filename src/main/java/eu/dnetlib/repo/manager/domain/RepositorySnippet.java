@@ -22,6 +22,9 @@ public class RepositorySnippet {
     private String consentTermsOfUse;
     private Date consentTermsOfUseDate;
 
+    private Date lastConsentTermsOfUseDate;
+    private String eoscDatasourceType;
+
 
     private PiwikInfo piwikInfo;
 
@@ -138,5 +141,21 @@ public class RepositorySnippet {
 
     public void setConsentTermsOfUseDate(Date consentTermsOfUseDate) {
         this.consentTermsOfUseDate = consentTermsOfUseDate;
+    }
+
+    public Date getLastConsentTermsOfUseDate() {
+        return lastConsentTermsOfUseDate;
+    }
+
+    public void setLastConsentTermsOfUseDate(Date lastConsentTermsOfUseDate) {
+        this.lastConsentTermsOfUseDate = lastConsentTermsOfUseDate;
+    }
+
+    public String getEoscDatasourceType() {
+        return eoscDatasourceType;
+    }
+
+    public void setEoscDatasourceType(String eoscDatasourceType) {
+        this.eoscDatasourceType = eoscDatasourceType;
     }
 }

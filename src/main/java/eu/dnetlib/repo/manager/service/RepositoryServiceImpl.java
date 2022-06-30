@@ -72,6 +72,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Value("${services.provide.usageStatisticsNumbersBaseURL}")
     private String usageStatisticsNumbersBaseURL;
 
+    private Converter converter;
 
     private static final Map<String, List<String>> dataSourceClass = new HashMap<>();
     private static final Map<String, String> invertedDataSourceClass = new HashMap<>();
@@ -91,6 +92,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                                  AuthoritiesUpdater authoritiesUpdater,
                                  VocabularyLoader vocabularyLoader,
                                  RestTemplate restTemplate,
+                                 Converter converter,
                                  @Lazy EmailUtils emailUtils,
                                  @Lazy ValidatorService validatorService,
                                  @Lazy PiWikService piWikService) {
@@ -100,6 +102,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         this.authoritiesUpdater = authoritiesUpdater;
         this.vocabularyLoader = vocabularyLoader;
         this.piWikService = piWikService;
+        this.converter = converter;
         this.emailUtils = emailUtils;
         this.validatorService = validatorService;
         this.restTemplate = restTemplate;
@@ -177,7 +180,7 @@ public class RepositoryServiceImpl implements RepositoryService {
             requestFilter.setId(repoId);
             String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
 
-            repos.addAll(Converter.jsonToRepositoryList(new JSONObject(rs)));
+            repos.addAll(converter.toRepositoryList(new JSONObject(rs)));
         }
 
         for (Repository r : repos)
@@ -363,7 +366,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         if (jsonArray.length() == 0)
             throw new ResourceNotFoundException();
 
-        repo = Converter.jsonToRepositorySnippetObject(jsonArray.getJSONObject(0));
+        repo = converter.toRepositorySnippet(jsonArray.getJSONObject(0));
         return repo;
     }
 
@@ -382,7 +385,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         if (jsonArray.length() == 0)
             throw new ResourceNotFoundException();
 
-        repo = Converter.jsonToRepositoryObject(jsonArray.getJSONObject(0));
+        repo = converter.toRepository(jsonArray.getJSONObject(0));
         return updateRepositoryInfo(repo);
     }
 
@@ -396,7 +399,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
         JSONArray aggregationInfo = new JSONObject(rs).getJSONArray("aggregationInfo");
 
-        List<AggregationDetails> aggregationHistory = new ArrayList<>(Converter.getAggregationHistoryFromJson(aggregationInfo));
+        List<AggregationDetails> aggregationHistory = new ArrayList<>(converter.toAggregationHistory(aggregationInfo));
 
         return aggregationHistory;
     }
@@ -441,7 +444,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         requestFilter.setOfficialname(name);
 
         String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
-        List<Repository> repos = Converter.jsonToRepositoryList(new JSONObject(rs));
+        List<Repository> repos = converter.toRepositoryList(new JSONObject(rs));
         for (Repository r : repos)
             updateRepositoryInfo(r);
         return repos;
@@ -457,7 +460,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .build().expand(id).encode();
 
         String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-        return Converter.jsonToRepositoryInterfaceList(new JSONObject(rs));
+        return converter.toRepositoryInterfaceList(new JSONObject(rs));
 
     }
 
@@ -526,7 +529,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .build()
                 .encode();
 
-        String json_repository = Converter.repositoryObjectToJson(repository);
+        String json_repository = converter.toJson(repository);
         LOGGER.debug("JSON to add(update) -> " + json_repository);
 
         HttpEntity<String> httpEntity = new HttpEntity<>(json_repository, httpHeaders);
@@ -552,7 +555,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .build()
                 .encode();
 
-        String json_repository = Converter.repositoryObjectToJson(repository);
+        String json_repository = converter.toJson(repository);
 
         LOGGER.debug("JSON to update -> " + json_repository);
 
@@ -585,7 +588,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .fromHttpUrl(baseAddress + "/ds/add/")
                 .build()
                 .encode();
-        String json_repository = Converter.repositoryObjectToJson(repository);
+        String json_repository = converter.toJson(repository);
         HttpEntity<String> httpEntity = new HttpEntity<String>(json_repository, httpHeaders);
         ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity, ResponseEntity.class);
 
@@ -619,7 +622,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                                                       String comment, RepositoryInterface repositoryInterface) throws Exception {
         Repository e = this.getRepositoryById(repoId);
         repositoryInterface = createRepositoryInterface(e, repositoryInterface, datatype);
-        String json_interface = Converter.repositoryInterfaceObjectToJson(e, repositoryInterface);
+        String json_interface = converter.toJson(e, repositoryInterface);
 
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/add/")
@@ -725,18 +728,18 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public List<String> getDnetCountries() {
         LOGGER.debug("Getting dnet-countries!");
-        return Converter.readFile("countries.txt");
+        return converter.readFile("countries.txt");
     }
 
     @Override
     public List<String> getTypologies() {
-        return Converter.readFile("typologies.txt");
+        return converter.readFile("typologies.txt");
     }
 
     @Override
     public List<Timezone> getTimezones() {
-        List<String> timezones = Converter.readFile("timezones.txt");
-        return Converter.toTimezones(timezones);
+        List<String> timezones = converter.readFile("timezones.txt");
+        return converter.toTimezones(timezones);
     }
 
     @Override

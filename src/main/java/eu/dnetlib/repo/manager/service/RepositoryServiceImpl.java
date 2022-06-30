@@ -399,9 +399,6 @@ public class RepositoryServiceImpl implements RepositoryService {
         List<AggregationDetails> aggregationHistory = new ArrayList<>(Converter.getAggregationHistoryFromJson(aggregationInfo));
 
         return aggregationHistory;
-//        return aggregationHistory.size() == 0 ? aggregationHistory : aggregationHistory.stream()
-//                .sorted(Comparator.comparing(AggregationDetails::getDate).reversed())
-//                .collect(Collectors.toList());
     }
 
     @Override
@@ -754,33 +751,6 @@ public class RepositoryServiceImpl implements RepositoryService {
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setRegisteredby(userEmail);
         return Arrays.asList(restTemplate.postForObject(uriComponents.toUri(), requestFilter, String[].class));
-    }
-
-    @Override
-    public List<String> getDatasourceVocabularies(String mode) {
-
-        List<String> resultSet = new ArrayList<>();
-        for (Map.Entry<String, String> entry : this.getVocabulary("dnet:datasource_typologies").getAsMap().entrySet()) {
-            if (mode.equalsIgnoreCase("aggregator")) {
-                if (entry.getKey().contains("aggregator"))
-                    resultSet.add(entry.getValue());
-            } else if (mode.equalsIgnoreCase("journal")) {
-                if (entry.getKey().contains("journal"))
-                    resultSet.add(entry.getValue());
-            } else if (mode.equalsIgnoreCase("opendoar")) {
-                if (entry.getKey().contains("pubsrepository"))
-                    resultSet.add(entry.getValue());
-            } else if (mode.equalsIgnoreCase("re3data")) {
-                if (entry.getKey().contains("datarepository"))
-                    resultSet.add(entry.getValue());
-            } else if (mode.equalsIgnoreCase("cris")) {
-                if (entry.getKey().contains("crissystem"))
-                    resultSet.add(entry.getValue());
-            }
-        }
-
-
-        return resultSet;
     }
 
     private Vocabulary getVocabulary(String vocName) {

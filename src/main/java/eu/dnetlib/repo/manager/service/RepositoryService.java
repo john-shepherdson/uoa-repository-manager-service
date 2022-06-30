@@ -82,8 +82,6 @@ public interface RepositoryService {
                                     String page,
                                     String size);
 
-    List<String> getDatasourceVocabularies(String mode);
-
     Map<String, String> getCompatibilityClasses(String mode);
 
     Map<String, String> getDatasourceClasses(String mode);

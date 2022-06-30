@@ -129,15 +129,6 @@ public class Converter {
         return repository;
     }
 
-    public List<RepositorySnippet> jsonToRepositorySnippetList(JSONObject json) throws JSONException {
-
-        List<RepositorySnippet> resultSet = new ArrayList<>();
-        JSONArray rs = json.getJSONArray("datasourceInfo");
-        for (int i = 0; i < rs.length(); i++)
-            resultSet.add(toRepositorySnippet(rs.getJSONObject(i)));
-        return resultSet;
-    }
-
     public RepositorySnippet toRepositorySnippet(JSONObject repositorySnippetObject) throws JSONException {
 
 
@@ -231,7 +222,7 @@ public class Converter {
         return repositoryInterface;
     }
 
-    public String toJson(Repository repository) throws JSONException, JsonProcessingException {
+    public String toJson(Repository repository) throws JsonProcessingException {
 
         HashMap<String, Object> repositoryMap = new HashMap<>();
         ObjectMapper mapper = new ObjectMapper();

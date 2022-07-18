@@ -1,7 +1,7 @@
 package eu.dnetlib.repo.manager.service;
 
 import eu.dnetlib.api.functionality.ValidatorServiceException;
-import eu.dnetlib.domain.data.RepositoryInterface;
+import eu.dnetlib.repo.manager.domain.RepositoryInterface;
 import eu.dnetlib.domain.functionality.validator.*;
 import eu.dnetlib.repo.manager.domain.Constants;
 import eu.dnetlib.repo.manager.domain.InterfaceInformation;
@@ -293,7 +293,11 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     public List<StoredJob> getJobsSummary(String repoId, int limit) throws JSONException, ValidatorServiceException {
-        return getValidationService().getJobSummary(repositoryService.getRepositoryInterface(repoId).stream().map(RepositoryInterface::getBaseUrl).collect(Collectors.toList()),limit);
+        return getValidationService().getJobSummary(
+                repositoryService.getRepositoryInterface(repoId)
+                        .stream()
+                        .map(RepositoryInterface::getBaseurl)
+                        .collect(Collectors.toList()), limit);
     }
 
 }

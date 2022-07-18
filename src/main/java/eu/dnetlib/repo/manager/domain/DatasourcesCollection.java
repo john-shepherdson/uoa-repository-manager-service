@@ -1,6 +1,6 @@
 package eu.dnetlib.repo.manager.domain;
 
-import eu.dnetlib.domain.data.Repository;
+import eu.dnetlib.repo.manager.domain.Repository;
 
 import java.util.ArrayList;
 import java.util.List;

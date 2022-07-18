@@ -4,6 +4,7 @@ package eu.dnetlib.repo.manager.domain;
 import eu.dnetlib.domain.data.PiwikInfo;
 
 import java.util.Date;
+import java.util.Set;
 
 public class RepositorySnippet {
 
@@ -12,18 +13,20 @@ public class RepositorySnippet {
     private String officialname;
     private String englishname;
     private String websiteurl;
-    private String typology;
+
     private String registeredby;
-    private Organization[] organizations;
-    private String registrationdate;
+    private Date registrationdate;
+    private String eoscDatasourceType;
     private String logoUrl;
     private String description;
-    private String fullTextDownload;
-    private String consentTermsOfUse;
+    private Boolean consentTermsOfUse;
     private Date consentTermsOfUseDate;
-
     private Date lastConsentTermsOfUseDate;
-    private String eoscDatasourceType;
+    private Boolean fullTextDownload;
+    private Set<OrganizationDetails> organizations;
+
+    @Deprecated
+    private String typology;
 
 
     private PiwikInfo piwikInfo;
@@ -79,19 +82,18 @@ public class RepositorySnippet {
         this.typology = typology;
     }
 
-    public Organization[] getOrganizations() {
+    public Set<OrganizationDetails> getOrganizations() {
         return organizations;
     }
 
-    public void setOrganizations(Organization[] organizations) {
+    public void setOrganizations(Set<OrganizationDetails> organizations) {
         this.organizations = organizations;
     }
-
-    public String getRegistrationdate() {
+    public Date getRegistrationdate() {
         return registrationdate;
     }
 
-    public void setRegistrationdate(String registrationdate) {
+    public void setRegistrationdate(Date registrationdate) {
         this.registrationdate = registrationdate;
     }
 
@@ -119,19 +121,19 @@ public class RepositorySnippet {
         this.description = description;
     }
 
-    public String getFullTextDownload() {
+    public Boolean getFullTextDownload() {
         return fullTextDownload;
     }
 
-    public void setFullTextDownload(String fullTextDownload) {
+    public void setFullTextDownload(Boolean fullTextDownload) {
         this.fullTextDownload = fullTextDownload;
     }
 
-    public String getConsentTermsOfUse() {
+    public Boolean getConsentTermsOfUse() {
         return consentTermsOfUse;
     }
 
-    public void setConsentTermsOfUse(String consentTermsOfUse) {
+    public void setConsentTermsOfUse(Boolean consentTermsOfUse) {
         this.consentTermsOfUse = consentTermsOfUse;
     }
 

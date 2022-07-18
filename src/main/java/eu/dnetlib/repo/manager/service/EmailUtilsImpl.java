@@ -1,8 +1,8 @@
 package eu.dnetlib.repo.manager.service;
 
 import eu.dnetlib.domain.data.PiwikInfo;
-import eu.dnetlib.domain.data.Repository;
-import eu.dnetlib.domain.data.RepositoryInterface;
+import eu.dnetlib.repo.manager.domain.Repository;
+import eu.dnetlib.repo.manager.domain.RepositoryInterface;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.repo.manager.domain.ValidationServiceException;
 import eu.dnetlib.utils.MailLibrary;
@@ -226,9 +226,9 @@ public class EmailUtilsImpl implements EmailUtils {
             String message = "Dear administrator" + ",\n" +
                     "\n" +
                     "We received a request to add the following interface: \n\n" +
-                    "Base URL: " + repositoryInterface.getBaseUrl() + "\n" +
+                    "Base URL: " + repositoryInterface.getBaseurl() + "\n" +
                     "Set: " + repositoryInterface.getAccessSet() + "\n" +
-                    "Guidelines: " + repositoryInterface.getDesiredCompatibilityLevel() + "\n\n" +
+                    "Guidelines: " + repositoryInterface.getCompatibilityOverride() + "\n\n" +
                     "to " + repository.getDatasourceType() + "[" + repository.getOfficialName() + "].\n";
 
             if (comment != null)
@@ -261,9 +261,9 @@ public class EmailUtilsImpl implements EmailUtils {
             String message = "Dear "+SecurityContextHolder.getContext().getAuthentication().getName()+",\n" +
                     "\n" +
                     "We received a request to add the following interface: \n\n" +
-                    "Base URL: " + repositoryInterface.getBaseUrl() + "\n" +
+                    "Base URL: " + repositoryInterface.getBaseurl() + "\n" +
                     "Set: " + repositoryInterface.getAccessSet() + "\n" +
-                    "Guidelines: " + repositoryInterface.getDesiredCompatibilityLevel() + "\n\n" +
+                    "Guidelines: " + repositoryInterface.getCompatibilityOverride() + "\n\n" +
                     "to " + repository.getDatasourceType() + "[" + repository.getOfficialName() + "].\n";
 
             if (comment != null) {
@@ -301,9 +301,9 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Please note that it usually takes about 3-4 weeks until a data source is indexed and it’s metadata visible on openaire.eu.\n\n" +
                     "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
                     "\nOfficial Name:" + repository.getOfficialName() +
-                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseurl() +
                     "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nGuidelines: "+ repositoryInterface.getCompatibilityOverride() +
                     "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                     "\n\n\nPlease do not reply to this email\n"+
                     "This message has been generated manually\n\n"+
@@ -333,9 +333,9 @@ public class EmailUtilsImpl implements EmailUtils {
                     "Please note that it usually takes about 3-4 weeks until a data source is indexed and it’s metadata visible on openaire.eu.\n\n" +
                     "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
                     "\nOfficial Name:" + repository.getOfficialName() +
-                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseurl() +
                     "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nGuidelines: "+ repositoryInterface.getCompatibilityOverride() +
                     "\n\nUser Contact:"+ issuerEmail +""+
                     "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                     "\n\n\nPlease do not reply to this email\n"+
@@ -366,9 +366,9 @@ public class EmailUtilsImpl implements EmailUtils {
                     "We will check what caused the problem and get back to you within a couple of days.\n\n" +
                     "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
                     "\nOfficial Name:" + repository.getOfficialName() +
-                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseurl() +
                     "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nGuidelines: "+ repositoryInterface.getCompatibilityOverride() +
                     "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                     "\n\n\nPlease do not reply to this email\n"+
                     "This message has been generated manually\n\n"+
@@ -398,9 +398,9 @@ public class EmailUtilsImpl implements EmailUtils {
                     "We will check what caused the problem and get back to you within a couple of days.\n\n" +
                     "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
                     "\nOfficial Name:" + repository.getOfficialName() +
-                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseurl() +
                     "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nGuidelines: "+ repositoryInterface.getCompatibilityOverride() +
                     "\n\nUser Contact:"+ issuerEmail +""+
                     "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                     "\n\n\nPlease do not reply to this email\n"+
@@ -430,9 +430,9 @@ public class EmailUtilsImpl implements EmailUtils {
                     "We will check your transmitted information and adjust the aggregation settings accordingly. Please note that it usually takes about 3-4 weeks until the changes are visible on openaire.eu."+"\n\n" +
                     "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
                     "\nOfficial Name:" + repository.getOfficialName() +
-                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseurl() +
                     "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nGuidelines: "+ repositoryInterface.getCompatibilityOverride() +
                     "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                     "\n\n\nPlease do not reply to this email\n"+
                     "This message has been generated manually\n\n"+
@@ -460,9 +460,9 @@ public class EmailUtilsImpl implements EmailUtils {
                         "We will check your transmitted information and adjust the aggregation settings accordingly. Please note that it usually takes about 3-4 weeks until the changes are visible on openaire.eu."+"\n\n" +
                         "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
                         "\nOfficial Name:" + repository.getOfficialName() +
-                        "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                        "\n\nBase URL: "+ repositoryInterface.getBaseurl() +
                         "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                        "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                        "\n\nGuidelines: "+ repositoryInterface.getCompatibilityOverride() +
                         "\n\nUser Contact:"+ issuerEmail +""+
                         "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                         "\n\n\nPlease do not reply to this email\n"+
@@ -494,9 +494,9 @@ public class EmailUtilsImpl implements EmailUtils {
                     "WWe will check your transmitted information to see what caused the problem and get back to you within a couple of days.\n\n" +
                     "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
                     "\nOfficial Name:" + repository.getOfficialName() +
-                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseurl() +
                     "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nGuidelines: "+ repositoryInterface.getCompatibilityOverride() +
                     "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                     "\n\n\nPlease do not reply to this email\n"+
                     "This message has been generated manually\n\n"+
@@ -526,9 +526,9 @@ public class EmailUtilsImpl implements EmailUtils {
                     "WWe will check your transmitted information to see what caused the problem and get back to you within a couple of days.\n\n" +
                     "Registration identifier in OpenAIRE: "+ repository.getNamespacePrefix()+
                     "\nOfficial Name:" + repository.getOfficialName() +
-                    "\n\nBase URL: "+ repositoryInterface.getBaseUrl() +
+                    "\n\nBase URL: "+ repositoryInterface.getBaseurl() +
                     "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                    "\n\nGuidelines: "+ repositoryInterface.getDesiredCompatibilityLevel() +
+                    "\n\nGuidelines: "+ repositoryInterface.getCompatibilityOverride() +
                     "\n\nUser Contact:"+ issuerEmail +""+
                     "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                     "\n\n\nPlease do not reply to this email\n"+
@@ -598,7 +598,7 @@ public class EmailUtilsImpl implements EmailUtils {
 
             String message = "Dear admin,\n" +
                     "\n" +
-                    "the validation job that was automatically submitted for the update/registration of the interface "+repositoryInterface.getId()+" ("+repositoryInterface.getBaseUrl()+", "+repositoryInterface.getAccessSet()+") of the repository "+repository.getId()+" ("+repository.getOfficialName()+") failed to complete." +
+                    "the validation job that was automatically submitted for the update/registration of the interface "+repositoryInterface.getId()+" ("+repositoryInterface.getBaseurl()+", "+repositoryInterface.getAccessSet()+") of the repository "+repository.getId()+" ("+repository.getOfficialName()+") failed to complete." +
                     "This message has been generated automatically.\n\n" +
                     "Regards,\n" +
                     "the OpenAIRE technical team\n";
@@ -666,9 +666,9 @@ public class EmailUtilsImpl implements EmailUtils {
             String message = "Dear administrator" + ",\n" +
                     "\n" +
                     "We received a request to update the following interface: \n\n" +
-                    "Base URL: " + repositoryInterface.getBaseUrl() + "\n" +
+                    "Base URL: " + repositoryInterface.getBaseurl() + "\n" +
                     "Set: " + repositoryInterface.getAccessSet() + "\n" +
-                    "Guidelines: " + repositoryInterface.getDesiredCompatibilityLevel() + "\n\n" +
+                    "Guidelines: " + repositoryInterface.getCompatibilityOverride() + "\n\n" +
                     "for " + repository.getDatasourceType() + "[" + repository.getOfficialName() + "].\n";
 
             if (comment != null)
@@ -700,9 +700,9 @@ public class EmailUtilsImpl implements EmailUtils {
             String message = "Dear user,\n" +
                     "\n" +
                     "We received a request to update the following interface: \n\n" +
-                    "Base URL: " + repositoryInterface.getBaseUrl() + "\n" +
+                    "Base URL: " + repositoryInterface.getBaseurl() + "\n" +
                     "Set: " + repositoryInterface.getAccessSet() + "\n" +
-                    "Guidelines: " + repositoryInterface.getDesiredCompatibilityLevel() + "\n\n" +
+                    "Guidelines: " + repositoryInterface.getCompatibilityOverride() + "\n\n" +
                     "for " + repository.getDatasourceType() + "[" + repository.getOfficialName() + "].\n";
 
             if (comment != null) {

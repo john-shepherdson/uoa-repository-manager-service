@@ -5,8 +5,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
-import eu.dnetlib.domain.data.Repository;
-import eu.dnetlib.domain.data.RepositoryInterface;
+import eu.dnetlib.repo.manager.domain.Repository;
+import eu.dnetlib.repo.manager.domain.RepositoryInterface;
 import eu.dnetlib.domain.enabling.Vocabulary;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.repo.manager.domain.*;
@@ -78,11 +78,10 @@ public class RepositoryServiceImpl implements RepositoryService {
     private static final Map<String, String> invertedDataSourceClass = new HashMap<>();
 
 
-    private final String[] vocabularyNames = {"dnet:countries", "dnet:datasource_typologies", "dnet:compatibilityLevel"};
+    private final String[] vocabularyNames = {"dnet:countries", "dnet:eosc_datasource_types", "dnet:compatibilityLevel"};
     private final Map<String, Vocabulary> vocabularyMap = new ConcurrentHashMap<>();
     private final Map<String, String> countriesMap = new HashMap<>();
     private final Map<String, String> inverseCountriesMap = new HashMap<>();
-
     private HttpHeaders httpHeaders;
 
     @Autowired
@@ -114,19 +113,27 @@ public class RepositoryServiceImpl implements RepositoryService {
         LOGGER.debug("Updated version!");
 
         for (String key : this.getVocabulary("dnet:datasource_typologies").getAsMap().keySet()) {
-            if (key.contains("aggregator")) {
-                dataSourceClass.putIfAbsent("aggregator", new ArrayList<>());
-                dataSourceClass.get("aggregator").add(key);
-            } else if (key.contains("crissystem")) {
-                dataSourceClass.putIfAbsent("cris", new ArrayList<>());
-                dataSourceClass.get("cris").add(key);
-            } else if (key.contains("pubsrepository::journal")) { // do not change order -->
-                dataSourceClass.putIfAbsent("journal", Collections.singletonList("pubsrepository::journal"));
-            } else if (key.contains("pubsrepository")) { // do not change order <--
+            if (key.contains("pubsrepository")) { // do not change order <--
                 dataSourceClass.putIfAbsent("opendoar", new ArrayList<>());
                 dataSourceClass.get("opendoar").add(key);
             } else if (key.contains("datarepository")) {
                 dataSourceClass.putIfAbsent("re3data", Collections.singletonList("datarepository::unknown"));
+            }
+        }
+
+        for (String key : this.getVocabulary("dnet:eosc_datasource_types").getAsMap().keySet()) {
+            if (key.contains("Aggregator")) {
+                dataSourceClass.putIfAbsent("aggregator", new ArrayList<>());
+                dataSourceClass.get("aggregator").add(key);
+            } else if (key.contains("CRIS system")) {
+                dataSourceClass.putIfAbsent("cris", new ArrayList<>());
+                dataSourceClass.get("cris").add(key);
+            } else if (key.contains("Journal archive")) {
+                dataSourceClass.putIfAbsent("journal", new ArrayList<>());
+                dataSourceClass.get("journal").add(key);
+            } else if (key.contains("Repository")) {
+                dataSourceClass.putIfAbsent("repository", new ArrayList<>());
+                dataSourceClass.get("repository").add(key);
             }
         }
 
@@ -178,9 +185,9 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         for (String repoId : ids) {
             requestFilter.setId(repoId);
-            String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
+            List<Repository> rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, List.class);
 
-            repos.addAll(converter.toRepositoryList(new JSONObject(rs)));
+//            repos.addAll(converter.toRepositoryList(new JSONObject(rs)));
         }
 
         for (Repository r : repos)
@@ -242,12 +249,10 @@ public class RepositoryServiceImpl implements RepositoryService {
         ObjectMapper mapper = new ObjectMapper();
 
         String filterKey = "UNKNOWN";
-        if (mode.equalsIgnoreCase("opendoar"))
-            filterKey = "openaire____::opendoar";
-        else if (mode.equalsIgnoreCase("re3data"))
-            filterKey = "openaire____::re3data";
+        if (mode.equalsIgnoreCase("repository"))
+            filterKey = "Repository";
         else if (mode.equalsIgnoreCase("cris"))
-            filterKey = "eurocrisdris::dris";
+            filterKey = "CRIS system";
 
 
         LOGGER.debug("Country code equals : " + country);
@@ -256,7 +261,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         UriComponents uriComponents = searchSnipperDatasource(String.valueOf(page), String.valueOf(size));
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setCountry(country);
-        requestFilter.setCollectedfrom(filterKey);
+        requestFilter.setEoscDatasourceType(filterKey);
 
         String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
         JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
@@ -317,10 +322,10 @@ public class RepositoryServiceImpl implements RepositoryService {
          * from datasource class
          * we get the datasource type form the inverted map
          * */
-        r.setDatasourceType(getRepositoryType(r.getDatasourceClass()));
+        r.setDatasourceType(getRepositoryType(r.getEoscDatasourceType()));
         r.setInterfaces(this.getRepositoryInterface(r.getId()));
         r.setPiwikInfo(piWikService.getPiwikSiteForRepo(r.getId()));
-        r.setCountryName(getCountryName(r.getCountryCode()));
+//        r.setCountryName(getCountryName(r.getCountryCode()));
         return r;
     }
 
@@ -355,7 +360,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     public RepositorySnippet getRepositorySnippetById(String id) throws JSONException, ResourceNotFoundException {
 
         LOGGER.debug("Retrieving repositories with id : " + id);
-        RepositorySnippet repo = null;
+        RepositorySnippet repo;
         UriComponents uriComponents = searchSnipperDatasource("0", "100");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setId(id);
@@ -374,19 +379,25 @@ public class RepositoryServiceImpl implements RepositoryService {
     public Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException {
 
         LOGGER.debug("Retrieving repositories with id : " + id);
-        Repository repo = null;
+        Repository repo;
         UriComponents uriComponents = searchDatasource("0", "100");
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setId(id);
 
-        String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
-        JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
+//        String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
+//        JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
 
-        if (jsonArray.length() == 0)
+        DatasourceResponse response;
+        response = (DatasourceResponse) restTemplate.postForObject(uriComponents.toUri(), requestFilter, DatasourceResponse.class);
+        List<DatasourceDetails> datasources = response.getDatasourceInfo();
+        if (datasources.size() == 0)
             throw new ResourceNotFoundException();
 
-        repo = converter.toRepository(jsonArray.getJSONObject(0));
-        return updateRepositoryInfo(repo);
+//        repo = converter.toRepository(jsonArray.getJSONObject(0));
+//        return updateRepositoryInfo(repo);
+
+        return updateRepositoryInfo(converter.toRepository(datasources.get(0)));
+
     }
 
 
@@ -459,8 +470,10 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .path("/{id}")
                 .build().expand(id).encode();
 
-        String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-        return converter.toRepositoryInterfaceList(new JSONObject(rs));
+//        String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
+        ApiDetailsResponse rs = restTemplate.getForObject(uriComponents.toUri(), ApiDetailsResponse.class);
+
+        return converter.toRepositoryInterfaceList(rs.getApi());
 
     }
 
@@ -469,7 +482,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         LOGGER.debug("storing " + datatype + " repository with id: " + repository.getId());
 
-        repository.setCountryCode(countriesMap.get(repository.getCountryName()));
+//        repository.setCountryCode(countriesMap.get(repository.getCountryName()));
         repository.setActivationId(UUID.randomUUID().toString());
         repository.setCollectedFrom("infrastruct_::openaire");
 
@@ -529,10 +542,11 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .build()
                 .encode();
 
-        String json_repository = converter.toJson(repository);
-        LOGGER.debug("JSON to add(update) -> " + json_repository);
+        // FIXME: problematic
+//        String json_repository = converter.toJson(repository);
+//        LOGGER.debug("JSON to add(update) -> " + json_repository);
 
-        HttpEntity<String> httpEntity = new HttpEntity<>(json_repository, httpHeaders);
+        HttpEntity<Repository> httpEntity = new HttpEntity<>(repository, httpHeaders); // TODO: check if it works (Repository contains extra fields)
         ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity, ResponseEntity.class);
 
         if (responseEntity.getStatusCode().equals(HttpStatus.OK)) {
@@ -555,11 +569,11 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .build()
                 .encode();
 
-        String json_repository = converter.toJson(repository);
+        // FIXME: problematic
+//        String json_repository = converter.toJson(repository);
+//        LOGGER.debug("JSON to update -> " + json_repository);
 
-        LOGGER.debug("JSON to update -> " + json_repository);
-
-        HttpEntity<String> httpEntity = new HttpEntity<String>(json_repository, httpHeaders);
+        HttpEntity<Repository> httpEntity = new HttpEntity<>(repository, httpHeaders);
         ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity
                 , ResponseEntity.class);
 
@@ -582,14 +596,14 @@ public class RepositoryServiceImpl implements RepositoryService {
         Timestamp date = new Timestamp(utilDate.getTime());
         repository.setDateOfCollection(date);
         repository.setAggregator("OPENAIRE");
-        repository.setCountryCode(countriesMap.get(repository.getCountryName()));
+//        repository.setCountryCode(countriesMap.get(repository.getCountryName()));
 
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/add/")
                 .build()
                 .encode();
-        String json_repository = converter.toJson(repository);
-        HttpEntity<String> httpEntity = new HttpEntity<String>(json_repository, httpHeaders);
+//        String json_repository = converter.toJson(repository);
+        HttpEntity<Repository> httpEntity = new HttpEntity<>(repository, httpHeaders);
         ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity, ResponseEntity.class);
 
         if (responseEntity.getStatusCode().equals(HttpStatus.OK)) {
@@ -622,14 +636,14 @@ public class RepositoryServiceImpl implements RepositoryService {
                                                       String comment, RepositoryInterface repositoryInterface) throws Exception {
         Repository e = this.getRepositoryById(repoId);
         repositoryInterface = createRepositoryInterface(e, repositoryInterface, datatype);
-        String json_interface = converter.toJson(e, repositoryInterface);
+//        String json_interface = converter.toJson(e, repositoryInterface);
 
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/add/")
                 .build()
                 .encode();
 
-        HttpEntity<String> httpEntity = new HttpEntity<>(json_interface, httpHeaders);
+        HttpEntity<RepositoryInterface> httpEntity = new HttpEntity<>(repositoryInterface, httpHeaders);
 
         restTemplate.postForObject(uriComponents.toUri(), httpEntity, String.class);
 
@@ -650,8 +664,8 @@ public class RepositoryServiceImpl implements RepositoryService {
                                                          String registeredBy,
                                                          String comment, RepositoryInterface repositoryInterface) throws Exception {
 
-        this.updateBaseUrl(repoId, repositoryInterface.getId(), repositoryInterface.getBaseUrl());
-        this.updateCompliance(repoId, repositoryInterface.getId(), repositoryInterface.getCompliance());
+        this.updateBaseUrl(repoId, repositoryInterface.getId(), repositoryInterface.getBaseurl());
+        this.updateCompliance(repoId, repositoryInterface.getId(), repositoryInterface.getCompatibility());
         this.updateValidationSet(repoId, repositoryInterface.getId(), repositoryInterface.getAccessSet());
 
         Repository repository = this.getRepositoryById(repoId);
@@ -676,9 +690,9 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         job.setActivationId(UUID.randomUUID().toString());
         job.setAdminEmails(Collections.singletonList(this.adminEmail));
-        job.setBaseUrl(iFace.getBaseUrl());
+        job.setBaseUrl(iFace.getBaseurl());
         job.setDatasourceId(repo.getId());
-        job.setDesiredCompatibilityLevel(iFace.getDesiredCompatibilityLevel());
+        job.setDesiredCompatibilityLevel(iFace.getCompatibilityOverride());
         job.setInterfaceId(iFace.getId());
         job.setOfficialName(repo.getOfficialName());
         job.setRepoType(repo.getDatasourceType());
@@ -693,8 +707,9 @@ public class RepositoryServiceImpl implements RepositoryService {
 
     private RepositoryInterface createRepositoryInterface(Repository repo, RepositoryInterface iFace, String datatype) {
 
-        iFace.setContentDescription("metadata");
-        iFace.setCompliance("UNKNOWN");
+        iFace.setDatasource(repo.getId());
+        iFace.setContentdescription("metadata");
+        iFace.setCompatibility("UNKNOWN");
 
         if (datatype.equals("re3data"))
             iFace.setAccessFormat("oai_datacite");
@@ -702,8 +717,9 @@ public class RepositoryServiceImpl implements RepositoryService {
             iFace.setAccessFormat("oai_dc");
 
 
-        if (repo.getDatasourceClass() != null && !repo.getDatasourceClass().isEmpty())
-            iFace.setTypology(repo.getDatasourceClass());
+        // FIXME: this will probably not work
+        if (repo.getEoscDatasourceType() != null && !repo.getEoscDatasourceType().isEmpty())
+            iFace.setTypology(repo.getEoscDatasourceType());
         else if (datatype.equalsIgnoreCase("journal"))
             iFace.setTypology("pubsrepository::journal");
         else if (datatype.equalsIgnoreCase("aggregator"))
@@ -714,12 +730,12 @@ public class RepositoryServiceImpl implements RepositoryService {
             iFace.setTypology("datarepository::unknown");
 
         iFace.setRemovable(true);
-        iFace.setAccessProtocol("oai");
+        iFace.setProtocol("oai");
         iFace.setMetadataIdentifierPath("//*[local-name()='header']/*[local-name()='identifier']");
         iFace.setId("api_________::" + repo.getId() + "::" + UUID.randomUUID().toString().substring(0, 8));
         if (iFace.getAccessSet() == null || iFace.getAccessSet().isEmpty()) {
             LOGGER.debug("set is empty: " + iFace.getAccessSet());
-            iFace.removeAccessSet();
+//            iFace.removeAccessSet();
             iFace.setAccessSet("none");
         }
         return iFace;
@@ -807,6 +823,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         Map<String, String> retMap = new HashMap<String, String>();
 
+        // TODO: refactor (remove?)
         for (Map.Entry<String, String> entry : this.getVocabulary("dnet:datasource_typologies").getAsMap().entrySet()) {
             if (mode.equalsIgnoreCase("aggregator")) {
                 if (entry.getKey().contains("aggregator"))
@@ -861,15 +878,22 @@ public class RepositoryServiceImpl implements RepositoryService {
 
     @Override
     public Map<String, String> getListLatestUpdate(String mode) throws JSONException {
-        if (mode.equals("opendoar"))
-            return Collections.singletonMap("lastCollectionDate", getRepositoryInterface("openaire____::" + mode).get(0).getLastCollectionDate());
+        Map<String, String> dates = new HashMap<>();
+        if (mode.equals("repository")) {
+            dates.put("opendoar", converter.toString(getRepositoryInterface("openaire____::opendoar").get(0).getLastCollectionDate()));
+            dates.put("re3data", converter.toString(getRepositoryInterface("openaire____::re3data").get(1).getLastCollectionDate()));
+            dates.put("fairsharing", converter.toString(getRepositoryInterface("openaire____::fairsharing").get(0).getLastCollectionDate()));
+            return dates;
+        }
         else if (mode.equals("cris"))
-            return Collections.singletonMap("lastCollectionDate", getRepositoryInterface("eurocrisdris::dris").get(0).getLastCollectionDate());
+            return Collections.singletonMap("lastCollectionDate", converter.toString(getRepositoryInterface("eurocrisdris::dris").get(0).getLastCollectionDate()));
+        else if (mode.equals("opendoar")) // TODO: remove this and else clause
+            return Collections.singletonMap("lastCollectionDate", converter.toString(getRepositoryInterface("openaire____::" + mode).get(0).getLastCollectionDate()));
         else
             /*
              * first api of re3data has null value on collection date
              * */
-            return Collections.singletonMap("lastCollectionDate", getRepositoryInterface("openaire____::" + mode).get(1).getLastCollectionDate());
+            return Collections.singletonMap("lastCollectionDate", converter.toString(getRepositoryInterface("openaire____::" + mode).get(0).getLastCollectionDate()));
     }
 
     private void updateValidationSet(String repositoryId, String repositoryInterfaceId, String validationSet) throws Exception {

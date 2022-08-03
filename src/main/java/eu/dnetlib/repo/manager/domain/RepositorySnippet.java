@@ -24,8 +24,6 @@ public class RepositorySnippet {
     private Date lastConsentTermsOfUseDate;
     private Boolean fullTextDownload;
     private Set<OrganizationDetails> organizations;
-
-    @Deprecated
     private String typology;
 
 

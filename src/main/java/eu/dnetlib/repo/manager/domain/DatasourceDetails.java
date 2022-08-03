@@ -17,7 +17,6 @@ public class DatasourceDetails {
     protected Double latitude = 0.0;
     protected Double longitude = 0.0;
     protected Double timezone = 0.0;
-//    protected String timezone;
     protected String namespaceprefix;
     protected String languages;
     protected Date dateofvalidation;
@@ -41,7 +40,6 @@ public class DatasourceDetails {
     protected Set<OrganizationDetails> organizations;
     protected Set<IdentitiesDetails> identities;
     protected String status;
-    @Deprecated
     protected String typology;
     protected Date registrationdate;
 
@@ -120,14 +118,6 @@ public class DatasourceDetails {
     public void setLongitude(Double longitude) {
         this.longitude = longitude;
     }
-
-//    public String getTimezone() {
-//        return timezone;
-//    }
-//
-//    public void setTimezone(String timezone) {
-//        this.timezone = timezone;
-//    }
 
     public String getNamespaceprefix() {
         return namespaceprefix;

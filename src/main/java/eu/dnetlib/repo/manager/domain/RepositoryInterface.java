@@ -32,7 +32,7 @@ public class RepositoryInterface extends ApiDetails {
         if (apiParams != null) {
             map = apiParams.stream()
                     .filter(Objects::nonNull)
-                    .filter(k -> k.getParam() == null && k.getValue() == null)
+                    .filter(k -> k.getParam() != null && k.getValue() != null)
                     .collect(Collectors.toMap(ApiParamDetails::getParam, ApiParamDetails::getValue));
             return map.get("set");
         }
@@ -48,7 +48,7 @@ public class RepositoryInterface extends ApiDetails {
         if (apiParams != null) {
             map = apiParams.stream()
                     .filter(Objects::nonNull)
-                    .filter(k -> k.getParam() == null && k.getValue() == null)
+                    .filter(k -> k.getParam() != null && k.getValue() != null)
                     .collect(Collectors.toMap(ApiParamDetails::getParam, ApiParamDetails::getValue));
             return map.get("format");
         }

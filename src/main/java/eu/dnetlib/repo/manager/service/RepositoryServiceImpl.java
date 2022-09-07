@@ -707,7 +707,9 @@ public class RepositoryServiceImpl implements RepositoryService {
         job.setOfficialName(repo.getOfficialname());
         job.setRepoType(repo.getEoscDatasourceType());
         job.setUserEmail(userEmail);
-        job.setValidationSet((iFace.getAccessSet().isEmpty() ? "none" : iFace.getAccessSet()));
+        String accessSet = iFace.getAccessSet();
+
+        job.setValidationSet((accessSet.isEmpty() ? "none" : accessSet));
         job.setRecords(-1);
         job.setRegistration(!updateExisting);
         job.setUpdateExisting(updateExisting);

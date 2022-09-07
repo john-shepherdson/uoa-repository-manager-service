@@ -87,7 +87,7 @@ public class HttpUtils {
 
     private JsonElement getResponseEntityAsJsonElement(ResponseEntity<String> responseEntity) {
         if (responseEntity != null && responseEntity.getBody() != null) {
-            logger.info(responseEntity.getBody());
+            logger.debug(responseEntity.getBody());
             try {
                 return new JsonParser().parse(responseEntity.getBody());
             } catch (Exception e) {

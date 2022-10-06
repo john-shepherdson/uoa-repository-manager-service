@@ -149,8 +149,9 @@ public class ValidatorServiceImpl implements ValidatorService {
             /////////////////////////////////////////////////////////////////////////////////////////
             /////////////////////////////////////////////////////////////////////////////////////////
 //            this.getValidationService().submitValidationJob(jobForValidation);
-        } catch (Exception e) {
-            throw new ValidatorServiceException(e);
+        } catch (Exception e) { // FIXME: replaced exception with log
+//            throw new ValidatorServiceException(e);
+            LOGGER.error(e);
         }
 
         return jobForValidation;

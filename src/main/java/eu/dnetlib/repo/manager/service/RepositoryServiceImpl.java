@@ -477,8 +477,11 @@ public class RepositoryServiceImpl implements RepositoryService {
         List<ApiDetails> res = new ArrayList<>();
 
         for (ApiDetails det: rs.getApi()) {
-            if (!det.getProtocol().equals("sword") && !det.getProtocol().equals("rest"))
+            if (!det.getProtocol().equals("sword") &&
+                    !det.getProtocol().equals("rest") &&
+                    !det.getProtocol().equals("ftp")) {
                 res.add(det);
+            }
         }
 
         return converter.toRepositoryInterfaceList(res);

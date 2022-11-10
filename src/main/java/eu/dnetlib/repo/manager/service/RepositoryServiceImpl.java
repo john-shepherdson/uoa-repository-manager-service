@@ -11,6 +11,7 @@ import eu.dnetlib.domain.enabling.Vocabulary;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.domain.dto.Role;
+import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.BrokerException;
 import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
@@ -653,8 +654,8 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public RepositoryInterface addRepositoryInterface(String datatype,
                                                       String repoId,
-                                                      String registeredBy,
                                                       String comment, RepositoryInterface repositoryInterface) throws Exception {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Repository e = this.getRepositoryById(repoId);
         repositoryInterface = createRepositoryInterface(e, repositoryInterface, datatype);
 //        String json_interface = converter.toJson(e, repositoryInterface);
@@ -669,22 +670,22 @@ public class RepositoryServiceImpl implements RepositoryService {
         restTemplate.postForObject(uriComponents.toUri(), httpEntity, String.class);
 
         try {
-            emailUtils.sendAdminRegisterInterfaceEmail(e, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
-            emailUtils.sendUserRegisterInterfaceEmail(e, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+            emailUtils.sendAdminRegisterInterfaceEmail(e, comment, repositoryInterface, authentication);
+            emailUtils.sendUserRegisterInterfaceEmail(e, comment, repositoryInterface, authentication);
         } catch (Exception ex) {
             LOGGER.error("Error sending emails: " + ex);
         }
 
-        submitInterfaceValidation(e, registeredBy, repositoryInterface, false);
+        submitInterfaceValidation(e, getAuthenticatedUser().getEmail(), repositoryInterface, false);
 
         return repositoryInterface;
     }
 
     @Override
     public RepositoryInterface updateRepositoryInterface(String repoId,
-                                                         String registeredBy,
-                                                         String comment, RepositoryInterface repositoryInterface) throws Exception {
-
+                                                         String comment,
+                                                         RepositoryInterface repositoryInterface) throws Exception {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         this.updateBaseUrl(repoId, repositoryInterface.getId(), repositoryInterface.getBaseurl());
         this.updateCompliance(repoId, repositoryInterface.getId(), repositoryInterface.getCompatibility());
         this.updateValidationSet(repoId, repositoryInterface.getId(), repositoryInterface.getAccessSet());
@@ -692,8 +693,8 @@ public class RepositoryServiceImpl implements RepositoryService {
         Repository repository = this.getRepositoryById(repoId);
         try {
             try {
-                emailUtils.sendAdminUpdateInterfaceEmail(repository, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
-                emailUtils.sendUserUpdateInterfaceEmail(repository, comment, repositoryInterface, SecurityContextHolder.getContext().getAuthentication());
+                emailUtils.sendAdminUpdateInterfaceEmail(repository, comment, repositoryInterface, authentication);
+                emailUtils.sendUserUpdateInterfaceEmail(repository, comment, repositoryInterface, authentication);
             } catch (Exception e) {
                 LOGGER.error("Error sending emails: " + e);
             }
@@ -701,9 +702,13 @@ public class RepositoryServiceImpl implements RepositoryService {
             LOGGER.warn("Could not send emails", e);
         }
 
-        submitInterfaceValidation(getRepositoryById(repoId), registeredBy, repositoryInterface, true);
+        submitInterfaceValidation(getRepositoryById(repoId), getAuthenticatedUser().getEmail(), repositoryInterface, true);
 
         return repositoryInterface;
+    }
+
+    private User getAuthenticatedUser() {
+        return User.from(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo());
     }
 
     private void submitInterfaceValidation(Repository repo, String userEmail, RepositoryInterface iFace, boolean updateExisting) throws ValidatorServiceException {

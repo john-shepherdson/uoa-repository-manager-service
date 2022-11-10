@@ -205,10 +205,9 @@ public class RepositoryController {
     @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOf(#id)")
     public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
                                                       @RequestParam("repoId") String id,
-                                                      @RequestParam("registeredBy") String registeredBy,
                                                       @RequestParam(value = "comment", required = false) String comment,
                                                       @RequestBody RepositoryInterface repositoryInterface) throws Exception {
-        return repositoryService.addRepositoryInterface(datatype, id, registeredBy, comment, repositoryInterface);
+        return repositoryService.addRepositoryInterface(datatype, id, comment, repositoryInterface);
     }
 
     @RequestMapping(value = "/updateRepositoryInterface", method = RequestMethod.POST,
@@ -216,10 +215,9 @@ public class RepositoryController {
     @ResponseBody
     @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOf(#id)")
     public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String id,
-                                                         @RequestParam("registeredBy") String registeredBy,
                                                          @RequestParam(value = "comment", required = false) String comment,
                                                          @RequestBody RepositoryInterface repositoryInterface) throws Exception {
-        return repositoryService.updateRepositoryInterface(id, registeredBy, comment, repositoryInterface);
+        return repositoryService.updateRepositoryInterface(id, comment, repositoryInterface);
     }
 
     @RequestMapping(value = "/getUrlsOfUserRepos/{page}/{size}/", method = RequestMethod.GET,

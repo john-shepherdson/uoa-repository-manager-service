@@ -68,7 +68,6 @@ public interface RepositoryService {
 
     RepositoryInterface addRepositoryInterface(String datatype,
                                                String repoId,
-                                               String registeredBy,
                                                String comment, RepositoryInterface repositoryInterface) throws Exception;
 
     List<String> getDnetCountries();
@@ -93,6 +92,6 @@ public interface RepositoryService {
 
     Map<String, String> getListLatestUpdate(String mode) throws JSONException;
 
-    RepositoryInterface updateRepositoryInterface(String repoId, String registeredBy, String comment, RepositoryInterface repositoryInterface) throws Exception;
+    RepositoryInterface updateRepositoryInterface(String repoId, String comment, RepositoryInterface repositoryInterface) throws Exception;
 
 }

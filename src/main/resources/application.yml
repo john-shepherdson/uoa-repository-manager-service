@@ -4,29 +4,29 @@ services:
             baseURL: https://aai.openaire.eu
             oidc:
                 domain: .openaire.eu
-                id: 767422b9-5461-4807-a80a-f9a2072d3a7d
+                id: XX
                 issuer: ${services.provide.aai.baseURL}/oidc/
                 redirectURL: http://88.197.53.69/api/openid_connect_login
-                secret: AMQtGlbTXNjwjhF0st28LmM6V0XypMdaVS7tJmGuYFlmH36iIv4t7tVqYuLYrNPkhnZ_GPUJvhymBhFupdgb6aU
+                secret: XX
                 webURL: http://88.197.53.69/join
             registry:
-                coid: 2
-                password: u8WfYv2R^f#y7G98
+                coid: XX
+                password: XX
                 production: false
                 url: ${services.provide.aai.baseURL}/registry/
                 username: provide_openaire
-        adminEmail: antleb@di.uoa.gr
+        adminEmail: XX
         analyticsURL: https://analytics.openaire.eu/addsite.php?
         baseUrl: https://beta.provide.openaire.eu/
         broker:
             api: api/
             openaire: openaireBroker
             port: 8080
-            url: http://broker1-dev-dnet.d4science.org
+            url: https://broker1-dev-dnet.d4science.org
         clients:
-            dsm: http://beta.services.openaire.eu/openaire
+            dsm: https://beta.services.openaire.eu/openaire
             search: https://beta.services.openaire.eu/search/v2/api
-            usageEvents: http://beta.lbs.openaire.eu:8080/ajax/summary
+            usageEvents: https://beta.lbs.openaire.eu:8080/ajax/summary
             usagestats: https://services.openaire.eu/usagestats
         db:
             driverClassName: org.postgresql.Driver
@@ -38,13 +38,13 @@ services:
         mail:
             authenticate: true
             debug: false
-            from: test.openaire@gmail.com
+            from: XX
             host: smtp.gmail.com
             mode: ssl
-            password: ^($*@$)*!$
+            password: XX
             port: 465
-            replyTo: test.openaire@gmail.com
-            username: test.openaire@gmail.com
+            replyTo: XX
+            username: XX
         redis:
             host: localhost
             password: 2106875370
@@ -54,8 +54,8 @@ services:
         usageStatisticsDiagramsBaseURL: https://beta.openaire.eu/stats3/
         usageStatisticsNumbersBaseURL: https://beta.services.openaire.eu/usagestats/datasources/
         usagestats:
-            adminEmail: antleb@di.uoa.gr
-            sushiliteEndpoint: http://beta.services.openaire.eu/usagestats/sushilite/
+            adminEmail: XX
+            sushiliteEndpoint: https://beta.services.openaire.eu/usagestats/sushilite/
         validator:
             results:
                 url: https://beta.provide.openaire.eu/compatibility/browseHistory/

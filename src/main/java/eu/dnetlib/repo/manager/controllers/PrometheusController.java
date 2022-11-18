@@ -51,7 +51,11 @@ public class PrometheusController { // TODO: remove this with migration to Sprin
     public String getMetrics() {
         PrometheusMeterRegistry registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
         new JvmThreadMetrics().bindTo(registry);
-        new JvmGcMetrics().bindTo(registry);
+        try (JvmGcMetrics jvmGcMetrics = new JvmGcMetrics() ) {
+            jvmGcMetrics.bindTo(registry);
+        } catch (Exception e) {
+            LOGGER.error("", e);
+        }
         new JvmMemoryMetrics().bindTo(registry);
         new DiskSpaceMetrics(new File("/")).bindTo(registry);
         new ProcessorMetrics().bindTo(registry); // metrics related to the CPU stats

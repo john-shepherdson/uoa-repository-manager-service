@@ -26,7 +26,7 @@ services:
         clients:
             dsm: https://beta.services.openaire.eu/openaire
             search: https://beta.services.openaire.eu/search/v2/api
-            usageEvents: https://beta.lbs.openaire.eu:8080/ajax/summary
+            usageEvents: http://beta.lbs.openaire.eu:8080/ajax/summary
             usagestats: https://services.openaire.eu/usagestats
         db:
             driverClassName: org.postgresql.Driver

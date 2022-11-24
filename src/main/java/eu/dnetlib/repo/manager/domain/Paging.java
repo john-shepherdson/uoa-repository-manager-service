@@ -43,6 +43,18 @@ public class Paging<T> {
         this.results = new ArrayList<>();
     }
 
+    public static  <K> Paging<K> of(Header header, List<K> results) {
+        Paging<K> paging = new Paging<>();
+        paging.setFrom(header.getPage() * header.getSize());
+        paging.setTo(paging.getFrom() + header.getSize() - 1);
+        if (paging.getTo() > header.getTotal()) {
+            paging.setTo((int) header.getTotal() - 1);
+        }
+        paging.setTotal((int) header.getTotal());
+        paging.setResults(results);
+        return paging;
+    }
+
     public int getTotal() {
         return total;
     }

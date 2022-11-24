@@ -20,7 +20,7 @@
     </properties>
 
     <dependencies>
-	<dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
             <exclusions>
@@ -46,81 +46,81 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-actuator-autoconfigure</artifactId>
-	</dependency>
-	<dependency>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-tomcat</artifactId>
-	    <!--<scope>provided</scope>-->
+            <!--<scope>provided</scope>-->
         </dependency>
-	<dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
-	<dependency>
-	     <groupId>org.springframework.boot</groupId>
-	     <artifactId>spring-boot-starter-validation</artifactId>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
-	<!-- https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-netflix-hystrix -->
-	<!--
-<dependency>
-    <groupId>org.springframework.cloud</groupId>
-    <artifactId>spring-cloud-starter-netflix-hystrix</artifactId>
-    <version>2.2.9.RELEASE</version>
-</dependency>
-<dependency>
-  <groupId>org.springframework.cloud</groupId>
-  <artifactId>spring-cloud-starter-bootstrap</artifactId>
-  <version>3.0.1</version>
-</dependency>
--->
-<!--
-	<dependency>
-	     <groupId>javax.el</groupId>
-	     <artifactId>javax.el-api</artifactId>
-	     <version>3.0.0</version>
-	</dependency>
--->
+        <!-- https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-netflix-hystrix -->
+        <!--
+    <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-starter-netflix-hystrix</artifactId>
+        <version>2.2.9.RELEASE</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-starter-bootstrap</artifactId>
+      <version>3.0.1</version>
+    </dependency>
+    -->
+        <!--
+            <dependency>
+                 <groupId>javax.el</groupId>
+                 <artifactId>javax.el-api</artifactId>
+                 <version>3.0.0</version>
+            </dependency>
+        -->
         <dependency>
             <groupId>eu.dnetlib</groupId>
             <artifactId>uoa-clients</artifactId>
             <version>[2.0.0-SNAPSHOT, 3.0.0)</version>
-	    <exclusions>
-		    <exclusion>
-			    <groupId>log4j</groupId>
-			    <artifactId>log4j</artifactId>
-		    </exclusion>
+            <exclusions>
+                <exclusion>
+                    <groupId>log4j</groupId>
+                    <artifactId>log4j</artifactId>
+                </exclusion>
 
-		    <exclusion>
-			    <groupId>javax.servlet</groupId>
-			    <artifactId>javax.servlet-api</artifactId>
-		    </exclusion>
-		    <exclusion>
-			    <groupId>com.google.gwt</groupId>
-			    <artifactId>gwt-user</artifactId>
-		    </exclusion>
-	    </exclusions>
+                <exclusion>
+                    <groupId>javax.servlet</groupId>
+                    <artifactId>javax.servlet-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.google.gwt</groupId>
+                    <artifactId>gwt-user</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>eu.dnetlib</groupId>
             <artifactId>dnet-runtime</artifactId>
             <version>1.0.2-SNAPSHOT</version>
-	    <exclusions>
-                    <exclusion>
-                            <groupId>log4j</groupId>
-                            <artifactId>log4j</artifactId>
-                    </exclusion>
+            <exclusions>
+                <exclusion>
+                    <groupId>log4j</groupId>
+                    <artifactId>log4j</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
-	<dependency>
+        <dependency>
             <groupId>eu.dnetlib</groupId>
             <artifactId>uoa-hcm</artifactId>
             <version>[2.0.0-SNAPSHOT, 3.0.0)</version>
-	    <exclusions>
-		    <exclusion>
-			    <groupId>log4j</groupId>
-			    <artifactId>log4j</artifactId>
-		    </exclusion>
-	    </exclusions>
+            <exclusions>
+                <exclusion>
+                    <groupId>log4j</groupId>
+                    <artifactId>log4j</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 <!--        <dependency>-->
 <!--            <groupId>org.springframework</groupId>-->
@@ -161,12 +161,12 @@
             <groupId>eu.dnetlib.dhp</groupId>
             <artifactId>dnet-openaire-broker-common</artifactId>
             <version>3.1.1-SNAPSHOT</version>
-	    <exclusions>
-		    <exclusion>
-			    <groupId>javax.validation</groupId>
-			    <artifactId>validation-api</artifactId>
-		    </exclusion>
-	    </exclusions>
+            <exclusions>
+                <exclusion>
+                    <groupId>javax.validation</groupId>
+                    <artifactId>validation-api</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>cglib</groupId>
@@ -300,7 +300,7 @@
             <type>pom</type>
     </dependency>
 -->
-    
+
         <!-- https://mvnrepository.com/artifact/redis.clients/jedis -->
         <dependency>
             <groupId>redis.clients</groupId>
@@ -415,17 +415,17 @@
     </dependencies>
 
 
-<dependencyManagement>
-  <dependencies>
-    <dependency>
-      <groupId>org.springframework.session</groupId>
-      <artifactId>spring-session-bom</artifactId>
-      <version>2021.0.2</version>
-      <type>pom</type>
-      <scope>import</scope>
-    </dependency>
-  </dependencies>
-</dependencyManagement>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.session</groupId>
+                <artifactId>spring-session-bom</artifactId>
+                <version>2021.0.2</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <build>
         <outputDirectory>${project.build.directory}/${project.build.finalName}/WEB-INF/classes</outputDirectory>
@@ -497,22 +497,53 @@
             <layout>default</layout>
         </repository>
         <repository>
+            <id>dnet45-releases</id>
+            <name>D-Net 45 releases</name>
+            <url>https://maven.d4science.org/nexus/content/repositories/dnet45-releases</url>
+            <layout>default</layout>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+        </repository>
+        <repository>
             <id>dnet45-snapshots</id>
-            <name>D-Net 45 Snapshots</name>
+            <name>D-Net 45 snapshots</name>
             <url>https://maven.d4science.org/nexus/content/repositories/dnet45-snapshots</url>
             <layout>default</layout>
             <snapshots>
                 <enabled>true</enabled>
             </snapshots>
+            <releases>
+                <enabled>false</enabled>
+            </releases>
         </repository>
         <repository>
-            <id>dnet45-releases</id>
-            <name>D-Net 45 Releases</name>
-            <url>https://maven.d4science.org/nexus/content/repositories/dnet45-releases</url>
-            <layout>default</layout>
+            <id>dnet45-bootstrap-snapshot</id>
+            <name>D-Net 45 Bootstrap Snapshot</name>
+            <url>https://maven.research-infrastructures.eu/nexus/content/repositories/dnet45-bootstrap-snapshot</url>
+            <releases>
+                <enabled>false</enabled>
+            </releases>
             <snapshots>
                 <enabled>true</enabled>
             </snapshots>
+            <layout>default</layout>
+        </repository>
+        <repository>
+            <id>dnet45-bootstrap-release</id>
+            <name>D-Net 45 Bootstrap Release</name>
+            <url>https://maven.research-infrastructures.eu/nexus/content/repositories/dnet45-bootstrap-release</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+            <layout>default</layout>
         </repository>
     </repositories>
+
 </project>

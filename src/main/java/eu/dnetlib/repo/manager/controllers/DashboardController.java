@@ -1,5 +1,6 @@
 package eu.dnetlib.repo.manager.controllers;
 
+import eu.dnetlib.enabling.datasources.common.AggregationInfo;
 import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.exception.BrokerException;
 import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
@@ -53,14 +54,14 @@ public class DashboardController {
             @PathVariable("repoId") String repoId,
             @RequestParam(name = "size", required = false, defaultValue = "20") int size) throws JSONException {
 
-        List<AggregationDetails> aggregationDetails = repositoryService.getRepositoryAggregations(repoId, 0, size);
+        List<AggregationInfo> aggregationDetails = repositoryService.getRepositoryAggregations(repoId, 0, size);
         CollectionMonitorSummary collectionMonitorSummary = new CollectionMonitorSummary();
         collectionMonitorSummary.setAggregationDetails(aggregationDetails);
         size = 0;
         do {
             aggregationDetails = repositoryService.getRepositoryAggregations(repoId, size, size + 50);
-            for (AggregationDetails aggregationDetail : aggregationDetails) {
-                if (aggregationDetail.getIndexedVersion()) {
+            for (AggregationInfo aggregationDetail : aggregationDetails) {
+                if (aggregationDetail.isIndexedVersion()) {
                     collectionMonitorSummary.setLastIndexedVersion(aggregationDetail);
                     break;
                 }

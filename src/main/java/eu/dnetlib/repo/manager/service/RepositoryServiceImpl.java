@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
+import eu.dnetlib.enabling.datasources.common.AggregationInfo;
 import eu.dnetlib.repo.manager.domain.Repository;
 import eu.dnetlib.repo.manager.domain.RepositoryInterface;
 import eu.dnetlib.domain.enabling.Vocabulary;
@@ -20,6 +21,7 @@ import eu.dnetlib.repo.manager.service.security.AuthoritiesUpdater;
 import eu.dnetlib.repo.manager.service.security.AuthorizationService;
 import eu.dnetlib.repo.manager.service.security.RoleMappingService;
 import eu.dnetlib.repo.manager.utils.Converter;
+import eu.dnetlib.repo.manager.utils.DateUtils;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.log4j.Logger;
@@ -47,6 +49,8 @@ import java.sql.Timestamp;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+
+import static eu.dnetlib.repo.manager.utils.DateUtils.getYear;
 
 @Service("repositoryService")
 public class RepositoryServiceImpl implements RepositoryService {
@@ -410,45 +414,42 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 
     @Override
-    public List<AggregationDetails> getRepositoryAggregations(String id) throws JSONException {
+    public List<AggregationInfo> getRepositoryAggregations(String id) {
 
         LOGGER.debug("Retrieving aggregations for repository with id : " + id);
         UriComponents uriComponents = getAggregationHistory(id);
 
-        String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
-        JSONArray aggregationInfo = new JSONObject(rs).getJSONArray("aggregationInfo");
+        AggregationHistoryResponse rs = restTemplate.getForObject(uriComponents.toUri(), AggregationHistoryResponse.class);
 
-        List<AggregationDetails> aggregationHistory = new ArrayList<>(converter.toAggregationHistory(aggregationInfo));
-
-        return aggregationHistory;
+        return rs != null ? rs.getAggregationInfo() : null;
     }
 
     @Override
-    public List<AggregationDetails> getRepositoryAggregations(String id, int from, int size) throws JSONException {
+    public List<AggregationInfo> getRepositoryAggregations(String id, int from, int size) {
 
-	List<AggregationDetails> res = getRepositoryAggregations(id);
+	    List<AggregationInfo> res = getRepositoryAggregations(id);
 
-	return res.subList(from, Math.min(from + size, res.size()));
+	    return res.subList(from, Math.min(from + size, res.size()));
     }
 
     @Override
-    public Map<String, List<AggregationDetails>> getRepositoryAggregationsByYear(String id) throws JSONException {
+    public Map<String, List<AggregationInfo>> getRepositoryAggregationsByYear(String id) {
         LOGGER.debug("Retrieving aggregations (by year) for repository with id : " + id);
 
-        List<AggregationDetails> aggregationHistory = getRepositoryAggregations(id);
-        Map<String, List<AggregationDetails>> aggregationByYear = new HashMap<>();
+        List<AggregationInfo> aggregationHistory = getRepositoryAggregations(id);
+        Map<String, List<AggregationInfo>> aggregationByYear = new HashMap<>();
         
         return aggregationHistory.size() == 0 ? aggregationByYear : createYearMap(aggregationHistory);
     }
 
-    private Map<String, List<AggregationDetails>> createYearMap(List<AggregationDetails> aggregationHistory) {
+    private Map<String, List<AggregationInfo>> createYearMap(List<AggregationInfo> aggregationHistory) {
         
         aggregationHistory = aggregationHistory.stream()
-                .sorted(Comparator.comparing(AggregationDetails::getDate).reversed())
+                .sorted(Comparator.comparing(AggregationInfo::getDate).reversed())
                 .collect(Collectors.toList());
 
         return aggregationHistory.stream()
-                .collect(Collectors.groupingBy(AggregationDetails::getYear));
+                .collect(Collectors.groupingBy(item -> getYear(item.getDate())));
     }
 
 
@@ -925,15 +926,15 @@ public class RepositoryServiceImpl implements RepositoryService {
     public Map<String, String> getListLatestUpdate(String mode) throws JSONException {
         Map<String, String> dates = new HashMap<>();
         if (mode.equals("repository")) {
-            dates.put("opendoar", converter.toString(getRepositoryInterface("openaire____::opendoar").get(0).getLastCollectionDate()));
-            dates.put("fairsharing", converter.toString(getRepositoryInterface("openaire____::fairsharing").get(0).getLastCollectionDate()));
+            dates.put("opendoar", DateUtils.toString(getRepositoryInterface("openaire____::opendoar").get(0).getLastCollectionDate()));
+            dates.put("fairsharing", DateUtils.toString(getRepositoryInterface("openaire____::fairsharing").get(0).getLastCollectionDate()));
             // create re3data last collection date
 //            dates.put("re3data", converter.toString(getRepositoryInterface("openaire____::re3data").get(1).getLastCollectionDate()));
             List<RepositoryInterface> re3interfaces = getRepositoryInterface("openaire____::re3data");
             String re3Date = null;
             for (RepositoryInterface interf : re3interfaces) {
                 if (interf.getLastCollectionDate() != null) {
-                    re3Date = converter.toString(interf.getLastCollectionDate());
+                    re3Date = DateUtils.toString(interf.getLastCollectionDate());
                     break;
                 }
             }
@@ -942,14 +943,14 @@ public class RepositoryServiceImpl implements RepositoryService {
             return dates;
         }
         else if (mode.equals("cris"))
-            return Collections.singletonMap("lastCollectionDate", converter.toString(getRepositoryInterface("eurocrisdris::dris").get(0).getLastCollectionDate()));
+            return Collections.singletonMap("lastCollectionDate", DateUtils.toString(getRepositoryInterface("eurocrisdris::dris").get(0).getLastCollectionDate()));
         else if (mode.equals("opendoar")) // TODO: remove this and else clause
-            return Collections.singletonMap("lastCollectionDate", converter.toString(getRepositoryInterface("openaire____::" + mode).get(0).getLastCollectionDate()));
+            return Collections.singletonMap("lastCollectionDate", DateUtils.toString(getRepositoryInterface("openaire____::" + mode).get(0).getLastCollectionDate()));
         else
             /*
              * first api of re3data has null value on collection date
              * */
-            return Collections.singletonMap("lastCollectionDate", converter.toString(getRepositoryInterface("openaire____::" + mode).get(0).getLastCollectionDate()));
+            return Collections.singletonMap("lastCollectionDate", DateUtils.toString(getRepositoryInterface("openaire____::" + mode).get(0).getLastCollectionDate()));
     }
 
     private void updateValidationSet(String repositoryId, String repositoryInterfaceId, String validationSet) throws Exception {

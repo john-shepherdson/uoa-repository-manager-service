@@ -2,6 +2,7 @@ package eu.dnetlib.repo.manager.utils;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import eu.dnetlib.enabling.datasources.common.AggregationInfo;
 import eu.dnetlib.repo.manager.domain.*;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.log4j.Logger;
@@ -99,11 +100,13 @@ public class Converter {
         return list;
     }
 
-    public List<AggregationDetails> toAggregationHistory(JSONArray aggregationInfo) throws JSONException {
-        List<AggregationDetails> aggregationDetailsList = new ArrayList<>();
+    public List<AggregationInfo> toAggregationHistory(String aggregationHistoryResponse) throws JSONException {
+        List<AggregationInfo> aggregationDetailsList = new ArrayList<>();
+        JSONArray aggregationInfo = new JSONObject(aggregationHistoryResponse).getJSONArray("aggregationInfo");
 
         for (int i = 0; i < aggregationInfo.length(); i++)
-            aggregationDetailsList.add(toAggregationDetails(aggregationInfo.getJSONObject(i)));
+//            aggregationDetailsList.add(toAggregationDetails(aggregationInfo.getJSONObject(i)));
+            aggregationDetailsList.add(objectMapper.convertValue(aggregationInfo.getJSONObject(i), AggregationInfo.class));
 
         return aggregationDetailsList;
     }
@@ -128,29 +131,6 @@ public class Converter {
         return value.equals("null") ? null : Boolean.valueOf(value);
     }
 
-    private Date toDate(String date) {
-
-        if (Objects.equals(date, "null"))
-            return null;
-
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        try {
-            return formatter.parse(date);
-        } catch (ParseException e) {
-            LOGGER.error(e);
-        }
-        return null;
-    }
-
-    public String toString(Date date) {
-
-        if (Objects.equals(date, null))
-            return null;
-
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        return formatter.format(date);
-    }
-
     private Double toDouble(String number) {
         if (Objects.equals(number, "null"))
             return 0.0;
@@ -168,7 +148,7 @@ public class Converter {
             aggregationDetails.setIndexedVersion(Boolean.parseBoolean(aggregationObject.get("indexedVersion").toString()));
 
         aggregationDetails.setAggregationStage(aggregationObject.get("aggregationStage").toString());
-        aggregationDetails.setDate(toDate(aggregationObject.get("date").toString()));
+        aggregationDetails.setDate(DateUtils.toDate(aggregationObject.get("date").toString()));
         aggregationDetails.setNumberOfRecords(Integer.parseInt(aggregationObject.get("numberOfRecords").toString()));
 
         return aggregationDetails;

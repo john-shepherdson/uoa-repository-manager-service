@@ -1,9 +1,11 @@
 package eu.dnetlib.repo.manager.service;
 
+import eu.dnetlib.enabling.datasources.common.AggregationInfo;
 import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.domain.broker.BrowseEntry;
 import eu.dnetlib.repo.manager.exception.BrokerException;
 import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
+import eu.dnetlib.repo.manager.utils.DateUtils;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -40,11 +42,11 @@ public class DashboardServiceImpl implements DashboardService {
 
                 //TODO getRepositoryAggregations returns only the 20 more recent items. Is it positive that we will find an indexed version there?
                 long start = System.currentTimeMillis();
-                List<AggregationDetails> aggregationDetailsList = repositoryService.getRepositoryAggregations(repository.getId(), 0, 20);
-                for (AggregationDetails aggregationDetails : aggregationDetailsList) {
-                    if (aggregationDetails.getIndexedVersion()) {
+                List<AggregationInfo> aggregationDetailsList = repositoryService.getRepositoryAggregations(repository.getId(), 0, 20);
+                for (AggregationInfo aggregationDetails : aggregationDetailsList) {
+                    if (aggregationDetails.isIndexedVersion()) {
                         repositorySummaryInfo.setRecordsCollected(aggregationDetails.getNumberOfRecords());
-                        repositorySummaryInfo.setLastIndexedVersion(aggregationDetails.getDate());
+                        repositorySummaryInfo.setLastIndexedVersion(DateUtils.toDate(aggregationDetails.getDate()));
                         break;
                     }
                 }

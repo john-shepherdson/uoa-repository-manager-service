@@ -297,6 +297,7 @@ public class RegistryCalls implements AaiRegistryService {
 
         infos.forEach(info -> {
             User user = new User();
+            // TODO: should add firstname and lastname and sub of user
             user.setEmail(info.getAsJsonObject().get("email").getAsString());
 
             users.add(user);

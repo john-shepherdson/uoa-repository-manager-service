@@ -79,12 +79,6 @@ public class AuthorizationServiceImpl implements AuthorizationService {
         // find couId by role name
         String role = roleMappingService.getRoleIdByRepoId(repoId);
         Integer couId = aaiRegistryService.getCouId(role);
-        if (couId != null) {
-            JsonArray users = aaiRegistryService.getUsersByCouId(couId);
-            for (JsonElement jsonElement : users) {
-                userList.add(jsonElement.toString());
-            }
-        }
         return aaiRegistryService.getUsers(couId);
     }
 

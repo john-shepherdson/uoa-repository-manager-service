@@ -44,11 +44,11 @@ public class DashboardServiceImpl implements DashboardService {
 
                 //TODO getRepositoryAggregations returns only the 20 more recent items. Is it positive that we will find an indexed version there?
                 long start = System.currentTimeMillis();
-                List<AggregationInfo> aggregationDetailsList = repositoryService.getRepositoryAggregations(repository.getId(), 0, 20);
-                for (AggregationInfo aggregationDetails : aggregationDetailsList) {
-                    if (aggregationDetails.isIndexedVersion()) {
-                        repositorySummaryInfo.setRecordsCollected(aggregationDetails.getNumberOfRecords());
-                        repositorySummaryInfo.setLastIndexedVersion(DateUtils.toDate(aggregationDetails.getDate()));
+                List<AggregationInfo> aggregationInfoList = repositoryService.getRepositoryAggregations(repository.getId(), 0, 20);
+                for (AggregationInfo aggregationInfo : aggregationInfoList) {
+                    if (aggregationInfo.isIndexedVersion()) {
+                        repositorySummaryInfo.setRecordsCollected(aggregationInfo.getNumberOfRecords());
+                        repositorySummaryInfo.setLastIndexedVersion(DateUtils.toDate(aggregationInfo.getDate()));
                         break;
                     }
                 }

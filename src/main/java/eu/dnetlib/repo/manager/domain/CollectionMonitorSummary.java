@@ -5,23 +5,23 @@ import eu.dnetlib.enabling.datasources.common.AggregationInfo;
 import java.util.List;
 
 public class CollectionMonitorSummary {
-    private List<AggregationInfo> aggregationDetails;
+    private List<AggregationInfo> aggregationInfo;
 
     private AggregationInfo lastIndexedVersion;
 
     public CollectionMonitorSummary(){}
 
-    public CollectionMonitorSummary(List<AggregationInfo> aggregationDetails, AggregationInfo lastIndexedVersion) {
-        this.aggregationDetails = aggregationDetails;
+    public CollectionMonitorSummary(List<AggregationInfo> aggregationInfo, AggregationInfo lastIndexedVersion) {
+        this.aggregationInfo = aggregationInfo;
         this.lastIndexedVersion = lastIndexedVersion;
     }
 
-    public List<AggregationInfo> getAggregationDetails() {
-        return aggregationDetails;
+    public List<AggregationInfo> getAggregationInfo() {
+        return aggregationInfo;
     }
 
-    public void setAggregationDetails(List<AggregationInfo> aggregationDetails) {
-        this.aggregationDetails = aggregationDetails;
+    public void setAggregationInfo(List<AggregationInfo> aggregationInfo) {
+        this.aggregationInfo = aggregationInfo;
     }
 
     public AggregationInfo getLastIndexedVersion() {

@@ -1,8 +1,8 @@
 package eu.dnetlib.repo.manager.service;
 
-import eu.dnetlib.repo.manager.exception.BrokerException;
 import eu.dnetlib.repo.manager.domain.Term;
 import eu.dnetlib.repo.manager.domain.broker.*;
+import eu.dnetlib.repo.manager.exception.BrokerException;
 import org.json.JSONException;
 import org.springframework.http.ResponseEntity;
 

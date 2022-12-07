@@ -1,7 +1,7 @@
 package eu.dnetlib.repo.manager.service;
 
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
-import org.springframework.beans.factory.annotation.Value;
+import org.mitre.openid.connect.model.UserInfo;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.GrantedAuthority;
@@ -25,12 +25,16 @@ public class UserServiceImpl implements UserService {
         LOGGER.debug("User authentication : " + authentication);
         Map<String,Object> body = new HashMap<>();
         body.put("sub",authentication.getSub());
-        if(authentication.getUserInfo().getName() == null || authentication.getUserInfo().getName().equals(""))
-            body.put("name",authentication.getUserInfo().getGivenName() + " " + authentication.getUserInfo().getFamilyName());
-        else
-            body.put("name",authentication.getUserInfo().getName());
 
-        body.put("email",authentication.getUserInfo().getEmail());
+        UserInfo userInfo = authentication.getUserInfo();
+        String userName = userInfo.getName();
+
+        if ( userName == null || userName.isEmpty() )
+            body.put("name", userInfo.getGivenName() + " " + userInfo.getFamilyName());
+        else
+            body.put("name", userName);
+
+        body.put("email",userInfo.getEmail());
         List<String> roles = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
         body.put("role",roles);
 

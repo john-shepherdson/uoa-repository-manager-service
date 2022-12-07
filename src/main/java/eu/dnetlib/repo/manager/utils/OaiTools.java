@@ -32,8 +32,7 @@ public class OaiTools {
 			OaiPmhServer harvester = new OaiPmhServer(baseUrl);
 			SetsList setList = harvester.listSets();
 			ResumptionToken token = setList.getResumptionToken();
-			List<Set> sets = new ArrayList<Set>();
-			sets.addAll(setList.asList());
+			List<Set> sets = new ArrayList<>(setList.asList());
 			while (token != null) {
 				setList = harvester.listSets(token);
 				token = setList.getResumptionToken();

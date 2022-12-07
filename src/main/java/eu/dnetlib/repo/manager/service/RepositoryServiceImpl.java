@@ -426,8 +426,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     public List<AggregationInfo> getRepositoryAggregations(String id, int from, int size) {
 
 	    List<AggregationInfo> res = getRepositoryAggregations(id);
-
-	    return res.subList(from, Math.min(from + size, res.size()));
+        return (res != null) ? res.subList(from, Math.min(from + size, res.size())) : null;
     }
 
     @Override
@@ -435,9 +434,11 @@ public class RepositoryServiceImpl implements RepositoryService {
         LOGGER.debug("Retrieving aggregations (by year) for repository with id : " + id);
 
         List<AggregationInfo> aggregationHistory = getRepositoryAggregations(id);
-        Map<String, List<AggregationInfo>> aggregationByYear = new HashMap<>();
-        
-        return aggregationHistory.size() == 0 ? aggregationByYear : createYearMap(aggregationHistory);
+        if ( aggregationHistory != null ) {
+            Map<String, List<AggregationInfo>> aggregationByYear = new HashMap<>();
+            return aggregationHistory.size() == 0 ? aggregationByYear : createYearMap(aggregationHistory);
+        } else
+            return null;
     }
 
     private Map<String, List<AggregationInfo>> createYearMap(List<AggregationInfo> aggregationHistory) {
@@ -479,15 +480,19 @@ public class RepositoryServiceImpl implements RepositoryService {
 
 //        String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
         ApiDetailsResponse rs = restTemplate.getForObject(uriComponents.toUri(), ApiDetailsResponse.class);
-
+        if ( rs == null ) {
+            LOGGER.error("The ApiDetailsResponse was null!");
+            return null;
+        }
 
         // TODO STOP FILTERING OUT "sword", "rest" AND FIX UI!
         List<ApiDetails> res = new ArrayList<>();
 
         for (ApiDetails det: rs.getApi()) {
-            if (!det.getProtocol().equals("sword") &&
-                    !det.getProtocol().equals("rest") &&
-                    !det.getProtocol().equals("ftp")) {
+            String protocol = det.getProtocol();
+            if ( !protocol.equals("sword") &&
+                    !protocol.equals("rest") &&
+                    !protocol.equals("ftp")) {
                 res.add(det);
             }
         }
@@ -560,7 +565,6 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         }
 
-
         return repository;
     }
 
@@ -585,8 +589,11 @@ public class RepositoryServiceImpl implements RepositoryService {
             } catch (Exception e) {
                 LOGGER.error("Error sending email", e);
             }
-        } else
-            LOGGER.error("Error storing repository: " + responseEntity.getBody().toString());
+        } else {
+            Object responseBody = responseEntity.getBody();
+            if ( responseBody != null )
+                LOGGER.error("Error updating repository: " + responseBody);
+        }
 
         return repository;
     }
@@ -603,8 +610,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 //        LOGGER.debug("JSON to update -> " + json_repository);
 
         HttpEntity<Repository> httpEntity = new HttpEntity<>(repository, httpHeaders);
-        ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity
-                , ResponseEntity.class);
+        ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity, ResponseEntity.class);
 
         if (responseEntity.getStatusCode().equals(HttpStatus.OK)) {
             try {
@@ -613,8 +619,11 @@ public class RepositoryServiceImpl implements RepositoryService {
             } catch (Exception e) {
                 LOGGER.error("Error sending emails: " + e);
             }
-        } else
-            LOGGER.debug(responseEntity.getBody().toString());
+        } else {
+            Object responseBody = responseEntity.getBody();
+            if ( responseBody != null )
+                LOGGER.error("Error updating repository: " + responseBody);
+        }
 
         return repository;
     }
@@ -643,7 +652,9 @@ public class RepositoryServiceImpl implements RepositoryService {
                 LOGGER.error("Error sending emails: " + e);
             }
         } else {
-            LOGGER.debug(responseEntity.getBody().toString());
+            Object responseBody = responseEntity.getBody();
+            if ( responseBody != null )
+                LOGGER.error("Error storing repository: " + responseBody);
         }
     }
 
@@ -804,7 +815,8 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setRegisteredby(userEmail);
-        return Arrays.asList(restTemplate.postForObject(uriComponents.toUri(), requestFilter, String[].class));
+        Object result = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String[].class);
+        return (result != null) ? Collections.singletonList(result.toString()) : null;
     }
 
     private Vocabulary getVocabulary(String vocName) {

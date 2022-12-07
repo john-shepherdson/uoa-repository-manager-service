@@ -33,8 +33,7 @@ import java.util.List;
 @Api(description = "Piwik API",  tags = {"piwik"})
 public class PiWikController {
 
-    private static final Logger LOGGER = Logger
-            .getLogger(PiWikController.class);
+    private static final Logger LOGGER = Logger.getLogger(PiWikController.class);
 
     @Autowired
     private PiWikServiceImpl piWikService;

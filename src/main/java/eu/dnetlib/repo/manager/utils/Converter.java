@@ -12,7 +12,6 @@ import org.json.JSONObject;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -87,17 +86,17 @@ public class Converter {
         List<String> list = new ArrayList<>();
         try {
             //InputStream in = Converter.class.getResourceAsStream("resources/eu/dnetlib/repo/manager/service/utils/"+filename);
-            InputStream in = Converter.class.getClass().getResourceAsStream("/eu/**/" + filename);
-            BufferedReader br = new BufferedReader(new InputStreamReader(in));
+            InputStream in = Converter.class.getResourceAsStream("/eu/**/" + filename);
+            BufferedReader br = new BufferedReader(new InputStreamReader(in));  // It may throw an NPE.
             while ((line = br.readLine()) != null) {
                 list.add(line.trim());
             }
             br.close();
-        } catch (IOException e) {
+        } catch (Exception e) {
             LOGGER.debug("Error opening file!");
             LOGGER.error(e);
         }
-        return list;
+        return list;    // It may be empty.
     }
 
     public List<AggregationInfo> toAggregationHistory(String aggregationHistoryResponse) throws JSONException {

@@ -57,8 +57,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     private Map<String, List<RuleSet>> rulesetMap = new ConcurrentHashMap<String, List<RuleSet>>();
 
-    private static final Logger LOGGER = Logger
-            .getLogger(ValidatorServiceImpl.class);
+    private static final Logger LOGGER = Logger.getLogger(ValidatorServiceImpl.class);
 
     @Autowired
     private EmailUtils emailUtils;

@@ -7,7 +7,6 @@ import com.google.gson.JsonObject;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.enabling.Vocabulary;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
-import eu.dnetlib.enabling.datasources.common.AggregationInfo;
 import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.domain.dto.User;
@@ -46,9 +45,6 @@ import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
-
-import static eu.dnetlib.repo.manager.utils.DateUtils.getYear;
 
 @Service("repositoryService")
 public class RepositoryServiceImpl implements RepositoryService {
@@ -406,47 +402,6 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         return updateRepositoryInfo(converter.toRepository(datasources.get(0)));
 
-    }
-
-
-    @Override
-    public List<AggregationInfo> getRepositoryAggregations(String id) {
-
-        LOGGER.debug("Retrieving aggregations for repository with id : " + id);
-        UriComponents uriComponents = getAggregationHistory(id);
-
-        AggregationHistoryResponse rs = restTemplate.getForObject(uriComponents.toUri(), AggregationHistoryResponse.class);
-
-        return rs != null ? rs.getAggregationInfo() : null;
-    }
-
-    @Override
-    public List<AggregationInfo> getRepositoryAggregations(String id, int from, int size) {
-
-	    List<AggregationInfo> res = getRepositoryAggregations(id);
-        return (res != null) ? res.subList(from, Math.min(from + size, res.size())) : null;
-    }
-
-    @Override
-    public Map<String, List<AggregationInfo>> getRepositoryAggregationsByYear(String id) {
-        LOGGER.debug("Retrieving aggregations (by year) for repository with id : " + id);
-
-        List<AggregationInfo> aggregationHistory = getRepositoryAggregations(id);
-        if ( aggregationHistory != null ) {
-            Map<String, List<AggregationInfo>> aggregationByYear = new HashMap<>();
-            return aggregationHistory.size() == 0 ? aggregationByYear : createYearMap(aggregationHistory);
-        } else
-            return null;
-    }
-
-    private Map<String, List<AggregationInfo>> createYearMap(List<AggregationInfo> aggregationHistory) {
-        
-        aggregationHistory = aggregationHistory.stream()
-                .sorted(Comparator.comparing(AggregationInfo::getDate).reversed())
-                .collect(Collectors.toList());
-
-        return aggregationHistory.stream()
-                .collect(Collectors.groupingBy(item -> getYear(item.getDate())));
     }
 
 
@@ -1023,12 +978,6 @@ public class RepositoryServiceImpl implements RepositoryService {
         return null;
     }
 
-    private UriComponents getAggregationHistory(String repoId) {
-        return UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/aggregationhistory/")
-                .path(repoId)
-                .build().expand(repoId).encode();
-    }
 
     private UriComponents searchDatasource(String page, String size) {
 

@@ -24,6 +24,9 @@ public class DashboardServiceImpl implements DashboardService {
     private RepositoryService repositoryService;
 
     @Autowired
+    private AggregationService aggregationService;
+
+    @Autowired
     private BrokerService brokerService;
 
     @Override
@@ -43,7 +46,7 @@ public class DashboardServiceImpl implements DashboardService {
 
                 //TODO getRepositoryAggregations returns only the 20 more recent items. Is it positive that we will find an indexed version there?
                 long start = System.currentTimeMillis();
-                List<AggregationInfo> aggregationInfoList = repositoryService.getRepositoryAggregations(repository.getId(), 0, 20);
+                List<AggregationInfo> aggregationInfoList = aggregationService.getRepositoryAggregations(repository.getId(), 0, 20);
                 for (AggregationInfo aggregationInfo : aggregationInfoList) {
                     if (aggregationInfo.isIndexedVersion()) {
                         repositorySummaryInfo.setRecordsCollected(aggregationInfo.getNumberOfRecords());
@@ -68,7 +71,6 @@ public class DashboardServiceImpl implements DashboardService {
                     for (BrowseEntry browseEntry : events)
                         totalEvents += browseEntry.getSize();
                     repositorySummaryInfo.setEnrichmentEvents(totalEvents);
-
                 } catch (BrokerException e) {
                     logger.error("Exception getting broker events for repository: " + repository.getId(), e);
                 }

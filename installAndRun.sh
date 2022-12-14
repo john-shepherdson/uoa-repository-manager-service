@@ -1,7 +1,7 @@
 # This script can create the local "dnet-repository" and copy the "settings-dnet.xml" file there.
 # It also builds the project, using the aforementioned settings file.
 # Then it can run the project locally.
-# By giving different options, the user can either install and run locally, just install or just run the project.
+# By giving different options, the user can either install and run locally, just install (arg: 2) or just run (arg: 1) the project.
 
 
 # For error-handling, we cannot use the "set -e" since: it has problems https://mywiki.wooledge.org/BashFAQ/105

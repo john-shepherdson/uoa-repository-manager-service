@@ -21,7 +21,7 @@ import java.util.Objects;
 @Component
 public class Converter {
 
-    private static final Logger LOGGER = Logger.getLogger(Converter.class);
+    private static final Logger logger = Logger.getLogger(Converter.class);
 
     private final ObjectMapper objectMapper;
 
@@ -93,8 +93,7 @@ public class Converter {
             }
             br.close();
         } catch (Exception e) {
-            LOGGER.debug("Error opening file!");
-            LOGGER.error(e);
+            logger.error("Error opening file!", e);
         }
         return list;    // It may be empty.
     }

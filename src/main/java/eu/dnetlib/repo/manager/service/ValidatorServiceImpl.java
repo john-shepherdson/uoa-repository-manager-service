@@ -57,7 +57,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     private Map<String, List<RuleSet>> rulesetMap = new ConcurrentHashMap<String, List<RuleSet>>();
 
-    private static final Logger LOGGER = Logger.getLogger(ValidatorServiceImpl.class);
+    private static final Logger logger = Logger.getLogger(ValidatorServiceImpl.class);
 
     @Autowired
     private EmailUtils emailUtils;
@@ -70,7 +70,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @PostConstruct
     private void loadRules(){
-        LOGGER.debug("PostConstruct method! Load rules!");
+        logger.debug("PostConstruct method! Load rules!");
         try {
             for (RuleSet ruleSet : getValidationService().getRuleSets()) {
                 if (ruleSet.getVisibility() != null && ruleSet.getVisibility().contains("development")) {
@@ -123,7 +123,7 @@ public class ValidatorServiceImpl implements ValidatorService {
             /////////////////////////////////////////////////////////////////////////////////////////
             /////////////////////////////////////////////////////////////////////////////////////////
         } catch (ValidatorServiceException e) {
-            LOGGER.error(e);
+            logger.error(e);
         }
 
     }
@@ -131,12 +131,12 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     @PreAuthorize("hasAuthority('REGISTERED_USER')")
     public JobForValidation submitJobForValidation(JobForValidation jobForValidation) throws ValidatorServiceException {
-        LOGGER.debug("Submit job for validation with id : " + jobForValidation.getDatasourceId());
+        logger.debug("Submit job for validation with id : " + jobForValidation.getDatasourceId());
         try {
             try {
                 emailUtils.sendSubmitJobForValidationEmail(SecurityContextHolder.getContext().getAuthentication(), jobForValidation);
             } catch (Exception e) {
-                LOGGER.error("Error sending email ", e);
+                logger.error("Error sending email ", e);
             }
             /////////////////////////////////////////////////////////////////////////////////////////
             // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
@@ -153,7 +153,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 //            this.getValidationService().submitValidationJob(jobForValidation);
         } catch (Exception e) { // FIXME: replaced exception with log
 //            throw new ValidatorServiceException(e);
-            LOGGER.error(e);
+            logger.error(e);
         }
 
         return jobForValidation;
@@ -162,7 +162,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     public ResponseEntity<Object> reSubmitJobForValidation(String email,
                                                            String jobId) throws JSONException, ValidatorServiceException {
-        LOGGER.debug("Resubmit validation job with id : " + jobId);
+        logger.debug("Resubmit validation job with id : " + jobId);
         StoredJob job = monitorApi.getJobSummary(jobId, "all");
         Set<Integer> contentRules = new HashSet<Integer>();
         Set<Integer> usageRules = new HashSet<Integer>();
@@ -197,20 +197,20 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     public List<RuleSet> getRuleSets(String mode) {
-        LOGGER.info("Getting rulesets for mode: " + mode);
+        logger.info("Getting rulesets for mode: " + mode);
         return rulesetMap.get(mode);
     }
 
     @Override
     public List<String> getSetsOfRepository(String url) {
-        LOGGER.debug("Getting sets of repository with url : " + url);
+        logger.debug("Getting sets of repository with url : " + url);
 
         List<String> sets = null;
 
         try {
             sets = OaiTools.getSetsOfRepo(url);
         } catch (Exception e) {
-            LOGGER.error("Exception on getSetsOfRepository" , e);
+            logger.error("Exception on getSetsOfRepository" , e);
         }
 
         return sets;
@@ -218,18 +218,18 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     public boolean identifyRepo(String url) {
-        LOGGER.debug("Identify repository with url : " + url);
+        logger.debug("Identify repository with url : " + url);
         try {
             return OaiTools.identifyRepository(url);
         } catch (Exception e) {
-            LOGGER.error("Error while identifying repository with url: " + url, e);
+            logger.error("Error while identifying repository with url: " + url, e);
             return false;
         }
     }
 
     @Override
     public RuleSet getRuleSet(String acronym) {
-        LOGGER.debug("Getting ruleset with acronym : " + acronym);
+        logger.debug("Getting ruleset with acronym : " + acronym);
         RuleSet ruleSet = null;
         try {
             for (List<RuleSet> ruleSets : this.rulesetMap.values()) {
@@ -241,7 +241,7 @@ public class ValidatorServiceImpl implements ValidatorService {
             }
             return ruleSet;
         } catch (Exception e) {
-            LOGGER.error("Error getting ruleset", e);
+            logger.error("Error getting ruleset", e);
             return null;
         }
     }
@@ -280,7 +280,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     public InterfaceInformation getInterfaceInformation(String baseUrl) throws ValidationServiceException {
         try {
-            LOGGER.debug("Getting interface information with url: " + baseUrl);
+            logger.debug("Getting interface information with url: " + baseUrl);
             InterfaceInformation interfaceInformation = new InterfaceInformation();
             interfaceInformation.setIdentified(this.identifyRepo(baseUrl));
             if (interfaceInformation.isIdentified())
@@ -288,7 +288,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 
             return interfaceInformation;
         } catch (Exception e) {
-            LOGGER.error("Error getting interface information with url: " + baseUrl, e);
+            logger.error("Error getting interface information with url: " + baseUrl, e);
             throw new ValidationServiceException("login.generalError", ValidationServiceException.ErrorCode.GENERAL_ERROR);
         }
     }

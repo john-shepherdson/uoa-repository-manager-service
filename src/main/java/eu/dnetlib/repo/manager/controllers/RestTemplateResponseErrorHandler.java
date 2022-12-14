@@ -16,19 +16,17 @@ public class RestTemplateResponseErrorHandler implements ResponseErrorHandler {
 
     @Override
     public boolean hasError(ClientHttpResponse httpResponse) throws IOException {
-        return (httpResponse.getStatusCode().series() == CLIENT_ERROR
-                || httpResponse.getStatusCode().series() == SERVER_ERROR);
+        HttpStatus.Series seriesError = httpResponse.getStatusCode().series();
+        return ( (seriesError == CLIENT_ERROR) || (seriesError == SERVER_ERROR) );
     }
 
     @Override
     public void handleError(ClientHttpResponse httpResponse) throws IOException {
 
-        if (httpResponse.getStatusCode().series() == HttpStatus.Series.SERVER_ERROR) {
+        HttpStatus statusCode = httpResponse.getStatusCode();
+        if ( statusCode == HttpStatus.NOT_FOUND )
+            throw new IOException();
+        else if (statusCode.series() == SERVER_ERROR)
             throw new EndPointException();
-        } else if (httpResponse.getStatusCode().series() == HttpStatus.Series.CLIENT_ERROR) {
-            if (httpResponse.getStatusCode() == HttpStatus.NOT_FOUND) {
-                throw new IOException();
-            }
-        }
     }
 }

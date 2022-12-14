@@ -20,8 +20,7 @@ import org.springframework.web.bind.annotation.*;
 @Api(description = "Monitor API",  tags = {"monitor"})
 public class MonitorController {
 
-    private static final Logger LOGGER = Logger
-            .getLogger(MonitorController.class);
+    private static final Logger logger = Logger.getLogger(MonitorController.class);
 
     @Autowired
     private MonitorServiceImpl monitorService;

@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableTransactionManagement
 public class DatasourceConfiguration {
 
-    private static Logger LOGGER = Logger.getLogger(DatasourceConfiguration.class);
+    private static Logger logger = Logger.getLogger(DatasourceConfiguration.class);
 
     @Value("${services.provide.db.driverClassName}")
     private String driverClassname;

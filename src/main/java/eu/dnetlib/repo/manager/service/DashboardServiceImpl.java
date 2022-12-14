@@ -34,7 +34,6 @@ public class DashboardServiceImpl implements DashboardService {
         List<RepositorySummaryInfo> repositorySummaryInfoList = new ArrayList<>();
 
         try {
-
             List<RepositorySnippet> repositoriesOfUser = repositoryService.getRepositoriesSnippetsOfUser(userEmail, page, size);
             for (RepositorySnippet repository : repositoriesOfUser) {
                 RepositorySummaryInfo repositorySummaryInfo = new RepositorySummaryInfo();
@@ -53,27 +52,22 @@ public class DashboardServiceImpl implements DashboardService {
                     }
                 }
                 long end = System.currentTimeMillis();
-
                 System.out.println("Got repo aggregations in " + (end - start) + "ms");
 
                 try {
-
                     MetricsInfo metricsInfo = repositoryService.getMetricsInfoForRepository(repository.getId());
                     repositorySummaryInfo.setTotalDownloads(metricsInfo.getMetricsNumbers().getTotalDownloads());
                     repositorySummaryInfo.setTotalViews(metricsInfo.getMetricsNumbers().getTotalViews());
-
                 } catch (RepositoryServiceException e) {
                     logger.error("Exception getting metrics info for repository: " + repository.getId(), e);
                 }
 
                 try {
-
                     List<BrowseEntry> events = brokerService.getTopicsForDatasource(repository.getOfficialname());
                     Long totalEvents = 0L;
                     for (BrowseEntry browseEntry : events)
                         totalEvents += browseEntry.getSize();
                     repositorySummaryInfo.setEnrichmentEvents(totalEvents);
-
 
                 } catch (BrokerException e) {
                     logger.error("Exception getting broker events for repository: " + repository.getId(), e);
@@ -81,7 +75,6 @@ public class DashboardServiceImpl implements DashboardService {
 
                 repositorySummaryInfoList.add(repositorySummaryInfo);
             }
-
         } catch (Exception e) {
             logger.error("Something baad happened!", e);
         }

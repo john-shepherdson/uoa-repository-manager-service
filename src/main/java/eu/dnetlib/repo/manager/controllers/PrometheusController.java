@@ -24,7 +24,7 @@ import java.io.File;
 @RestController
 @RequestMapping("/actuator/prometheus")
 public class PrometheusController { // TODO: remove this with migration to Spring Boot 2
-    private static final Logger LOGGER = Logger.getLogger(PrometheusController.class);
+    private static final Logger logger = Logger.getLogger(PrometheusController.class);
 
     private final PiWikService piWikService;
     private final RepositoryService repositoryService;
@@ -52,7 +52,7 @@ public class PrometheusController { // TODO: remove this with migration to Sprin
         try (JvmGcMetrics jvmGcMetrics = new JvmGcMetrics() ) {
             jvmGcMetrics.bindTo(registry);
         } catch (Exception e) {
-            LOGGER.error("", e);
+            logger.error("", e);
         }
         new JvmMemoryMetrics().bindTo(registry);
         new DiskSpaceMetrics(new File("/")).bindTo(registry);

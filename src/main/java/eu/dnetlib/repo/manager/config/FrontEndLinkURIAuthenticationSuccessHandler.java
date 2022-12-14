@@ -22,10 +22,10 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
 
     private String frontEndURI;
 
-    private static final Logger LOGGER = Logger.getLogger(FrontEndLinkURIAuthenticationSuccessHandler.class);
+    private static final Logger logger = Logger.getLogger(FrontEndLinkURIAuthenticationSuccessHandler.class);
 
     public void init() {
-        LOGGER.debug("Front end uri : " + frontEndURI);
+        logger.debug("Front end uri : " + frontEndURI);
     }
 
 

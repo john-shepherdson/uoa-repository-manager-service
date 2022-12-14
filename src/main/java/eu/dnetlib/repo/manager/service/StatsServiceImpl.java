@@ -19,7 +19,7 @@ import java.util.Objects;
 @Service("statsService")
 public class StatsServiceImpl implements StatsService {
 
-    private static final Logger LOGGER = Logger.getLogger(StatsServiceImpl.class);
+    private static final Logger logger = Logger.getLogger(StatsServiceImpl.class);
 
     @Autowired
     RestTemplate restTemplate;
@@ -67,10 +67,10 @@ public class StatsServiceImpl implements StatsService {
             Map metadata = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("meta");
             return String.valueOf(metadata.get("total"));
         } catch ( RestClientException rce ) {
-            LOGGER.error(rce.getMessage());
+            logger.error(rce.getMessage());
             return null;
         } catch ( Exception e ) {
-            LOGGER.error("", e);
+            logger.error("", e);
             return null;
         }
     }
@@ -94,15 +94,15 @@ public class StatsServiceImpl implements StatsService {
             ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
             Map metadata = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("meta");
             if ( metadata == null ) {
-                LOGGER.error("The metadata was null!");
+                logger.error("The metadata was null!");
                 return null;
             }
             return String.valueOf(metadata.get("total"));
         } catch ( RestClientException rce ) {
-            LOGGER.error(rce.getMessage());
+            logger.error(rce.getMessage());
             return null;
         } catch ( Exception e ) {
-            LOGGER.error("", e);
+            logger.error("", e);
             return null;
         }
     }
@@ -127,15 +127,15 @@ public class StatsServiceImpl implements StatsService {
             ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
             Map metadata = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("meta");
             if ( metadata == null ) {
-                LOGGER.error("The metadata was null!");
+                logger.error("The metadata was null!");
                 return null;
             }
             return String.valueOf(metadata.get("total"));
         } catch ( RestClientException rce ) {
-            LOGGER.error(rce.getMessage());
+            logger.error(rce.getMessage());
             return null;
         } catch ( Exception e ) {
-            LOGGER.error("", e);
+            logger.error("", e);
             return null;
         }
     }
@@ -159,15 +159,15 @@ public class StatsServiceImpl implements StatsService {
             ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
             Map metadata = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("meta");
             if ( metadata == null ) {
-                LOGGER.error("The metadata was null!");
+                logger.error("The metadata was null!");
                 return null;
             }
             return String.valueOf(metadata.get("total"));
         } catch ( RestClientException rce ) {
-            LOGGER.error(rce.getMessage());
+            logger.error(rce.getMessage());
             return null;
         } catch ( Exception e ) {
-            LOGGER.error("", e);
+            logger.error("", e);
             return null;
         }
     }
@@ -188,15 +188,15 @@ public class StatsServiceImpl implements StatsService {
             ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
             Map metadata = (Map<?, ?>) rs.getBody();
             if ( metadata == null ) {
-                LOGGER.error("The metadata was null!");
+                logger.error("The metadata was null!");
                 return null;
             }
             return String.valueOf(metadata.get("total"));
         } catch ( RestClientException rce ) {
-            LOGGER.error(rce.getMessage());
+            logger.error(rce.getMessage());
             return null;
         } catch ( Exception e ) {
-            LOGGER.error("", e);
+            logger.error("", e);
             return null;
         }
     }
@@ -217,15 +217,15 @@ public class StatsServiceImpl implements StatsService {
             ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
             Map metadata = (Map<?, ?>) rs.getBody();
             if ( metadata == null ) {
-                LOGGER.error("The metadata was null!");
+                logger.error("The metadata was null!");
                 return null;
             }
             return String.valueOf(metadata.get("total"));
         } catch ( RestClientException rce ) {
-            LOGGER.error(rce.getMessage());
+            logger.error(rce.getMessage());
             return null;
         } catch ( Exception e ) {
-            LOGGER.error("", e);
+            logger.error("", e);
             return null;
         }
     }
@@ -246,15 +246,15 @@ public class StatsServiceImpl implements StatsService {
             ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
             Map metadata = (Map<?, ?>) rs.getBody();
             if ( metadata == null ) {
-                LOGGER.error("The metadata was null!");
+                logger.error("The metadata was null!");
                 return null;
             }
             return String.valueOf(metadata.get("total"));
         } catch ( RestClientException rce ) {
-            LOGGER.error(rce.getMessage());
+            logger.error(rce.getMessage());
             return null;
         } catch ( Exception e ) {
-            LOGGER.error("", e);
+            logger.error("", e);
             return null;
         }
     }
@@ -280,10 +280,10 @@ public class StatsServiceImpl implements StatsService {
             usagestats.put("year", year);
             return usagestats;
         } catch ( RestClientException rce ) {
-            LOGGER.error(rce.getMessage());
+            logger.error(rce.getMessage());
             return null;
         } catch ( Exception e ) {
-            LOGGER.error("", e);
+            logger.error("", e);
             return null;
         }
     }
@@ -299,7 +299,7 @@ public class StatsServiceImpl implements StatsService {
             ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
             Map metadata = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("totals");
             if ( metadata == null ) {
-                LOGGER.error("The metadata was null!");
+                logger.error("The metadata was null!");
                 return null;
             }
 
@@ -309,10 +309,10 @@ public class StatsServiceImpl implements StatsService {
 
             return (Integer) metadata.get("events");
         } catch ( RestClientException rce ) {
-            LOGGER.error(rce.getMessage());
+            logger.error(rce.getMessage());
             return null;
         } catch ( Exception e ) {
-            LOGGER.error("", e);
+            logger.error("", e);
             return null;
         }
     }

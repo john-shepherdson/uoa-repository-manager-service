@@ -22,6 +22,8 @@ import java.util.stream.Collectors;
 @Service("monitorService")
 public class MonitorServiceImpl implements MonitorService {
 
+    private static final Logger logger = Logger.getLogger(MonitorServiceImpl.class);
+
     @Autowired
     private MapJobDao crisJobs;
 
@@ -41,9 +43,6 @@ public class MonitorServiceImpl implements MonitorService {
     }
 
 
-    private static final Logger LOGGER = Logger
-            .getLogger(MonitorServiceImpl.class);
-
     @Override
     public JobsOfUser getJobsOfUser(String user,
                                     String jobType,
@@ -54,8 +53,8 @@ public class MonitorServiceImpl implements MonitorService {
                                     String validationStatus,
                                     String includeJobsTotal) throws JSONException, ValidatorServiceException {
 
-        LOGGER.debug("Getting jobs of user : " + user);
-        LOGGER.debug(user + "/" + jobType + "/" + offset + "/" + dateFrom + "/" + dateTo + "/" + validationStatus + "/" + includeJobsTotal);
+        logger.debug("Getting jobs of user : " + user
+                + "\n" + user + "/" + jobType + "/" + offset + "/" + dateFrom + "/" + dateTo + "/" + validationStatus + "/" + includeJobsTotal);
 
         /////////////////////////////////////////////////////////////////////////////////////////
         // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
@@ -154,7 +153,7 @@ public class MonitorServiceImpl implements MonitorService {
     public int getJobsOfUserPerValidationStatus(String user,
                                                 String jobType,
                                                 String validationStatus) throws JSONException {
-        LOGGER.debug("Getting job with validation status : " + validationStatus);
+        logger.debug("Getting job with validation status : " + validationStatus);
 
         if (jobType.equalsIgnoreCase("cris")) {
             return crisJobs.getJobs(user, validationStatus).size();
@@ -163,7 +162,7 @@ public class MonitorServiceImpl implements MonitorService {
         try {
             return getValidationService().getStoredJobsTotalNumberNew(user, jobType, validationStatus);
         } catch (ValidatorServiceException e) {
-            LOGGER.error(e);
+            logger.error(e);
         }
         return 0;
     }
@@ -171,12 +170,12 @@ public class MonitorServiceImpl implements MonitorService {
     @Override
     public StoredJob getJobSummary(String jobId,
                                    String groupBy) throws JSONException {
-        LOGGER.debug("Getting job summary with id : " + jobId);
+        logger.debug("Getting job summary with id : " + jobId);
         StoredJob job = null;
         try {
             job = getValidationService().getStoredJob(Integer.parseInt(jobId), groupBy);
         } catch (ValidatorServiceException e) {
-            LOGGER.error(e);
+            logger.error(e);
         }
         /////////////////////////////////////////////////////////////////////////////////////////
         // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //

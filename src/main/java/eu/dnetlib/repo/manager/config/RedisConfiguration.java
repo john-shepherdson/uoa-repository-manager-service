@@ -15,7 +15,7 @@ import javax.annotation.PostConstruct;
 @EnableRedisHttpSession
 public class RedisConfiguration {
 
-    private static Logger LOGGER = Logger.getLogger(RedisConfiguration.class);
+    private static Logger logger = Logger.getLogger(RedisConfiguration.class);
 
     @Value("${services.provide.redis.host}")
     private String host;
@@ -31,12 +31,12 @@ public class RedisConfiguration {
 
     @PostConstruct
     private void init() {
-        LOGGER.info(String.format("Redis : %s Port : %s Password : %s", host, port, password));
+        logger.info(String.format("Redis : %s Port : %s Password : %s", host, port, password));
     }
 
     @Bean
     public JedisConnectionFactory connectionFactory() {
-        LOGGER.info(String.format("Redis : %s Port : %s Password : %s", host, port, password));
+        logger.info(String.format("Redis : %s Port : %s Password : %s", host, port, password));
         JedisConnectionFactory jedisConnectionFactory = new JedisConnectionFactory();
         jedisConnectionFactory.setHostName(host);
         jedisConnectionFactory.setPort(Integer.parseInt(port));
@@ -51,7 +51,7 @@ public class RedisConfiguration {
         serializer.setCookieName("openAIRESession");
         serializer.setCookiePath("/");
         serializer.setDomainName(domain);
-        LOGGER.info("Serializer : " + serializer);
+        logger.info("Serializer : " + serializer);
         return serializer;
     }
 

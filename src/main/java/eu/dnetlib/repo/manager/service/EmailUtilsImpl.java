@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 @Component("emailUtils")
 public class EmailUtilsImpl implements EmailUtils {
 
-    private final static Logger LOGGER = Logger.getLogger(EmailUtilsImpl.class);
+    private final static Logger logger = Logger.getLogger(EmailUtilsImpl.class);
 
     private final MailLibrary mailLibrary;
     private final RepositoryService repositoryService;
@@ -65,7 +65,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.usageStatsAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending request to enable metrics email to administrator: " + this.usageStatsAdminEmail, e);
+            logger.error("Error while sending request to enable metrics email to administrator: " + this.usageStatsAdminEmail, e);
             throw e;
         }
     }
@@ -102,7 +102,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(piwikInfo.getRequestorEmail(), subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending request to enable metrics email to user: " + piwikInfo.getRequestorEmail(), e);
+            logger.error("Error while sending request to enable metrics email to user: " + piwikInfo.getRequestorEmail(), e);
             throw e;
         }
     }
@@ -126,7 +126,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.usageStatsAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending metrics enabled notification email to administator: " + this.usageStatsAdminEmail, e);
+            logger.error("Error while sending metrics enabled notification email to administator: " + this.usageStatsAdminEmail, e);
             throw e;
         }
     }
@@ -154,7 +154,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(piwikInfo.getRequestorEmail(), subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending metrics enabled notification email to user: " + piwikInfo.getRequestorEmail(), e);
+            logger.error("Error while sending metrics enabled notification email to user: " + piwikInfo.getRequestorEmail(), e);
             throw e;
         }
     }
@@ -178,7 +178,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to the administrator", e);
+            logger.error("Error while sending registration notification email to the administrator", e);
             throw e;
         }
     }
@@ -201,7 +201,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(repository.getRegisteredby(), subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
             throw e;
         }
     }
@@ -234,7 +234,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration of interface notification email to the administrator", e);
+            logger.error("Error while sending registration of interface notification email to the administrator", e);
             throw e;
         }
     }
@@ -265,7 +265,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(repository.getRegisteredby(), subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration of interface notification email to user: " + repository.getRegisteredby(), e);
+            logger.error("Error while sending registration of interface notification email to user: " + repository.getRegisteredby(), e);
             throw e;
         }
     }
@@ -295,7 +295,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(repository.getRegisteredby(), subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
             throw e;
         }
     }
@@ -326,7 +326,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
             throw e;
         }
     }
@@ -355,7 +355,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(repository.getRegisteredby(), subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
             throw e;
         }
     }
@@ -386,7 +386,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
             throw e;
         }
     }
@@ -414,7 +414,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(issuer, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to the administrator", e);
+            logger.error("Error while sending registration notification email to the administrator", e);
             throw e;
         }
     }
@@ -443,7 +443,7 @@ public class EmailUtilsImpl implements EmailUtils {
                 this.sendMail(this.provideAdminEmail, subject, message);
 
             } catch (Exception e) {
-                LOGGER.error("Error while sending registration notification email to the administrator", e);
+                logger.error("Error while sending registration notification email to the administrator", e);
                 throw e;
             }
     }
@@ -473,7 +473,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(issuer, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
             throw e;
         }
     }
@@ -504,7 +504,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
             throw e;
         }
     }
@@ -524,7 +524,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(issuer, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending validation submission notification email to user: " + issuer, e);
+            logger.error("Error while sending validation submission notification email to user: " + issuer, e);
             throw e;
         }
     }
@@ -545,7 +545,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending validation submission notification email to user: " + issuer, e);
+            logger.error("Error while sending validation submission notification email to user: " + issuer, e);
             throw e;
         }
     }
@@ -563,7 +563,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending validation submission notification email to user: " + issuer, e);
+            logger.error("Error while sending validation submission notification email to user: " + issuer, e);
             throw e;
         }
     }
@@ -583,7 +583,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to the administrator", e);
+            logger.error("Error while sending registration notification email to the administrator", e);
             throw e;
         }
     }
@@ -604,7 +604,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(repository.getRegisteredby(), subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
             throw e;
         }
     }
@@ -635,7 +635,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(this.provideAdminEmail, subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to the administrator", e);
+            logger.error("Error while sending registration notification email to the administrator", e);
             throw e;
         }
     }
@@ -666,7 +666,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(repository.getRegisteredby(), subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
+            logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
             throw e;
         }
     }
@@ -686,7 +686,7 @@ public class EmailUtilsImpl implements EmailUtils {
             this.sendMail(jobForValidation.getUserEmail(), subject, message);
 
         } catch (Exception e) {
-            LOGGER.error("Error while sending validation submission notification email to user: " + jobForValidation.getUserEmail(), e);
+            logger.error("Error while sending validation submission notification email to user: " + jobForValidation.getUserEmail(), e);
             throw e;
         }
     }
@@ -742,10 +742,10 @@ public class EmailUtilsImpl implements EmailUtils {
 
     public void sendMail(List<String> recipients, String subject, String message) throws Exception {
         try {
-            LOGGER.debug("Sending e-mail\nRecipients: " + recipients + "\nSubject: " + subject + "\nMessage: " + message);
+            logger.debug("Sending e-mail\nRecipients: " + recipients + "\nSubject: " + subject + "\nMessage: " + message);
             mailLibrary.sendEmail(recipients.toArray(new String[]{}), subject, message);
         } catch (Exception e) {
-            LOGGER.error("Error sending e-mail\nRecipients: " + recipients + "\nSubject: " + subject + "\nMessage: " + message, e);
+            logger.error("Error sending e-mail\nRecipients: " + recipients + "\nSubject: " + subject + "\nMessage: " + message, e);
             throw e;
         }
     }

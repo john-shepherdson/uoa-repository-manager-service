@@ -33,8 +33,7 @@ import java.util.List;
 @Api(description = "Piwik API",  tags = {"piwik"})
 public class PiWikController {
 
-    private static final Logger LOGGER = Logger
-            .getLogger(PiWikController.class);
+    private static final Logger logger = Logger.getLogger(PiWikController.class);
 
     @Autowired
     private PiWikServiceImpl piWikService;
@@ -121,7 +120,7 @@ public class PiWikController {
             writer.write(sb.toString());
 
         } catch (FileNotFoundException e) {
-            LOGGER.error(e.getMessage());
+            logger.error(e.getMessage());
         }
 
 

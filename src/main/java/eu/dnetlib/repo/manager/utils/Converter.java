@@ -2,7 +2,6 @@ package eu.dnetlib.repo.manager.utils;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import eu.dnetlib.enabling.datasources.common.AggregationInfo;
 import eu.dnetlib.repo.manager.domain.*;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.log4j.Logger;
@@ -12,7 +11,6 @@ import org.json.JSONObject;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -22,7 +20,7 @@ import java.util.Objects;
 @Component
 public class Converter {
 
-    private static final Logger LOGGER = Logger.getLogger(Converter.class);
+    private static final Logger logger = Logger.getLogger(Converter.class);
 
     private final ObjectMapper objectMapper;
 
@@ -52,15 +50,6 @@ public class Converter {
         return resultSet;
     }
 
-    public List<RepositoryInterface> toRepositoryInterfaceList(JSONObject json) throws JSONException {
-
-        List<RepositoryInterface> resultSet = new ArrayList<>();
-        JSONArray rs = json.getJSONArray("api");
-        for (int i = 0; i < rs.length(); i++)
-            resultSet.add(toRepositoryInterface(rs.getJSONObject(i)));
-        return resultSet;
-    }
-
     public List<RepositoryInterface> toRepositoryInterfaceList(List<ApiDetails> apiDetailsList) throws JSONException {
 
         List<RepositoryInterface> resultSet = new ArrayList<>();
@@ -86,28 +75,16 @@ public class Converter {
         String line;
         List<String> list = new ArrayList<>();
         try {
-            //InputStream in = Converter.class.getResourceAsStream("resources/eu/dnetlib/repo/manager/service/utils/"+filename);
-            InputStream in = Converter.class.getClass().getResourceAsStream("/eu/**/" + filename);
-            BufferedReader br = new BufferedReader(new InputStreamReader(in));
+            InputStream in = Converter.class.getResourceAsStream("/eu/**/" + filename);
+            BufferedReader br = new BufferedReader(new InputStreamReader(in));  // It may throw an NPE.
             while ((line = br.readLine()) != null) {
                 list.add(line.trim());
             }
             br.close();
-        } catch (IOException e) {
-            LOGGER.debug("Error opening file!");
-            LOGGER.error(e);
+        } catch (Exception e) {
+            logger.error("Error opening file!", e);
         }
-        return list;
-    }
-
-    public List<AggregationInfo> toAggregationHistory(String aggregationHistoryResponse) throws JSONException {
-        List<AggregationInfo> aggregationInfoList = new ArrayList<>();
-        JSONArray aggregationInfo = new JSONObject(aggregationHistoryResponse).getJSONArray("aggregationInfo");
-
-        for (int i = 0; i < aggregationInfo.length(); i++)
-            aggregationInfoList.add(objectMapper.convertValue(aggregationInfo.getJSONObject(i), AggregationInfo.class));
-
-        return aggregationInfoList;
+        return list;    // It may be empty.
     }
 
     public List<Timezone> toTimezones(List<String> timezones) {

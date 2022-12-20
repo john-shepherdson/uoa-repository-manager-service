@@ -1,6 +1,5 @@
 package eu.dnetlib.repo.manager.service;
 
-import eu.dnetlib.enabling.datasources.common.AggregationInfo;
 import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
@@ -42,12 +41,6 @@ public interface RepositoryService {
     RepositorySnippet getRepositorySnippetById(String id) throws JSONException, ResourceNotFoundException;
 
     Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException;
-
-    <T extends AggregationInfo> List<T> getRepositoryAggregations(String id) throws JSONException;
-
-    <T extends AggregationInfo> List<T> getRepositoryAggregations(String id, int from, int size) throws JSONException;
-
-    <T extends AggregationInfo> Map<String, List<T>> getRepositoryAggregationsByYear(String id) throws JSONException;
 
     List<Repository> getRepositoriesByName(String name,
                                            String page,

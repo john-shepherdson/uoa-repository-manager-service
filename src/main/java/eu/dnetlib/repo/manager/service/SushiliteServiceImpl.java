@@ -22,7 +22,7 @@ public class SushiliteServiceImpl implements SushiliteService {
     @Value("${services.provide.usagestats.sushiliteEndpoint}")
     private String usagestatsSushiliteEndpoint;
 
-    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger.getLogger(SushiliteServiceImpl.class);
+    private static final org.apache.log4j.Logger logger = org.apache.log4j.Logger.getLogger(SushiliteServiceImpl.class);
 
 
     @Override
@@ -85,18 +85,15 @@ public class SushiliteServiceImpl implements SushiliteService {
                         }
                         requestedItemList = resp.getBody().getReportResponse().getReportWrapper().getReport().getCustomer().getReportItems().subList(offset,upperIndex);
                     }
-
                 } catch (NumberFormatException e) {
-                    LOGGER.debug("Exception on getReportResults - trying to cast strings to integers", e);
+                    logger.debug("Exception on getReportResults - trying to cast strings to integers", e);
                     //emailUtils.reportException(e);
                     throw e;
                 }
-
             }
 
             ReportResponseWrapper newReportResponse = resp.getBody();
             newReportResponse.getReportResponse().getReportWrapper().getReport().getCustomer().setReportItems(requestedItemList);
-
 
             return newReportResponse;
     }

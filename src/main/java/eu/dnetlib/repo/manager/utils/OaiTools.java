@@ -24,16 +24,15 @@ public class OaiTools {
 		disableSslVerification();
 	}
 
-	private static Logger LOGGER = Logger.getLogger(OaiTools.class);
+	private static Logger logger = Logger.getLogger(OaiTools.class);
 
 	public static List<String> getSetsOfRepo(String baseUrl) throws Exception {
 		try {
-			LOGGER.debug("Getting sets of repository " + baseUrl);
+			logger.debug("Getting sets of repository " + baseUrl);
 			OaiPmhServer harvester = new OaiPmhServer(baseUrl);
 			SetsList setList = harvester.listSets();
 			ResumptionToken token = setList.getResumptionToken();
-			List<Set> sets = new ArrayList<Set>();
-			sets.addAll(setList.asList());
+			List<Set> sets = new ArrayList<>(setList.asList());
 			while (token != null) {
 				setList = harvester.listSets(token);
 				token = setList.getResumptionToken();
@@ -49,14 +48,14 @@ public class OaiTools {
 			return ret;
 
 		} catch (Exception e) {
-			LOGGER.error("Error getting sets of repository " + baseUrl, e);
+			logger.error("Error getting sets of repository " + baseUrl, e);
 			return new ArrayList<String>();
 			//throw e;
 		}
 	}
 
 	public static boolean identifyRepository(String baseUrl) throws Exception {
-		LOGGER.debug("sending identify request to repo " + baseUrl);
+		logger.debug("sending identify request to repo " + baseUrl);
 
 		OaiPmhServer harvester = new OaiPmhServer(baseUrl);
 
@@ -71,7 +70,7 @@ public class OaiTools {
 
 			return verifyIdentify(d);
 		} catch (Exception e) {
-			LOGGER.debug("Error verifying identify response", e);
+			logger.debug("Error verifying identify response", e);
 			throw e;
 		}
 	}
@@ -112,7 +111,7 @@ public class OaiTools {
 	private static void disableSslVerification() {
 		try
 		{
-			LOGGER.debug("disabling ssl verification");
+			logger.debug("disabling ssl verification");
 			// Create a trust manager that does not validate certificate chains
 			TrustManager[] trustAllCerts = new TrustManager[] {new X509TrustManager() {
 				public X509Certificate[] getAcceptedIssuers() {
@@ -140,9 +139,9 @@ public class OaiTools {
 			// Install the all-trusting host verifier
 			HttpsURLConnection.setDefaultHostnameVerifier(allHostsValid);
 		} catch (NoSuchAlgorithmException e) {
-			LOGGER.error("disabling ssl verification", e);
+			logger.error("disabling ssl verification", e);
 		} catch (KeyManagementException e) {
-			LOGGER.error("error while disabling ssl verification", e);
+			logger.error("error while disabling ssl verification", e);
 		}
 	}
 }

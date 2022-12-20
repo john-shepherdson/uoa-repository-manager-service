@@ -24,6 +24,9 @@ public class DashboardServiceImpl implements DashboardService {
     private RepositoryService repositoryService;
 
     @Autowired
+    private AggregationService aggregationService;
+
+    @Autowired
     private BrokerService brokerService;
 
     @Override
@@ -34,7 +37,6 @@ public class DashboardServiceImpl implements DashboardService {
         List<RepositorySummaryInfo> repositorySummaryInfoList = new ArrayList<>();
 
         try {
-
             List<RepositorySnippet> repositoriesOfUser = repositoryService.getRepositoriesSnippetsOfUser(userEmail, page, size);
             for (RepositorySnippet repository : repositoriesOfUser) {
                 RepositorySummaryInfo repositorySummaryInfo = new RepositorySummaryInfo();
@@ -44,7 +46,7 @@ public class DashboardServiceImpl implements DashboardService {
 
                 //TODO getRepositoryAggregations returns only the 20 more recent items. Is it positive that we will find an indexed version there?
                 long start = System.currentTimeMillis();
-                List<AggregationInfo> aggregationInfoList = repositoryService.getRepositoryAggregations(repository.getId(), 0, 20);
+                List<AggregationInfo> aggregationInfoList = aggregationService.getRepositoryAggregations(repository.getId(), 0, 20);
                 for (AggregationInfo aggregationInfo : aggregationInfoList) {
                     if (aggregationInfo.isIndexedVersion()) {
                         repositorySummaryInfo.setRecordsCollected(aggregationInfo.getNumberOfRecords());
@@ -53,35 +55,28 @@ public class DashboardServiceImpl implements DashboardService {
                     }
                 }
                 long end = System.currentTimeMillis();
-
                 System.out.println("Got repo aggregations in " + (end - start) + "ms");
 
                 try {
-
                     MetricsInfo metricsInfo = repositoryService.getMetricsInfoForRepository(repository.getId());
                     repositorySummaryInfo.setTotalDownloads(metricsInfo.getMetricsNumbers().getTotalDownloads());
                     repositorySummaryInfo.setTotalViews(metricsInfo.getMetricsNumbers().getTotalViews());
-
                 } catch (RepositoryServiceException e) {
                     logger.error("Exception getting metrics info for repository: " + repository.getId(), e);
                 }
 
                 try {
-
                     List<BrowseEntry> events = brokerService.getTopicsForDatasource(repository.getOfficialname());
                     Long totalEvents = 0L;
                     for (BrowseEntry browseEntry : events)
                         totalEvents += browseEntry.getSize();
                     repositorySummaryInfo.setEnrichmentEvents(totalEvents);
-
-
                 } catch (BrokerException e) {
                     logger.error("Exception getting broker events for repository: " + repository.getId(), e);
                 }
 
                 repositorySummaryInfoList.add(repositorySummaryInfo);
             }
-
         } catch (Exception e) {
             logger.error("Something baad happened!", e);
         }

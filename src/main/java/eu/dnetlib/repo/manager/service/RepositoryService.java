@@ -43,11 +43,11 @@ public interface RepositoryService {
 
     Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException;
 
-    List<AggregationInfo> getRepositoryAggregations(String id) throws JSONException;
+    <T extends AggregationInfo> List<T> getRepositoryAggregations(String id) throws JSONException;
 
-    List<AggregationInfo> getRepositoryAggregations(String id, int from, int size) throws JSONException;
+    <T extends AggregationInfo> List<T> getRepositoryAggregations(String id, int from, int size) throws JSONException;
 
-    Map<String, List<AggregationInfo>> getRepositoryAggregationsByYear(String id) throws JSONException;
+    <T extends AggregationInfo> Map<String, List<T>> getRepositoryAggregationsByYear(String id) throws JSONException;
 
     List<Repository> getRepositoriesByName(String name,
                                            String page,

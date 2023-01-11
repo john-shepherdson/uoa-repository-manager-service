@@ -4,10 +4,10 @@ import com.google.gson.JsonElement;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
-import org.apache.log4j.LogManager;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.mitre.openid.connect.model.UserInfo;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ import java.util.List;
 @Service("authorizationService")
 public class AuthorizationServiceImpl implements AuthorizationService {
 
-    private static final Logger logger = LogManager.getLogger(AuthorizationServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(AuthorizationServiceImpl.class);
 
     public static final String SUPER_ADMINISTRATOR = "SUPER_ADMINISTRATOR";
     public static final String CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR = "CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR";

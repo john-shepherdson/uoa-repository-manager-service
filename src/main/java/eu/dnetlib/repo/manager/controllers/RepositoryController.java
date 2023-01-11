@@ -11,9 +11,10 @@ import eu.dnetlib.repo.manager.service.RepositoryService;
 import eu.dnetlib.repo.manager.service.security.AuthorizationService;
 import eu.dnetlib.repo.manager.utils.JsonUtils;
 import io.swagger.annotations.Api;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.json.JSONException;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -35,7 +36,7 @@ import java.util.Map;
 @Api(description = "Repository API", tags = {"repositories"})
 public class RepositoryController {
 
-    private static final Logger logger = Logger.getLogger(RepositoryController.class);
+    private static final Logger logger = LoggerFactory.getLogger(RepositoryController.class);
 
     private final RepositoryService repositoryService;
 

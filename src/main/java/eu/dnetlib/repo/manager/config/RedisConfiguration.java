@@ -1,6 +1,7 @@
 package eu.dnetlib.repo.manager.config;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,7 +16,7 @@ import javax.annotation.PostConstruct;
 @EnableRedisHttpSession
 public class RedisConfiguration {
 
-    private static Logger logger = Logger.getLogger(RedisConfiguration.class);
+    private static final Logger logger = LoggerFactory.getLogger(RedisConfiguration.class);
 
     @Value("${services.provide.redis.host}")
     private String host;

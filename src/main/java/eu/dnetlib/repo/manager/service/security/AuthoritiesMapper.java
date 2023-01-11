@@ -2,7 +2,8 @@ package eu.dnetlib.repo.manager.service.security;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
@@ -13,7 +14,7 @@ import java.util.regex.Pattern;
 
 public class AuthoritiesMapper {
 
-    private static final Logger logger = Logger.getLogger(AuthoritiesMapper.class);
+    private static final Logger logger = LoggerFactory.getLogger(AuthoritiesMapper.class);
     private static final String ENTITLEMENT_REGEX = "urn:geant:openaire[.]eu:group:([^:]*):?(.*)?:role=member#aai[.]openaire[.]eu";
 
     private AuthoritiesMapper() {

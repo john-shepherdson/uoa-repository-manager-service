@@ -7,8 +7,9 @@ import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.service.aai.registry.utils.RegistryUtils;
 import eu.dnetlib.repo.manager.utils.HttpUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,7 +24,7 @@ import java.util.Map;
 @Service
 public class RegistryCalls implements AaiRegistryService {
 
-    private static final Logger logger = Logger.getLogger(RegistryCalls.class);
+    private static final Logger logger = LoggerFactory.getLogger(RegistryCalls.class);
 
     private final String coid;
     public final HttpUtils httpUtils;

@@ -26,11 +26,12 @@ import eu.dnetlib.repo.manager.utils.Converter;
 import eu.dnetlib.repo.manager.utils.DateUtils;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -54,7 +55,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service("repositoryService")
 public class RepositoryServiceImpl implements RepositoryService {
 
-    private static final Logger logger = Logger.getLogger(RepositoryServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(RepositoryServiceImpl.class);
 
     private final AuthorizationService authorizationService;
     private final RoleMappingService roleMappingService;
@@ -625,7 +626,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .fromHttpUrl(baseAddress + "/ds/api/")
                 .path("/{id}")
                 .build().expand(id).encode();
-        logger.debug(uriComponents.toUri());
+        logger.debug("{}", uriComponents.toUri());
         restTemplate.delete(uriComponents.toUri());
     }
 

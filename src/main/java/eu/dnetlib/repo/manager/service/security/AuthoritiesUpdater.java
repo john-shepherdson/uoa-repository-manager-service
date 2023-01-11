@@ -1,7 +1,8 @@
 package eu.dnetlib.repo.manager.service.security;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -21,7 +22,7 @@ import java.util.Map;
 @Service
 public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
 
-    private static final Logger logger = Logger.getLogger(AuthoritiesUpdater.class);
+    private static final Logger logger = LoggerFactory.getLogger(AuthoritiesUpdater.class);
 
     @Autowired
     FindByIndexNameSessionRepository sessions;
@@ -31,7 +32,6 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
             Map<String, Session> map = sessions.
                     findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, id);
             if (map != null) {
-                logger.debug(map.values().toArray().length);
                 for (Session session : map.values()) {
                     logger.debug(session.getId());
                     if (!session.isExpired()) {
@@ -39,7 +39,6 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
                         Authentication authentication = securityContext.getAuthentication();
                         if (authentication instanceof OIDCAuthenticationToken) {
                             OIDCAuthenticationToken authOIDC = (OIDCAuthenticationToken) authentication;
-                            logger.debug(update.authorities(authOIDC.getAuthorities()));
                             securityContext.setAuthentication(new OIDCAuthenticationToken(authOIDC.getSub(), authOIDC.getIssuer(),
                                     authOIDC.getUserInfo(), update.authorities(authOIDC.getAuthorities()), authOIDC.getIdToken(),
                                     authOIDC.getAccessTokenValue(), authOIDC.getRefreshTokenValue()));

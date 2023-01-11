@@ -6,9 +6,10 @@ import eu.dnetlib.repo.manager.domain.JobsOfUser;
 import eu.dnetlib.repo.manager.service.MonitorServiceImpl;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiParam;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.json.JSONException;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @Api(description = "Monitor API",  tags = {"monitor"})
 public class MonitorController {
 
-    private static final Logger logger = Logger.getLogger(MonitorController.class);
+    private static final Logger logger = LoggerFactory.getLogger(MonitorController.class);
 
     @Autowired
     private MonitorServiceImpl monitorService;

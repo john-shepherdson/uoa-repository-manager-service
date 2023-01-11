@@ -1,7 +1,8 @@
 package eu.dnetlib.repo.manager.config;
 
 import org.apache.commons.dbcp.BasicDataSource;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,7 +13,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableTransactionManagement
 public class DatasourceConfiguration {
 
-    private static Logger logger = Logger.getLogger(DatasourceConfiguration.class);
+    private static Logger logger = LoggerFactory.getLogger(DatasourceConfiguration.class);
 
     @Value("${services.provide.db.driverClassName}")
     private String driverClassname;

@@ -6,8 +6,9 @@ import eu.dnetlib.repo.manager.domain.Repository;
 import eu.dnetlib.repo.manager.domain.RepositoryInterface;
 import eu.dnetlib.repo.manager.exception.ValidationServiceException;
 import eu.dnetlib.utils.MailLibrary;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -21,7 +22,7 @@ import java.util.stream.Collectors;
 @Component("emailUtils")
 public class EmailUtilsImpl implements EmailUtils {
 
-    private final static Logger logger = Logger.getLogger(EmailUtilsImpl.class);
+    private final static Logger logger = LoggerFactory.getLogger(EmailUtilsImpl.class);
 
     private final MailLibrary mailLibrary;
     private final RepositoryService repositoryService;

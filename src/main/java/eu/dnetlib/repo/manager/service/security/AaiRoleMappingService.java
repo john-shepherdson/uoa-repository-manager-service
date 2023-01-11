@@ -1,6 +1,7 @@
 package eu.dnetlib.repo.manager.service.security;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -14,7 +15,7 @@ import java.util.stream.Collectors;
 @Service("roleMappingService")
 public class AaiRoleMappingService implements RoleMappingService {
 
-    private static final Logger logger = Logger.getLogger(AaiRoleMappingService.class);
+    private static final Logger logger = LoggerFactory.getLogger(AaiRoleMappingService.class);
 
     @Value("${services.provide.aai.registry.production:true}")
     private boolean production;

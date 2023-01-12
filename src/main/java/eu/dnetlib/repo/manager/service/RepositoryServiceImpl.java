@@ -800,7 +800,7 @@ public class RepositoryServiceImpl implements RepositoryService {
             if (mode.equalsIgnoreCase(Constants.REPOSITORY_MODE_ALL))
                 return compatibilityClasses;
             else if (mode.equalsIgnoreCase(Constants.REPOSITORY_MODE_RE3DATA)) {
-                if (entry.getKey().matches("^openaire[1-9].0_data$")) {
+                if ( ValidatorServiceImpl.OPENAIRE_DATA_REGEX.matcher(entry.getKey()).matches() ) {
                     retMap.put(entry.getKey(), entry.getValue());
                     foundData = true;
                 }
@@ -811,7 +811,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                     foundData = true;
                 }
             } else {
-                if (entry.getKey().matches("^openaire[1-9].0$") || entry.getKey().equals("driver"))
+                if ( ValidatorServiceImpl.OPENAIRE_OR_DRIVER_REGEX.matcher(entry.getKey()).matches() )
                     retMap.put(entry.getKey(), entry.getValue());
             }
         }

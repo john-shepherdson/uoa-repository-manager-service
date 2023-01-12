@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 public class AuthoritiesMapper {
 
     private static final Logger logger = Logger.getLogger(AuthoritiesMapper.class);
-    private static final String ENTITLEMENT_REGEX = "urn:geant:openaire[.]eu:group:([^:]*):?(.*)?:role=member#aai[.]openaire[.]eu";
+    private static final Pattern ENTITLEMENT_REGEX = Pattern.compile("urn:geant:openaire[.]eu:group:([^:]*):?(.*)?:role=member#aai[.]openaire[.]eu");
 
     private AuthoritiesMapper() {
     }
@@ -29,7 +29,7 @@ public class AuthoritiesMapper {
         List<String> roles = new ArrayList<>();
         if (entitlements != null) {
             for (JsonElement obj : entitlements) {
-                Matcher matcher = Pattern.compile(ENTITLEMENT_REGEX).matcher(obj.getAsString());
+                Matcher matcher = ENTITLEMENT_REGEX.matcher(obj.getAsString());
                 if (matcher.find()) {
                     StringBuilder sb = new StringBuilder();
                     if (matcher.group(1) != null && matcher.group(1).length() > 0) {
@@ -50,7 +50,7 @@ public class AuthoritiesMapper {
     private static void entityRoles(JsonArray entitlements, Set<GrantedAuthority> authorities) {
         if (entitlements != null) {
             for (JsonElement obj : entitlements) {
-                Matcher matcher = Pattern.compile(ENTITLEMENT_REGEX).matcher(obj.getAsString());
+                Matcher matcher = ENTITLEMENT_REGEX.matcher(obj.getAsString());
                 if (matcher.find()) {
                     StringBuilder sb = new StringBuilder();
                     if (matcher.group(1) != null && matcher.group(1).length() > 0) {

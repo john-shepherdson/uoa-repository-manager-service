@@ -64,7 +64,7 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof OIDCAuthenticationToken) {
             OIDCAuthenticationToken oidcAuth = (OIDCAuthenticationToken) auth;
-            this.addRole(oidcAuth.getUserInfo().getEmail(), role);
+            this.addRole(oidcAuth.getUserInfo().getSub(), role);
         } else {
             throw new UnauthorizedClientException("User auth is not instance of OIDCAuthenticationToken");
         }
@@ -82,7 +82,7 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof OIDCAuthenticationToken) {
             OIDCAuthenticationToken oidcAuth = (OIDCAuthenticationToken) auth;
-            this.removeRole(oidcAuth.getUserInfo().getEmail(), role);
+            this.removeRole(oidcAuth.getUserInfo().getSub(), role);
         }
     }
 

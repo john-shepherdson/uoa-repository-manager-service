@@ -52,7 +52,7 @@ public class RedisConfiguration {
         serializer.setCookieName("openAIRESession");
         serializer.setCookiePath("/");
         serializer.setDomainName(domain);
-        logger.info("Serializer : " + serializer);
+        logger.info("Cookie Serializer : {}", serializer);
         return serializer;
     }
 

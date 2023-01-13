@@ -83,28 +83,7 @@ public class StatsServiceImpl implements StatsService {
                 " oaftype exact datasource and " +
                 " datasourcetypename exact Data Repository ";
 
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(url)
-                .queryParam("page",0)
-                .queryParam("size",0)
-                .queryParam("format","json")
-                .build().encode();
-
-        try {
-            ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
-            Map metadata = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("meta");
-            if ( metadata == null ) {
-                logger.error("The metadata was null!");
-                return null;
-            }
-            return String.valueOf(metadata.get("total"));
-        } catch ( RestClientException rce ) {
-            logger.error(rce.getMessage());
-            return null;
-        } catch ( Exception e ) {
-            logger.error("", e);
-            return null;
-        }
+        return getMetadataTotals(url);
     }
 
 
@@ -116,28 +95,7 @@ public class StatsServiceImpl implements StatsService {
                 " ( datasourcetypename exact Institutional Repository  " +
                 "     or datasourcetypename exact Publication Repository )";
 
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(url)
-                .queryParam("page", 0)
-                .queryParam("size", 0)
-                .queryParam("format", "json")
-                .build().encode();
-
-        try {
-            ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
-            Map metadata = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("meta");
-            if ( metadata == null ) {
-                logger.error("The metadata was null!");
-                return null;
-            }
-            return String.valueOf(metadata.get("total"));
-        } catch ( RestClientException rce ) {
-            logger.error(rce.getMessage());
-            return null;
-        } catch ( Exception e ) {
-            logger.error("", e);
-            return null;
-        }
+        return getMetadataTotals(url);
     }
 
 
@@ -148,28 +106,7 @@ public class StatsServiceImpl implements StatsService {
                 " oaftype exact datasource and " +
                 " datasourcetypename exact Journal";
 
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(url)
-                .queryParam("page", 0)
-                .queryParam("size", 0)
-                .queryParam("format", "json")
-                .build().encode();
-
-        try {
-            ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
-            Map metadata = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("meta");
-            if ( metadata == null ) {
-                logger.error("The metadata was null!");
-                return null;
-            }
-            return String.valueOf(metadata.get("total"));
-        } catch ( RestClientException rce ) {
-            logger.error(rce.getMessage());
-            return null;
-        } catch ( Exception e ) {
-            logger.error("", e);
-            return null;
-        }
+        return getMetadataTotals(url);
     }
 
 
@@ -177,28 +114,7 @@ public class StatsServiceImpl implements StatsService {
     {
         String url = baseAddress + "/publications/count";
 
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(url)
-                .queryParam("page", 0)
-                .queryParam("size", 0)
-                .queryParam("format", "json")
-                .build().encode();
-
-        try {
-            ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
-            Map metadata = (Map<?, ?>) rs.getBody();
-            if ( metadata == null ) {
-                logger.error("The metadata was null!");
-                return null;
-            }
-            return String.valueOf(metadata.get("total"));
-        } catch ( RestClientException rce ) {
-            logger.error(rce.getMessage());
-            return null;
-        } catch ( Exception e ) {
-            logger.error("", e);
-            return null;
-        }
+        return getCommonStats(url);
     }
 
 
@@ -206,28 +122,7 @@ public class StatsServiceImpl implements StatsService {
     {
         String url = baseAddress + "/datasets/count";
 
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(url)
-                .queryParam("page", 0)
-                .queryParam("size", 0)
-                .queryParam("format", "json")
-                .build().encode();
-
-        try {
-            ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
-            Map metadata = (Map<?, ?>) rs.getBody();
-            if ( metadata == null ) {
-                logger.error("The metadata was null!");
-                return null;
-            }
-            return String.valueOf(metadata.get("total"));
-        } catch ( RestClientException rce ) {
-            logger.error(rce.getMessage());
-            return null;
-        } catch ( Exception e ) {
-            logger.error("", e);
-            return null;
-        }
+        return getCommonStats(url);
     }
 
 
@@ -235,28 +130,7 @@ public class StatsServiceImpl implements StatsService {
     {
         String url = baseAddress + "/software/count";
 
-        UriComponents uriComponents = UriComponentsBuilder
-                .fromHttpUrl(url)
-                .queryParam("page", 0)
-                .queryParam("size", 0)
-                .queryParam("format", "json")
-                .build().encode();
-
-        try {
-            ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
-            Map metadata = (Map<?, ?>) rs.getBody();
-            if ( metadata == null ) {
-                logger.error("The metadata was null!");
-                return null;
-            }
-            return String.valueOf(metadata.get("total"));
-        } catch ( RestClientException rce ) {
-            logger.error(rce.getMessage());
-            return null;
-        } catch ( Exception e ) {
-            logger.error("", e);
-            return null;
-        }
+        return getCommonStats(url);
     }
 
 
@@ -297,17 +171,70 @@ public class StatsServiceImpl implements StatsService {
 
         try {
             ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
-            Map metadata = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("totals");
-            if ( metadata == null ) {
-                logger.error("The metadata was null!");
+            Map statsTotals = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("totals");
+            if ( statsTotals == null ) {
+                logger.error("The statsTotals was null!");
                 return null;
             }
 
+            // TODO - Will we ever need the following lines?
             // String rs = restTemplate.getForObject(uriComponents.toUri(), String.class);
             // JSONObject resultSet = new JSONObject(rs);
             // JSONObject totals = resultSet.getJSONObject("totals");
 
-            return (Integer) metadata.get("events");
+            return (Integer) statsTotals.get("events");
+        } catch ( RestClientException rce ) {
+            logger.error(rce.getMessage());
+            return null;
+        } catch ( Exception e ) {
+            logger.error("", e);
+            return null;
+        }
+    }
+
+
+    private String getMetadataTotals(String url) {
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(url)
+                .queryParam("page", 0)
+                .queryParam("size", 0)
+                .queryParam("format", "json")
+                .build().encode();
+
+        try {
+            ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
+            Map metadata = (Map) ((Map<?, ?>) Objects.requireNonNull(rs.getBody())).get("meta");
+            if ( metadata == null ) {
+                logger.error("The metadata was null!");
+                return null;
+            }
+            return String.valueOf(metadata.get("total"));
+        } catch ( RestClientException rce ) {
+            logger.error(rce.getMessage());
+            return null;
+        } catch ( Exception e ) {
+            logger.error("", e);
+            return null;
+        }
+    }
+
+
+    private String getCommonStats(String url) {
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(url)
+                .queryParam("page", 0)
+                .queryParam("size", 0)
+                .queryParam("format", "json")
+                .build().encode();
+
+        try {
+            ResponseEntity<Map> rs = restTemplate.exchange(uriComponents.toUri(), HttpMethod.GET, null, Map.class);
+            Map stats = (Map<?, ?>) rs.getBody();
+            if ( stats == null ) {
+                logger.error("The stats was null!");
+                return null;
+            }
+            return String.valueOf(stats.get("total"));
         } catch ( RestClientException rce ) {
             logger.error(rce.getMessage());
             return null;

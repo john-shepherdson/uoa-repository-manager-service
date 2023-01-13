@@ -2,10 +2,12 @@ package eu.dnetlib.repo.manager.service.security;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.nimbusds.jose.util.StandardCharset;
 import org.apache.log4j.Logger;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -25,22 +27,24 @@ public class AuthoritiesMapper {
         return authorities;
     }
 
-    public static List<String> entitlementRoles(JsonArray entitlements) {
+    public static List<String> entitlementRoles(JsonArray entitlements) throws UnsupportedEncodingException {
         List<String> roles = new ArrayList<>();
         if (entitlements != null) {
             for (JsonElement obj : entitlements) {
                 Matcher matcher = ENTITLEMENT_REGEX.matcher(obj.getAsString());
                 if (matcher.find()) {
                     StringBuilder sb = new StringBuilder();
-                    if (matcher.group(1) != null && matcher.group(1).length() > 0) {
-                        sb.append(matcher.group(1));
+                    String group1 = matcher.group(1);
+                    if (group1 != null && group1.length() > 0) {
+                        sb.append(group1);
                     }
-                    if (matcher.group(2).length() > 0) {
+                    String group2 = matcher.group(2);
+                    if (group2.length() > 0) {
                         sb.append(":");
-                        sb.append(matcher.group(2));
+                        sb.append(group2);
                     }
                     String role = sb.toString().replace("+", " ");
-                    roles.add(URLDecoder.decode(role));
+                    roles.add(URLDecoder.decode(role, StandardCharset.UTF_8.name()));
                 }
             }
         }
@@ -53,15 +57,17 @@ public class AuthoritiesMapper {
                 Matcher matcher = ENTITLEMENT_REGEX.matcher(obj.getAsString());
                 if (matcher.find()) {
                     StringBuilder sb = new StringBuilder();
-                    if (matcher.group(1) != null && matcher.group(1).length() > 0) {
-                        sb.append(matcher.group(1).replace("+-+", "_").replaceAll("[+.]", "_").toUpperCase());
+                    String group1 = matcher.group(1);
+                    if (group1 != null && group1.length() > 0) {
+                        sb.append(group1.replace("+-+", "_").replaceAll("[+.]", "_").toUpperCase());
                     }
-                    if (matcher.group(2).length() > 0) {
+                    String group2 = matcher.group(2);
+                    if (group2.length() > 0) {
                         sb.append("_");
-                        if (matcher.group(2).equals("admins")) {
+                        if (group2.equals("admins")) {
                             sb.append("MANAGER");
                         } else {
-                            sb.append(matcher.group(2).toUpperCase());
+                            sb.append(group2.toUpperCase());
                         }
                     }
                     authorities.add(new SimpleGrantedAuthority(sb.toString()));

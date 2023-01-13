@@ -50,7 +50,7 @@ public class Converter {
         return resultSet;
     }
 
-    public List<RepositoryInterface> toRepositoryInterfaceList(List<ApiDetails> apiDetailsList) throws JSONException {
+    public List<RepositoryInterface> toRepositoryInterfaceList(List<ApiDetails> apiDetailsList) {
 
         List<RepositoryInterface> resultSet = new ArrayList<>();
 

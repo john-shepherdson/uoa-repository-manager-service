@@ -769,6 +769,6 @@ public class EmailUtilsImpl implements EmailUtils {
                 user = ((OIDCAuthenticationToken) authentication).getUserInfo().getName();
             } catch (NullPointerException ex) {}
         }
-        return user;
+        return user;    // It may be just "user". TODO - Wouldn't be better if it was null?
     }
 }

@@ -98,11 +98,7 @@ public class RegistryCalls implements AaiRegistryService {
         try {
             OIDCAuthenticationToken authentication = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
             String sub = authentication.getUserInfo().getSub();
-            Map<String, String> params = new HashMap<>();
-            params.put("coid", coid);
-            params.put("search.identifier", sub);
-            JsonElement response = httpUtils.get("co_people.json", params);
-            return (response != null) ? response.getAsJsonObject().get("CoPeople").getAsJsonArray().get(0).getAsJsonObject().get("Id").getAsInt() : null;
+            return getCoPersonIdByIdentifier(sub);
         } catch (Exception e) {
             logger.error("Get User info: An error occurred ", e);
             return null;
@@ -296,9 +292,11 @@ public class RegistryCalls implements AaiRegistryService {
         JsonArray infos = getUserEmailByCouId(couId, false);
 
         infos.forEach(info -> {
+            JsonObject jsonInfo = info.getAsJsonObject();
+
             User user = new User();
+            user.setEmail(jsonInfo.get("email").getAsString());
             // TODO: should add firstname and lastname and sub of user
-            user.setEmail(info.getAsJsonObject().get("email").getAsString());
 
             users.add(user);
         });
@@ -316,9 +314,10 @@ public class RegistryCalls implements AaiRegistryService {
         JsonArray infos = (response != null) ? response.getAsJsonObject().get("Names").getAsJsonArray() : new JsonArray();
         JsonArray names = new JsonArray();
         infos.forEach(info -> {
+            JsonObject jsonInfo = info.getAsJsonObject();
             JsonObject user = new JsonObject();
-            user.addProperty("name", info.getAsJsonObject().get("Given").getAsString() + " " + info.getAsJsonObject().get("Family").getAsString());
-            user.addProperty("memberSince", info.getAsJsonObject().get("Created").getAsString());
+            user.addProperty("name", jsonInfo.get("Given").getAsString() + " " + jsonInfo.get("Family").getAsString());
+            user.addProperty("memberSince", jsonInfo.get("Created").getAsString());
             names.add(user);
         });
         return names;
@@ -335,9 +334,10 @@ public class RegistryCalls implements AaiRegistryService {
         JsonArray infos = (response != null) ? response.getAsJsonObject().get("Identifiers").getAsJsonArray() : new JsonArray();
         JsonArray emails = new JsonArray();
         infos.forEach(info -> {
+            JsonObject jsonInfo = info.getAsJsonObject();
             JsonObject user = new JsonObject();
-            user.addProperty("id", info.getAsJsonObject().get("Identifier").getAsString());
-            user.addProperty("memberSince", info.getAsJsonObject().get("Created").getAsString());
+            user.addProperty("id", jsonInfo.get("Identifier").getAsString());
+            user.addProperty("memberSince", jsonInfo.get("Created").getAsString());
             emails.add(user);
         });
         return emails;
@@ -380,7 +380,11 @@ public class RegistryCalls implements AaiRegistryService {
         params.put("copersonid", coPersonId.toString());
         JsonElement response = httpUtils.get("names.json", params);
         JsonObject info = (response != null) ? response.getAsJsonObject().get("Names").getAsJsonArray().get(0).getAsJsonObject() : null;
-        return (info != null) ? info.getAsJsonObject().get("Given").getAsString() + " " + info.getAsJsonObject().get("Family").getAsString() : null;
+        if ( info != null ) {
+            JsonObject jsonInfo = info.getAsJsonObject();
+            return jsonInfo.get("Given").getAsString() + " " + jsonInfo.get("Family").getAsString();
+        } else
+            return null;
     }
 
     @Override
@@ -427,8 +431,9 @@ public class RegistryCalls implements AaiRegistryService {
         int total = couIds.size();
         for (JsonElement cou : cous) {
             if (count < total) {
-                if (idNameMap.containsKey(cou.getAsJsonObject().get("Id").getAsInt())) {
-                    idNameMap.put(cou.getAsJsonObject().get("Id").getAsInt(), cou.getAsJsonObject().get("Name").getAsString());
+                JsonObject jsonCou = cou.getAsJsonObject();
+                if (idNameMap.containsKey(jsonCou.get("Id").getAsInt())) {
+                    idNameMap.put(jsonCou.get("Id").getAsInt(), jsonCou.get("Name").getAsString());
                     count++;
                 }
             } else {

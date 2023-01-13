@@ -85,12 +85,17 @@ public class HttpUtils {
     }
 
     private JsonElement getResponseEntityAsJsonElement(ResponseEntity<String> responseEntity) {
-        if (responseEntity != null && responseEntity.getBody() != null) {
-            logger.debug(responseEntity.getBody());
+
+        if ( responseEntity == null )
+            return null;
+
+        String responseBody = responseEntity.getBody();
+        if ( responseBody != null ) {
+            logger.debug(responseBody);
             try {
-                return new JsonParser().parse(responseEntity.getBody());
+                return new JsonParser().parse(responseBody);
             } catch (Exception e) {
-                logger.warn("Could not parse response body", e);
+                logger.warn("Could not parse response body", e);    // Will return null.
             }
         }
         return null;

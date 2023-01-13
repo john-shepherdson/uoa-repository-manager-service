@@ -132,13 +132,9 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     @PreAuthorize("hasAuthority('REGISTERED_USER')")
     public JobForValidation submitJobForValidation(JobForValidation jobForValidation) throws ValidatorServiceException {
-        logger.debug("Submit job for validation with id : " + jobForValidation.getDatasourceId());
+        logger.debug("Submit job for validation with id : {}", jobForValidation.getDatasourceId());
         try {
-            try {
-                emailUtils.sendSubmitJobForValidationEmail(SecurityContextHolder.getContext().getAuthentication(), jobForValidation);
-            } catch (Exception e) {
-                logger.error("Error sending email ", e);
-            }
+            emailUtils.sendSubmitJobForValidationEmail(SecurityContextHolder.getContext().getAuthentication(), jobForValidation);
             /////////////////////////////////////////////////////////////////////////////////////////
             // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
             /////////////////////////////////////////////////////////////////////////////////////////
@@ -163,7 +159,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     public ResponseEntity<Object> reSubmitJobForValidation(String email,
                                                            String jobId) throws JSONException, ValidatorServiceException {
-        logger.debug("Resubmit validation job with id : " + jobId);
+        logger.debug("Resubmit validation job with id : {}", jobId);
         StoredJob job = monitorApi.getJobSummary(jobId, "all");
         Set<Integer> contentRules = new HashSet<Integer>();
         Set<Integer> usageRules = new HashSet<Integer>();
@@ -198,20 +194,20 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     public List<RuleSet> getRuleSets(String mode) {
-        logger.info("Getting rulesets for mode: " + mode);
+        logger.info("Getting rulesets for mode: {}", mode);
         return rulesetMap.get(mode);
     }
 
     @Override
     public List<String> getSetsOfRepository(String url) {
-        logger.debug("Getting sets of repository with url : " + url);
+        logger.debug("Getting sets of repository with url : {}", url);
 
         List<String> sets = null;
 
         try {
             sets = OaiTools.getSetsOfRepo(url);
         } catch (Exception e) {
-            logger.error("Exception on getSetsOfRepository" , e);
+            logger.error("Exception on getSetsOfRepository", e);
         }
 
         return sets;
@@ -219,7 +215,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     public boolean identifyRepo(String url) {
-        logger.debug("Identify repository with url : " + url);
+        logger.debug("Identify repository with url : {}", url);
         try {
             return OaiTools.identifyRepository(url);
         } catch (Exception e) {
@@ -230,7 +226,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     public RuleSet getRuleSet(String acronym) {
-        logger.debug("Getting ruleset with acronym : " + acronym);
+        logger.debug("Getting ruleset with acronym : {}", acronym);
         RuleSet ruleSet = null;
         try {
             for (List<RuleSet> ruleSets : this.rulesetMap.values()) {
@@ -281,7 +277,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     public InterfaceInformation getInterfaceInformation(String baseUrl) throws ValidationServiceException {
         try {
-            logger.debug("Getting interface information with url: " + baseUrl);
+            logger.debug("Getting interface information with url: {}", baseUrl);
             InterfaceInformation interfaceInformation = new InterfaceInformation();
             interfaceInformation.setIdentified(this.identifyRepo(baseUrl));
             if (interfaceInformation.isIdentified())
@@ -301,6 +297,18 @@ public class ValidatorServiceImpl implements ValidatorService {
                         .stream()
                         .map(RepositoryInterface::getBaseurl)
                         .collect(Collectors.toList()), limit);
+    }
+
+    @Override
+    public void onComplete(String repoId, String interfaceId, String jobId, String issuerEmail, boolean isUpdate, boolean isSuccess, int scoreUsage, int scoreContent) throws Exception {
+        emailUtils.sendUponJobCompletion(repoId,interfaceId,scoreUsage,scoreContent,isSuccess,isUpdate,issuerEmail, jobId);
+        String compliance = ""; // FIXME: search DB for change in compatibility request
+        // TODO: delete table entry if exists
+        logger.warn("Missing implementation for changing compatibility level");
+        if (scoreContent > 50) {
+            // TODO: update compliance
+            repositoryService.updateInterfaceCompliance(repoId, interfaceId, compliance);
+        }
     }
 
 }

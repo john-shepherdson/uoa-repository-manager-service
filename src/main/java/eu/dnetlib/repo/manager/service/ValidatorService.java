@@ -42,4 +42,6 @@ public interface ValidatorService {
     InterfaceInformation getInterfaceInformation(String baseUrl) throws ValidationServiceException;
 
     List<StoredJob> getJobsSummary(String repoId, int limit) throws ValidatorServiceException, ResourceNotFoundException, JSONException;
+
+    void onComplete(String repoId, String interfaceId, String jobId, String issuerEmail, boolean isUpdate, boolean isSuccess, int scoreUsage, int scoreContent) throws Exception;
 }

@@ -46,7 +46,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendAdministratorRequestToEnableMetrics(PiwikInfo piwikInfo) throws Exception {
+    public void sendAdministratorRequestToEnableMetrics(PiwikInfo piwikInfo) {
 
         try {
             String subject = "[OpenAIRE-Usage Statistics] New request to enable usage statistics";
@@ -67,12 +67,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending request to enable metrics email to administrator: " + this.usageStatsAdminEmail, e);
-            throw e;
         }
     }
 
     @Override
-    public void sendUserRequestToEnableMetrics(PiwikInfo piwikInfo) throws Exception {
+    public void sendUserRequestToEnableMetrics(PiwikInfo piwikInfo) {
 
         try {
             String subject = "[OpenAIRE-Usage Statistics] Your request to enable usage statistics";
@@ -104,12 +103,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending request to enable metrics email to user: " + piwikInfo.getRequestorEmail(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdministratorMetricsEnabled(PiwikInfo piwikInfo) throws Exception {
+    public void sendAdministratorMetricsEnabled(PiwikInfo piwikInfo) {
 
         try {
             String subject = "[OpenAIRE-Usage Statistics] Usage statistics have been enabled";
@@ -128,12 +126,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending metrics enabled notification email to administator: " + this.usageStatsAdminEmail, e);
-            throw e;
         }
     }
 
     @Override
-    public void sendUserMetricsEnabled(PiwikInfo piwikInfo) throws Exception {
+    public void sendUserMetricsEnabled(PiwikInfo piwikInfo) {
 
         try {
             String subject = "[OpenAIRE-Usage Statistics] Usage statistics have been enabled";
@@ -156,12 +153,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending metrics enabled notification email to user: " + piwikInfo.getRequestorEmail(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdminRegistrationEmail(Repository repository, Authentication authentication) throws Exception {
+    public void sendAdminRegistrationEmail(Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE content provider registration for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -180,12 +176,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to the administrator", e);
-            throw e;
         }
     }
 
     @Override
-    public void sendUserRegistrationEmail(Repository repository, Authentication authentication) throws Exception {
+    public void sendUserRegistrationEmail(Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE content provider registration for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -203,12 +198,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdminRegisterInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
+    public void sendAdminRegisterInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request started for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -236,12 +230,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration of interface notification email to the administrator", e);
-            throw e;
         }
     }
 
     @Override
-    public void sendUserRegisterInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
+    public void sendUserRegisterInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request started for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -267,12 +260,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration of interface notification email to user: " + repository.getRegisteredby(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendUserRegistrationResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendUserRegistrationResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request - results (success) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -297,12 +289,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdminRegistrationResultsSuccessEmail(String issuerEmail, String jobId,RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendAdminRegistrationResultsSuccessEmail(String issuerEmail, String jobId,RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request - results (success) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -328,12 +319,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendUserRegistrationResultsFailureEmail(String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendUserRegistrationResultsFailureEmail(String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request - results (failure) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -357,12 +347,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdminRegistrationResultsFailureEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendAdminRegistrationResultsFailureEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request - results (failure) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -388,12 +377,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendUserUpdateResultsSuccessEmail(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendUserUpdateResultsSuccessEmail(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request - results (success) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -416,12 +404,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to the administrator", e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdminUpdateResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendAdminUpdateResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
             try {
                 String subject = "OpenAIRE interface update request - results (success) for " +
                         repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -445,12 +432,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
             } catch (Exception e) {
                 logger.error("Error while sending registration notification email to the administrator", e);
-                throw e;
             }
     }
 
     @Override
-    public void sendUserUpdateResultsFailureEmail(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendUserUpdateResultsFailureEmail(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request - results (failure) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -475,12 +461,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdminUpdateResultsFailureEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendAdminUpdateResultsFailureEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request - results (failure) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -506,12 +491,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendUserValidationResults(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendUserValidationResults(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE validator - Test results ";
 
@@ -526,12 +510,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending validation submission notification email to user: " + issuer, e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdminValidationResults(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendAdminValidationResults(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE validator - Test results ";
 
@@ -547,12 +530,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending validation submission notification email to user: " + issuer, e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdminGeneralFailure(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) throws Exception {
+    public void sendAdminGeneralFailure(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE validator - job failure";
 
@@ -565,12 +547,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending validation submission notification email to user: " + issuer, e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdminUpdateRepositoryInfoEmail(Repository repository, Authentication authentication) throws Exception {
+    public void sendAdminUpdateRepositoryInfoEmail(Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE content provider update information for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -585,12 +566,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to the administrator", e);
-            throw e;
         }
     }
 
     @Override
-    public void sendUserUpdateRepositoryInfoEmail(Repository repository, Authentication authentication) throws Exception {
+    public void sendUserUpdateRepositoryInfoEmail(Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE content provider update information for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -606,12 +586,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendAdminUpdateInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
+    public void sendAdminUpdateInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request started for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -637,12 +616,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to the administrator", e);
-            throw e;
         }
     }
 
     @Override
-    public void sendUserUpdateInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) throws Exception {
+    public void sendUserUpdateInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request started for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -668,12 +646,11 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending registration notification email to user: " + repository.getRegisteredby(), e);
-            throw e;
         }
     }
 
     @Override
-    public void sendSubmitJobForValidationEmail(Authentication authentication, JobForValidation jobForValidation) throws Exception {
+    public void sendSubmitJobForValidationEmail(Authentication authentication, JobForValidation jobForValidation) {
         try {
             String subject = "OpenAIRE validator - Test submission ";
 
@@ -688,7 +665,6 @@ public class EmailUtilsImpl implements EmailUtils {
 
         } catch (Exception e) {
             logger.error("Error while sending validation submission notification email to user: " + jobForValidation.getUserEmail(), e);
-            throw e;
         }
     }
 
@@ -703,7 +679,7 @@ public class EmailUtilsImpl implements EmailUtils {
             String issuerEmail,
             String jobId) throws Exception {
         List<RepositoryInterface> repositoryInterfaces = repositoryService.getRepositoryInterface(repoId);
-        if(repositoryInterfaces.size()==0)
+        if(repositoryInterfaces.isEmpty())
             throw new ValidationServiceException("Repository interface with id \""+repoInterfaceId+"\" not found",ValidationServiceException.ErrorCode.GENERAL_ERROR);
 
         RepositoryInterface repositoryInterface = repositoryInterfaces.stream().filter( repoInterface -> repoInterface.getId().equals(repoInterfaceId)).collect(Collectors.toList()).get(0);
@@ -737,17 +713,16 @@ public class EmailUtilsImpl implements EmailUtils {
 
     }
 
-    private void sendMail(String email, String subject, String message) throws Exception {
+    private void sendMail(String email, String subject, String message) {
         this.sendMail(Collections.singletonList(email), subject, message);
     }
 
-    public void sendMail(List<String> recipients, String subject, String message) throws Exception {
+    public void sendMail(List<String> recipients, String subject, String message) {
         try {
-            logger.debug("Sending e-mail\nRecipients: " + recipients + "\nSubject: " + subject + "\nMessage: " + message);
+            logger.debug("Sending e-mail\nRecipients: {}\nSubject: {}\nMessage: {}", recipients, subject, message);
             mailLibrary.sendEmail(recipients.toArray(new String[]{}), subject, message);
         } catch (Exception e) {
             logger.error("Error sending e-mail\nRecipients: " + recipients + "\nSubject: " + subject + "\nMessage: " + message, e);
-            throw e;
         }
     }
 

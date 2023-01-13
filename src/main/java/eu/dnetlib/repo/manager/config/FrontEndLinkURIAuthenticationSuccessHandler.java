@@ -1,8 +1,9 @@
 package eu.dnetlib.repo.manager.config;
 
 import com.google.gson.JsonParser;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
@@ -22,10 +23,10 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
 
     private String frontEndURI;
 
-    private static final Logger logger = Logger.getLogger(FrontEndLinkURIAuthenticationSuccessHandler.class);
+    private static final Logger logger = LoggerFactory.getLogger(FrontEndLinkURIAuthenticationSuccessHandler.class);
 
     public void init() {
-        logger.debug("Front end uri : " + frontEndURI);
+        logger.debug("Front end uri : {}", frontEndURI);
     }
 
 
@@ -38,7 +39,7 @@ public class FrontEndLinkURIAuthenticationSuccessHandler implements Authenticati
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
         OIDCAuthenticationToken authOIDC = (OIDCAuthenticationToken) authentication;
-        request.getSession().setAttribute(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, authOIDC.getUserInfo().getEmail());
+        request.getSession().setAttribute(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, authOIDC.getUserInfo().getSub());
 
         Cookie accessToken = new Cookie("AccessToken", authOIDC.getAccessTokenValue());
         Matcher matcher = AUTH_REGEX.matcher(authOIDC.getAccessTokenValue());

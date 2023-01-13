@@ -2,7 +2,8 @@ package eu.dnetlib.repo.manager.utils;
 
 
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -12,7 +13,7 @@ import java.util.Objects;
 
 public class DateUtils {
 
-    private static final Logger logger = Logger.getLogger(DateUtils.class);
+    private static final Logger logger = LoggerFactory.getLogger(DateUtils.class);
 
     public static Date toDate(String date) {
 
@@ -23,7 +24,7 @@ public class DateUtils {
         try {
             return formatter.parse(date);
         } catch (ParseException e) {
-            logger.error(e);
+            logger.error(e.getMessage(), e);
         }
         return null;
     }

@@ -9,6 +9,8 @@ import eu.dnetlib.repo.manager.domain.broker.*;
 import eu.dnetlib.repo.manager.exception.BrokerException;
 import org.apache.commons.lang.NotImplementedException;
 import org.json.JSONException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -43,7 +45,7 @@ public class BrokerServiceImpl implements BrokerService {
     @Value("${services.provide.topic_types.url}")
     private String topicsURL;
 
-    private static final org.apache.log4j.Logger logger = org.apache.log4j.Logger.getLogger(BrokerServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(BrokerServiceImpl.class);
 
     @Autowired
     RestTemplate restTemplate;
@@ -210,7 +212,7 @@ public class BrokerServiceImpl implements BrokerService {
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service)
                 .queryParam("email", userEmail);
 
-        logger.debug(builder.build().encode().toUri());
+        logger.debug("{}", builder.build().encode().toUri());
         ResponseEntity<Map<String, List<SimpleSubscriptionDesc>>> resp;
         try {
             resp = restTemplate.exchange(

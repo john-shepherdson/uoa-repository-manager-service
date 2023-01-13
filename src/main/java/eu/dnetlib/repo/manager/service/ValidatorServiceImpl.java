@@ -12,11 +12,12 @@ import eu.dnetlib.repo.manager.exception.ValidationServiceException;
 import eu.dnetlib.repo.manager.utils.CrisValidatorUtils;
 import eu.dnetlib.repo.manager.utils.OaiTools;
 import gr.uoa.di.driver.util.ServiceLocator;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.eurocris.openaire.cris.validator.model.Job;
 import org.eurocris.openaire.cris.validator.service.JobExecutor;
 import org.eurocris.openaire.cris.validator.service.MapJobDao;
 import org.json.JSONException;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -58,7 +59,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     private Map<String, List<RuleSet>> rulesetMap = new ConcurrentHashMap<String, List<RuleSet>>();
 
-    private static final Logger logger = Logger.getLogger(ValidatorServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(ValidatorServiceImpl.class);
 
     @Autowired
     private EmailUtils emailUtils;
@@ -131,7 +132,7 @@ public class ValidatorServiceImpl implements ValidatorService {
             /////////////////////////////////////////////////////////////////////////////////////////
             /////////////////////////////////////////////////////////////////////////////////////////
         } catch (ValidatorServiceException e) {
-            logger.error(e);
+            logger.error(e.getMessage(), e);
         }
 
     }
@@ -161,7 +162,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 //            this.getValidationService().submitValidationJob(jobForValidation);
         } catch (Exception e) { // FIXME: replaced exception with log
 //            throw new ValidatorServiceException(e);
-            logger.error(e);
+            logger.error(e.getMessage(), e);
         }
 
         return jobForValidation;

@@ -7,10 +7,11 @@ import eu.dnetlib.repo.manager.domain.Constants;
 import eu.dnetlib.repo.manager.domain.JobsOfUser;
 import eu.dnetlib.repo.manager.utils.CrisValidatorUtils;
 import gr.uoa.di.driver.util.ServiceLocator;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.eurocris.openaire.cris.validator.model.Job;
 import org.eurocris.openaire.cris.validator.service.MapJobDao;
 import org.json.JSONException;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +23,7 @@ import java.util.stream.Collectors;
 @Service("monitorService")
 public class MonitorServiceImpl implements MonitorService {
 
-    private static final Logger logger = Logger.getLogger(MonitorServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(MonitorServiceImpl.class);
 
     @Autowired
     private MapJobDao crisJobs;
@@ -52,9 +53,6 @@ public class MonitorServiceImpl implements MonitorService {
                                     String dateTo,
                                     String validationStatus,
                                     String includeJobsTotal) throws JSONException, ValidatorServiceException {
-
-        logger.debug("Getting jobs of user : " + user
-                + "\n" + user + "/" + jobType + "/" + offset + "/" + dateFrom + "/" + dateTo + "/" + validationStatus + "/" + includeJobsTotal);
 
         /////////////////////////////////////////////////////////////////////////////////////////
         // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
@@ -162,7 +160,7 @@ public class MonitorServiceImpl implements MonitorService {
         try {
             return getValidationService().getStoredJobsTotalNumberNew(user, jobType, validationStatus);
         } catch (ValidatorServiceException e) {
-            logger.error(e);
+            logger.error(e.getMessage(), e);
         }
         return 0;
     }
@@ -175,7 +173,7 @@ public class MonitorServiceImpl implements MonitorService {
         try {
             job = getValidationService().getStoredJob(Integer.parseInt(jobId), groupBy);
         } catch (ValidatorServiceException e) {
-            logger.error(e);
+            logger.error(e.getMessage(), e);
         }
         /////////////////////////////////////////////////////////////////////////////////////////
         // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //

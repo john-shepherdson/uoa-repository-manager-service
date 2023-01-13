@@ -2,7 +2,8 @@ package eu.dnetlib.repo.manager.service;
 
 import eu.dnetlib.enabling.datasources.common.AggregationInfo;
 import eu.dnetlib.repo.manager.domain.AggregationHistoryResponse;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -20,7 +21,7 @@ import static eu.dnetlib.repo.manager.utils.DateUtils.getYear;
 @Service("aggregationService")
 public class AggregationServiceImpl implements AggregationService {
 
-    private static final Logger logger = Logger.getLogger(AggregationServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(AggregationServiceImpl.class);
 
 
     @Value("${services.provide.clients.dsm}")

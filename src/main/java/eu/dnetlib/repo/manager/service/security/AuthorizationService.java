@@ -38,22 +38,22 @@ public interface AuthorizationService {
     /**
      * Add a user as admin to a resource.
      *
-     * @param id    Resource id
-     * @param email User email
+     * @param resourceId Resource id
+     * @param email      User email
      * @return
      * @throws ResourceNotFoundException
      */
-    boolean addAdmin(String id, String email) throws ResourceNotFoundException;
+    boolean addAdmin(String resourceId, String email) throws ResourceNotFoundException;
 
     /**
      * Remove user from resource admins.
      *
-     * @param id    Resource id
-     * @param email User email
+     * @param resourceId Resource id
+     * @param email      User email
      * @return
      * @throws ResourceNotFoundException
      */
-    boolean removeAdmin(String id, String email) throws ResourceNotFoundException;
+    boolean removeAdmin(String resourceId, String email) throws ResourceNotFoundException;
 
 
     /**
@@ -69,6 +69,6 @@ public interface AuthorizationService {
      * @param email
      * @return
      */
-    Collection<String> getUserRoles(String email);
+    Collection<String> getUserRolesByEmail(String email);
 
 }

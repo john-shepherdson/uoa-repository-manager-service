@@ -96,7 +96,7 @@ public class UserRoleController {
     @RequestMapping(method = RequestMethod.GET, path = "/users/{email}/roles")
     @PreAuthorize("hasAnyAuthority('SUPER_ADMINISTRATOR', 'CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or hasAuthority('REGISTERED_USER') and authentication.userInfo.email==#email")
     public ResponseEntity<Collection<String>> getRolesByEmail(@PathVariable("email") String email) {
-        return ResponseEntity.ok(authorizationService.getUserRoles(email));
+        return ResponseEntity.ok(authorizationService.getUserRolesByEmail(email));
     }
 
 

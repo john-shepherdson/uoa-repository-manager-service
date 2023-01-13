@@ -1,7 +1,8 @@
 package eu.dnetlib.repo.manager.utils;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.dom4j.io.DOMWriter;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import se.kb.oai.pmh.*;
 
@@ -24,7 +25,7 @@ public class OaiTools {
 		disableSslVerification();
 	}
 
-	private static Logger logger = Logger.getLogger(OaiTools.class);
+	private static Logger logger = LoggerFactory.getLogger(OaiTools.class);
 
 	public static List<String> getSetsOfRepo(String baseUrl) throws Exception {
 		try {

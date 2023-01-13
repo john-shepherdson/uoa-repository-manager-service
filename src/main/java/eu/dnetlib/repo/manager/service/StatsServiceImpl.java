@@ -1,6 +1,7 @@
 package eu.dnetlib.repo.manager.service;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
@@ -19,7 +20,7 @@ import java.util.Objects;
 @Service("statsService")
 public class StatsServiceImpl implements StatsService {
 
-    private static final Logger logger = Logger.getLogger(StatsServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(StatsServiceImpl.class);
 
     @Autowired
     RestTemplate restTemplate;

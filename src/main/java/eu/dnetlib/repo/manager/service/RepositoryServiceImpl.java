@@ -21,11 +21,12 @@ import eu.dnetlib.repo.manager.utils.Converter;
 import eu.dnetlib.repo.manager.utils.DateUtils;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -49,7 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service("repositoryService")
 public class RepositoryServiceImpl implements RepositoryService {
 
-    private static final Logger logger = Logger.getLogger(RepositoryServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(RepositoryServiceImpl.class);
 
     private final AuthorizationService authorizationService;
     private final RoleMappingService roleMappingService;
@@ -339,8 +340,8 @@ public class RepositoryServiceImpl implements RepositoryService {
 
     @Override
     public List<Repository> getRepositoriesOfUser(String page, String size) throws JSONException {
-        String userEmail = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail();
-        logger.debug("Retrieving repositories of authenticated user : " + userEmail);
+        logger.debug("Retrieving repositories of authenticated user : {}",
+                ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail());
         Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles());
         return getRepositories(new ArrayList<>(repoIds));
     }
@@ -348,7 +349,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public List<Repository> getRepositoriesOfUser(String userEmail, String page, String size) throws JSONException {
         logger.debug("Retrieving repositories of authenticated user : " + userEmail);
-        Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles(userEmail));
+        Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRolesByEmail(userEmail));
         return getRepositories(new ArrayList<>(repoIds));
     }
 
@@ -363,7 +364,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         int to = from + Integer.parseInt(size);
         List<String> repoIds = new ArrayList<>();
         if (userEmail != null && !"".equals(userEmail)) {
-            repoIds.addAll(roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles(userEmail)));
+            repoIds.addAll(roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRolesByEmail(userEmail)));
         } else {
             repoIds.addAll(roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles()));
         }
@@ -644,7 +645,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .fromHttpUrl(baseAddress + "/ds/api/")
                 .path("/{id}")
                 .build().expand(id).encode();
-        logger.debug(uriComponents.toUri());
+        logger.debug("{}", uriComponents.toUri());
         restTemplate.delete(uriComponents.toUri());
     }
 

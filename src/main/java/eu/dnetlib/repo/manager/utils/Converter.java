@@ -1,13 +1,16 @@
 package eu.dnetlib.repo.manager.utils;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.repo.manager.domain.*;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
@@ -20,12 +23,12 @@ import java.util.Objects;
 @Component
 public class Converter {
 
-    private static final Logger logger = Logger.getLogger(Converter.class);
+    private static final Logger logger = LoggerFactory.getLogger(Converter.class);
 
     private final ObjectMapper objectMapper;
 
     public Converter() {
-        objectMapper = new ObjectMapper();
+        objectMapper = new ObjectMapper()/*.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)*/;
     }
     public Repository toRepository(Object repositoryObject) {
 

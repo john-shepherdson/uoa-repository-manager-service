@@ -1,7 +1,7 @@
 package eu.dnetlib.repo.manager.utils;
 
-import org.slf4j.Logger;
 import org.dom4j.io.DOMWriter;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import se.kb.oai.pmh.*;
@@ -29,7 +29,7 @@ public class OaiTools {
 
 	public static List<String> getSetsOfRepo(String baseUrl) throws Exception {
 		try {
-			logger.debug("Getting sets of repository " + baseUrl);
+			logger.debug("Getting sets of repository: {}", baseUrl);
 			OaiPmhServer harvester = new OaiPmhServer(baseUrl);
 			SetsList setList = harvester.listSets();
 			ResumptionToken token = setList.getResumptionToken();
@@ -56,7 +56,7 @@ public class OaiTools {
 	}
 
 	public static boolean identifyRepository(String baseUrl) throws Exception {
-		logger.debug("sending identify request to repo " + baseUrl);
+		logger.debug("sending identify request to repo: {}", baseUrl);
 
 		OaiPmhServer harvester = new OaiPmhServer(baseUrl);
 

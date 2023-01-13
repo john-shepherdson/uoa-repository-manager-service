@@ -3,6 +3,7 @@ package eu.dnetlib.repo.manager.utils;
 import eu.dnetlib.domain.functionality.validator.JobResultEntry;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
 import org.eurocris.openaire.cris.validator.model.Job;
+import org.eurocris.openaire.cris.validator.model.Rule;
 import org.eurocris.openaire.cris.validator.model.RuleResults;
 
 import java.text.DateFormat;
@@ -20,14 +21,17 @@ public class CrisValidatorUtils {
         StoredJob sj = new StoredJob();
         sj.setId(job.getId().hashCode());
         sj.setValidationStatus(job.getStatus());
-        if (job.getDateFinished() != null) {
-            sj.setEnded(DATE_FORMATTER.format(job.getDateFinished()));
-            sj.setDuration(DURATION_FORMATTER.format(new Date(job.getDateFinished().getTime() - job.getDateStarted().getTime())));
+
+        Date dateFinished = job.getDateFinished();
+        Date dateStarted = job.getDateStarted();
+        if ( dateFinished != null ) {
+            sj.setEnded(DATE_FORMATTER.format(dateFinished));
+            sj.setDuration(DURATION_FORMATTER.format(new Date(dateFinished.getTime() - dateStarted.getTime())));
         } else {
             sj.setEnded("-");
             sj.setDuration("-");
         }
-        sj.setStarted(DATE_FORMATTER.format(job.getDateStarted()));
+        sj.setStarted(DATE_FORMATTER.format(dateStarted));
 
         sj.setUserEmail(job.getUser());
         sj.setCris(true);
@@ -56,21 +60,24 @@ public class CrisValidatorUtils {
     public static List<JobResultEntry> crisResultsToJobEntries(Job crisJob) {
         List<JobResultEntry> jobResultEntries = new ArrayList<>();
         for (RuleResults ruleResults : crisJob.getRuleResults()) {
+            Rule rule = ruleResults.getRule();
             JobResultEntry jobResultEntry = new JobResultEntry();
-            jobResultEntry.setName(ruleResults.getRule().getName());
-            jobResultEntry.setRuleId(ruleResults.getRule().getId());
-            jobResultEntry.setDescription(ruleResults.getRule().getDescription());
+            jobResultEntry.setName(rule.getName());
+            jobResultEntry.setRuleId(rule.getId());
+            jobResultEntry.setDescription(rule.getDescription());
             jobResultEntry.setMandatory(true);
-            jobResultEntry.setWeight(Math.round(ruleResults.getRule().getWeight()));
-            jobResultEntry.setType(ruleResults.getRule().getType());
+            jobResultEntry.setWeight(Math.round(rule.getWeight()));
+            jobResultEntry.setType(rule.getType());
             jobResultEntry.setHasErrors(false);
-            if (ruleResults.getCount() == 0) {
+            long countRuleResults = ruleResults.getCount();
+            if (countRuleResults == 0) {
                 jobResultEntry.setSuccesses("-");
             } else {
-                jobResultEntry.setSuccesses(ruleResults.getCount() - ruleResults.getFailed() + "/" + ruleResults.getCount());
+                jobResultEntry.setSuccesses(countRuleResults - ruleResults.getFailed() + "/" + countRuleResults);
             }
-            if (ruleResults.getErrorMessages() != null && !ruleResults.getErrorMessages().isEmpty()) {
-                jobResultEntry.setErrors(ruleResults.getErrorMessages());
+            List<String> errorMessages = ruleResults.getErrorMessages();
+            if (errorMessages != null && !errorMessages.isEmpty()) {
+                jobResultEntry.setErrors(errorMessages);
                 jobResultEntry.setHasErrors(true);
             }
             jobResultEntries.add(jobResultEntry);

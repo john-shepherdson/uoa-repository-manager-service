@@ -76,6 +76,7 @@ public class PiWikController {
         results.setResults(returning);
         return results;
     }
+
     @ApiImplicitParams({
             @ApiImplicitParam(name = "from", dataType = "number", paramType = "query"),
             @ApiImplicitParam(name = "quantity", dataType = "number", paramType = "query"),
@@ -103,20 +104,17 @@ public class PiWikController {
             sb.append(" Repository ID , Repository name, Country, Site ID, Authentication token, Creation date, Requestor full name, Requestor email, Validated, Validation date, Comment \n");
 
             for(PiwikInfo piwikInfo : returning){
-                sb.append(
-                        (piwikInfo.getRepositoryId() == null ? "," : piwikInfo.getRepositoryId()+ ",")+
-                                (piwikInfo.getRepositoryName() == null ? "," : piwikInfo.getRepositoryName()+ ",")+
-                                (piwikInfo.getCountry() == null ? "," : piwikInfo.getCountry()+ ",")+
-                                (piwikInfo.getSiteId() == null ? "," : piwikInfo.getSiteId()+ ",") +
-                                (piwikInfo.getAuthenticationToken() == null ? "," : piwikInfo.getAuthenticationToken()+ ",")+
-                                (piwikInfo.getCreationDate() == null ? "," : piwikInfo.getCreationDate().toString()+ ",") +
-                                (piwikInfo.getRequestorName() == null ? "," : piwikInfo.getRequestorName()+ ",") +
-                                (piwikInfo.getRequestorEmail() == null ? "," : piwikInfo.getRequestorEmail()+ ",")+
-                                piwikInfo.isValidated() + "," +
-                                (piwikInfo.getValidationDate() == null ? "," : piwikInfo.getValidationDate().toString()+ ",") +
-                                (piwikInfo.getComment() == null ? "\n" : piwikInfo.getComment()+ "\n")
-
-                );
+                sb.append(piwikInfo.getRepositoryId() == null ? "," : piwikInfo.getRepositoryId() + ",")
+                        .append(piwikInfo.getRepositoryName() == null ? "," : piwikInfo.getRepositoryName() + ",")
+                        .append(piwikInfo.getCountry() == null ? "," : piwikInfo.getCountry() + ",")
+                        .append(piwikInfo.getSiteId() == null ? "," : piwikInfo.getSiteId() + ",")
+                        .append(piwikInfo.getAuthenticationToken() == null ? "," : piwikInfo.getAuthenticationToken() + ",")
+                        .append(piwikInfo.getCreationDate() == null ? "," : piwikInfo.getCreationDate().toString() + ",")
+                        .append(piwikInfo.getRequestorName() == null ? "," : piwikInfo.getRequestorName() + ",")
+                        .append(piwikInfo.getRequestorEmail() == null ? "," : piwikInfo.getRequestorEmail() + ",")
+                        .append(piwikInfo.isValidated()).append(",")
+                        .append(piwikInfo.getValidationDate() == null ? "," : piwikInfo.getValidationDate().toString() + ",")
+                        .append(piwikInfo.getComment() == null ? "\n" : piwikInfo.getComment() + "\n");
             }
             writer.write(sb.toString());
 
@@ -140,7 +138,6 @@ public class PiWikController {
         String headerValue = String.format("attachment; filename=\"csv-%s.csv\"",
                 strDate);
         response.setHeader(headerKey, headerValue);
-
 
         return new FileSystemResource(p.toFile());
 

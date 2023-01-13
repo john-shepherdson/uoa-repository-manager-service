@@ -6,8 +6,8 @@ import eu.dnetlib.repo.manager.domain.Repository;
 import eu.dnetlib.repo.manager.domain.RepositoryInterface;
 import eu.dnetlib.repo.manager.exception.ValidationServiceException;
 import eu.dnetlib.utils.MailLibrary;
-import org.slf4j.Logger;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -745,6 +745,6 @@ public class EmailUtilsImpl implements EmailUtils {
                 user = ((OIDCAuthenticationToken) authentication).getUserInfo().getName();
             } catch (NullPointerException ex) {}
         }
-        return user;
+        return user;    // It may be just "user". TODO - Wouldn't be better if it was null?
     }
 }

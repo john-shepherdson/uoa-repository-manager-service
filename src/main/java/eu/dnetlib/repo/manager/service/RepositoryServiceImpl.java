@@ -149,8 +149,6 @@ public class RepositoryServiceImpl implements RepositoryService {
             countriesMap.put(c.getName(), c.getCode());
             inverseCountriesMap.put(c.getCode(), c.getName());
         }
-
-
     }
 
     @Override
@@ -181,10 +179,12 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         for (String repoId : ids) {
             requestFilter.setId(repoId);
-            List<Repository> rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, List.class);
+            List rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, List.class);
 
 //            repos.addAll(converter.toRepositoryList(new JSONObject(rs)));
         }
+
+        // TODO - "repos" is EMPTY!!
 
         for (Repository r : repos)
             r.setPiwikInfo(piWikService.getPiwikSiteForRepo(r.getId()));
@@ -215,6 +215,10 @@ public class RepositoryServiceImpl implements RepositoryService {
                 requestFilter.setId(repoId);
 
                 DatasourceResponse rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, DatasourceResponse.class);
+                if ( rs == null ) {
+                    logger.error("The \"DatasourceResponse\" is null!");
+                    return null;
+                }
 
                 resultSet.addAll(objectMapper.readValue(objectMapper.writeValueAsString(rs.getDatasourceInfo()),
                         objectMapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class)));
@@ -258,6 +262,11 @@ public class RepositoryServiceImpl implements RepositoryService {
         requestFilter.setEoscDatasourceType(filterKey);
 
         String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
+        if ( rs == null ) {
+            logger.error("The result is null!");
+            return null;
+        }
+
         JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
         while (jsonArray.length() > 0) {
 
@@ -266,6 +275,11 @@ public class RepositoryServiceImpl implements RepositoryService {
             page += 1;
             uriComponents = searchSnipperDatasource(String.valueOf(page), String.valueOf(size));
             rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
+            if ( rs == null ) {
+                logger.error("The result is null!");
+                break;
+            }
+
             jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
         }
         return resultSet;
@@ -309,7 +323,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public int getTotalRegisteredRepositories() {
+    public int getTotalRegisteredRepositories() throws NullPointerException {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/countregistered")
                 .queryParam("fromDate", "1900-01-01")
@@ -373,6 +387,11 @@ public class RepositoryServiceImpl implements RepositoryService {
         requestFilter.setId(id);
 
         String rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String.class);
+        if ( rs == null ) {
+            logger.error("The result is null!");
+            return null;
+        }
+
         JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
 
         if (jsonArray.length() == 0)
@@ -395,7 +414,12 @@ public class RepositoryServiceImpl implements RepositoryService {
 //        JSONArray jsonArray = (JSONArray) new JSONObject(rs).get("datasourceInfo");
 
         DatasourceResponse response;
-        response = (DatasourceResponse) restTemplate.postForObject(uriComponents.toUri(), requestFilter, DatasourceResponse.class);
+        response = restTemplate.postForObject(uriComponents.toUri(), requestFilter, DatasourceResponse.class);
+        if ( response == null ) {
+            logger.error("The response is null!");
+            return null;
+        }
+
         List<DatasourceDetails> datasources = response.getDatasourceInfo();
         if (datasources.size() == 0)
             throw new ResourceNotFoundException();
@@ -530,7 +554,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 //        logger.debug("JSON to add(update) -> " + json_repository);
 
         HttpEntity<Repository> httpEntity = new HttpEntity<>(repository, httpHeaders); // TODO: check if it works (Repository contains extra fields)
-        ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity, ResponseEntity.class);
+        ResponseEntity<ResponseEntity> responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity, ResponseEntity.class);
 
         if (responseEntity.getStatusCode().equals(HttpStatus.OK)) {
             emailUtils.sendUserRegistrationEmail(repository, authentication);
@@ -556,7 +580,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 //        logger.debug("JSON to update -> " + json_repository);
 
         HttpEntity<Repository> httpEntity = new HttpEntity<>(repository, httpHeaders);
-        ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity, ResponseEntity.class);
+        ResponseEntity<ResponseEntity> responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity, ResponseEntity.class);
 
         if (responseEntity.getStatusCode().equals(HttpStatus.OK)) {
             emailUtils.sendUserUpdateRepositoryInfoEmail(repository, authentication);
@@ -584,7 +608,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                 .encode();
 //        String json_repository = converter.toJson(repository);
         HttpEntity<Repository> httpEntity = new HttpEntity<>(repository, httpHeaders);
-        ResponseEntity responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity, ResponseEntity.class);
+        ResponseEntity<ResponseEntity> responseEntity = restTemplate.exchange(uriComponents.toUri(), HttpMethod.POST, httpEntity, ResponseEntity.class);
 
         if (responseEntity.getStatusCode().equals(HttpStatus.OK)) {
             emailUtils.sendUserRegistrationEmail(repository, authentication);
@@ -776,7 +800,7 @@ public class RepositoryServiceImpl implements RepositoryService {
             if (mode.equalsIgnoreCase(Constants.REPOSITORY_MODE_ALL))
                 return compatibilityClasses;
             else if (mode.equalsIgnoreCase(Constants.REPOSITORY_MODE_RE3DATA)) {
-                if (entry.getKey().matches("^openaire[1-9].0_data$")) {
+                if ( ValidatorServiceImpl.OPENAIRE_DATA_REGEX.matcher(entry.getKey()).matches() ) {
                     retMap.put(entry.getKey(), entry.getValue());
                     foundData = true;
                 }
@@ -787,7 +811,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                     foundData = true;
                 }
             } else {
-                if (entry.getKey().matches("^openaire[1-9].0$") || entry.getKey().equals("driver"))
+                if ( ValidatorServiceImpl.OPENAIRE_OR_DRIVER_REGEX.matcher(entry.getKey()).matches() )
                     retMap.put(entry.getKey(), entry.getValue());
             }
         }

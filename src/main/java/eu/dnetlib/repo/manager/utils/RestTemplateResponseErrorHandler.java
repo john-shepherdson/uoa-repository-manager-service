@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.controllers;
+package eu.dnetlib.repo.manager.utils;
 
 import eu.dnetlib.repo.manager.exception.EndPointException;
 import org.springframework.http.HttpStatus;

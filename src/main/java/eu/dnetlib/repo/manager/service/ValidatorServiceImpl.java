@@ -12,11 +12,11 @@ import eu.dnetlib.repo.manager.exception.ValidationServiceException;
 import eu.dnetlib.repo.manager.utils.CrisValidatorUtils;
 import eu.dnetlib.repo.manager.utils.OaiTools;
 import gr.uoa.di.driver.util.ServiceLocator;
-import org.slf4j.Logger;
 import org.eurocris.openaire.cris.validator.model.Job;
 import org.eurocris.openaire.cris.validator.service.JobExecutor;
 import org.eurocris.openaire.cris.validator.service.MapJobDao;
 import org.json.JSONException;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -29,6 +29,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 
@@ -69,6 +70,12 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Autowired
     private MapJobDao crisJobs;
 
+
+    public static final Pattern OPENAIRE_DATA_REGEX = Pattern.compile("^openaire[1-9].0_data$");
+    public static final Pattern OPENAIRE_OR_DRIVER_REGEX = Pattern.compile("^(?:openaire[1-9].0|driver)$");
+    public static final Pattern OPENAIRE_CRIS_REGEX = Pattern.compile("^openaire[1-9].0_cris$");
+    public static final Pattern FAIR_REGEX = Pattern.compile(".*fair$");
+
     @PostConstruct
     private void loadRules(){
         logger.debug("PostConstruct method! Load rules!");
@@ -76,13 +83,14 @@ public class ValidatorServiceImpl implements ValidatorService {
             for (RuleSet ruleSet : getValidationService().getRuleSets()) {
                 if (ruleSet.getVisibility() != null && ruleSet.getVisibility().contains("development")) {
                     String key = "";
-                    if (ruleSet.getGuidelinesAcronym().matches("^openaire[1-9].0_data$"))
+                    String guidelinesAcronym = ruleSet.getGuidelinesAcronym();
+                    if ( OPENAIRE_DATA_REGEX.matcher(guidelinesAcronym).matches() )
                         key = Constants.VALIDATION_MODE_DATA;
-                    else if (ruleSet.getGuidelinesAcronym().matches("^openaire[1-9].0$") || ruleSet.getGuidelinesAcronym().equals("driver"))
+                    else if ( OPENAIRE_OR_DRIVER_REGEX.matcher(guidelinesAcronym).matches() )
                         key = Constants.VALIDATION_MODE_LITERATURE;
-                    else if (ruleSet.getGuidelinesAcronym().matches("^openaire[1-9].0_cris$"))
+                    else if ( OPENAIRE_CRIS_REGEX.matcher(guidelinesAcronym).matches() )
                         key = Constants.VALIDATION_MODE_CRIS;
-                    else if (ruleSet.getGuidelinesAcronym().matches(".*fair$"))
+                    else if ( FAIR_REGEX.matcher(guidelinesAcronym).matches() )
                         key = Constants.VALIDATION_MODE_FAIR;
 
                     if (rulesetMap.containsKey(key))
@@ -140,7 +148,7 @@ public class ValidatorServiceImpl implements ValidatorService {
             /////////////////////////////////////////////////////////////////////////////////////////
             if (jobForValidation.getSelectedContentRules()!=null && jobForValidation.getSelectedContentRules().size() == 1 &&
                     jobForValidation.getSelectedContentRules().contains(-1000)
-                    || jobForValidation.getDesiredCompatibilityLevel().matches("openaire-cris_1.1")) {
+                    || jobForValidation.getDesiredCompatibilityLevel().equals("openaire-cris_1.1")) {
                 crisValidatorExecutor.submit(jobForValidation.getBaseUrl(), jobForValidation.getUserEmail());
             } else {
                 this.getValidationService().submitValidationJob(jobForValidation);
@@ -194,7 +202,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     public List<RuleSet> getRuleSets(String mode) {
-        logger.info("Getting rulesets for mode: {}", mode);
+        logger.info("Getting ruleSets for mode: {}", mode);
         return rulesetMap.get(mode);
     }
 

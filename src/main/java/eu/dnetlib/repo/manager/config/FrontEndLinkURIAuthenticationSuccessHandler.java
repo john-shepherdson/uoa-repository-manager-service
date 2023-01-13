@@ -1,8 +1,8 @@
 package eu.dnetlib.repo.manager.config;
 
 import com.google.gson.JsonParser;
-import org.slf4j.Logger;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;

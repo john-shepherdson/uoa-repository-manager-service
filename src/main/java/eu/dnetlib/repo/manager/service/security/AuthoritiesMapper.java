@@ -2,11 +2,11 @@ package eu.dnetlib.repo.manager.service.security;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.nimbusds.jose.util.StandardCharset;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import com.nimbusds.jose.util.StandardCharset;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;

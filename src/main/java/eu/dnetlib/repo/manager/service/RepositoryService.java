@@ -60,7 +60,9 @@ public interface RepositoryService {
 
     RepositoryInterface addRepositoryInterface(String datatype,
                                                String repoId,
-                                               String comment, RepositoryInterface repositoryInterface) throws Exception;
+                                               String comment,
+                                               RepositoryInterface repositoryInterface,
+                                               String desiredCompatibilityLevel) throws Exception;
 
     List<String> getDnetCountries();
 

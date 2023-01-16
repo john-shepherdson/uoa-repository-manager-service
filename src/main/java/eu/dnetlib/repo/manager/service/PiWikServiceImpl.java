@@ -193,9 +193,9 @@ public class PiWikServiceImpl implements PiWikService {
                                                 String repoWebsite,
                                                 PiwikInfo piwikInfo) throws RepositoryServiceException {
         try {
-            String URL = analyticsURL + "siteName=" + URLEncoder.encode(officialName, "UTF-8") + "&url="
+            String url = analyticsURL + "siteName=" + URLEncoder.encode(officialName, "UTF-8") + "&url="
                     + URLEncoder.encode(repoWebsite, "UTF-8");
-            Map map = new ObjectMapper().readValue(new URL(URL), Map.class);
+            Map map = new ObjectMapper().readValue(new URL(url), Map.class);
             String siteId = null;
             if (map.get("value") != null) {
                 siteId = map.get("value").toString();

@@ -5,9 +5,7 @@ import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.domain.functionality.validator.Rule;
 import eu.dnetlib.domain.functionality.validator.RuleSet;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
-import eu.dnetlib.repo.manager.domain.Constants;
-import eu.dnetlib.repo.manager.domain.InterfaceInformation;
-import eu.dnetlib.repo.manager.domain.RepositoryInterface;
+import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.exception.ValidationServiceException;
 import eu.dnetlib.repo.manager.utils.CrisValidatorUtils;
 import eu.dnetlib.repo.manager.utils.OaiTools;
@@ -69,6 +67,9 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Autowired
     private MapJobDao crisJobs;
+
+    @Autowired
+    InterfaceComplianceService interfaceComplianceService;
 
 
     public static final Pattern OPENAIRE_DATA_REGEX = Pattern.compile("^openaire[1-9].0_data$");
@@ -310,12 +311,15 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     public void onComplete(String repoId, String interfaceId, String jobId, String issuerEmail, boolean isUpdate, boolean isSuccess, int scoreUsage, int scoreContent) throws Exception {
         emailUtils.sendUponJobCompletion(repoId,interfaceId,scoreUsage,scoreContent,isSuccess,isUpdate,issuerEmail, jobId);
-        String compliance = ""; // FIXME: search DB for change in compatibility request
-        // TODO: delete table entry if exists
-        logger.warn("Missing implementation for changing compatibility level");
-        if (scoreContent > 50) {
-            // TODO: update compliance
-            repositoryService.updateInterfaceCompliance(repoId, interfaceId, compliance);
+        InterfaceComplianceRequestId requestId = InterfaceComplianceRequestId.of(repoId, interfaceId);
+        Optional<InterfaceComplianceRequest> request = interfaceComplianceService.getById(requestId);
+        if (request.isPresent()) {
+            logger.info("Changing compatibility level. Request: {}", request);
+
+            if (scoreContent > 50) {
+                repositoryService.updateInterfaceCompliance(repoId, interfaceId, request.get().getDesiredCompatibilityLevel());
+            }
+            interfaceComplianceService.delete(requestId);
         }
     }
 

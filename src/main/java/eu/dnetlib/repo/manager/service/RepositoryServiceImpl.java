@@ -62,6 +62,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     private final PiWikService piWikService;
     private final EmailUtils emailUtils;
     private final ValidatorService validatorService;
+    private final InterfaceComplianceService interfaceComplianceService;
 
     @Value("${services.provide.clients.dsm}")
     private String baseAddress;
@@ -98,7 +99,8 @@ public class RepositoryServiceImpl implements RepositoryService {
                                  Converter converter,
                                  @Lazy EmailUtils emailUtils,
                                  @Lazy ValidatorService validatorService,
-                                 @Lazy PiWikService piWikService) {
+                                 @Lazy PiWikService piWikService,
+                                 @Lazy InterfaceComplianceService interfaceComplianceService) {
         this.authorizationService = authorizationService;
         this.roleMappingService = roleMappingService;
         this.registryCalls = registryCalls;
@@ -110,6 +112,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         this.validatorService = validatorService;
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
+        this.interfaceComplianceService = interfaceComplianceService;
     }
 
     @PostConstruct
@@ -634,7 +637,9 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public RepositoryInterface addRepositoryInterface(String datatype,
                                                       String repoId,
-                                                      String comment, RepositoryInterface repositoryInterface) throws Exception {
+                                                      String comment,
+                                                      RepositoryInterface repositoryInterface,
+                                                      String desiredCompatibilityLevel) throws Exception {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Repository e = this.getRepositoryById(repoId);
         repositoryInterface = createRepositoryInterface(e, repositoryInterface, datatype);
@@ -651,6 +656,11 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         emailUtils.sendAdminRegisterInterfaceEmail(e, comment, repositoryInterface, authentication);
         emailUtils.sendUserRegisterInterfaceEmail(e, comment, repositoryInterface, authentication);
+
+        if (desiredCompatibilityLevel!= null && !repositoryInterface.getCompatibility().equals(desiredCompatibilityLevel)) {
+            InterfaceComplianceRequest request = new InterfaceComplianceRequest(repoId, repositoryInterface.getId(), desiredCompatibilityLevel);
+            interfaceComplianceService.create(request);
+        }
 
         submitInterfaceValidation(e, getAuthenticatedUser().getEmail(), repositoryInterface, false, repositoryInterface.getCompatibility());
 
@@ -670,7 +680,11 @@ public class RepositoryServiceImpl implements RepositoryService {
         emailUtils.sendAdminUpdateInterfaceEmail(repository, comment, repositoryInterface, authentication);
         emailUtils.sendUserUpdateInterfaceEmail(repository, comment, repositoryInterface, authentication);
 
-        logger.warn("Create entry in DB for requesting another compatibility level");
+        if (desiredCompatibilityLevel!= null && !repositoryInterface.getCompatibility().equals(desiredCompatibilityLevel)) {
+            InterfaceComplianceRequest request = new InterfaceComplianceRequest(repoId, repositoryInterface.getId(), desiredCompatibilityLevel);
+            interfaceComplianceService.create(request);
+        }
+
         submitInterfaceValidation(getRepositoryById(repoId), getAuthenticatedUser().getEmail(), repositoryInterface, true, desiredCompatibilityLevel);
 
         return repositoryInterface;

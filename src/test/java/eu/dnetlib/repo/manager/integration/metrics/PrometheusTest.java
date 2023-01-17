@@ -1,4 +1,4 @@
-package metrics;
+package eu.dnetlib.repo.manager.integration.metrics;
 
 import eu.dnetlib.repo.manager.controllers.PrometheusController;
 import eu.dnetlib.repo.manager.service.PiWikService;

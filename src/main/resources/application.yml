@@ -1,7 +1,18 @@
-server:
-    port: 8480
-    servlet:
-        context-path: /uoa-repository-manager-service
+springdoc.swagger-ui:
+    disable-swagger-default-url: true
+    version: 3
+
+spring:
+    jpa:
+        hibernate:
+            ddl-auto: update
+
+    datasource:
+        url: ${services.provide.db.url}
+        username: ${services.provide.db.username}
+        password: ${services.provide.db.password}
+        driverClassName: ${services.provide.db.driverClassName}
+
 services:
     provide:
         dev-machine: 88.197.53.71

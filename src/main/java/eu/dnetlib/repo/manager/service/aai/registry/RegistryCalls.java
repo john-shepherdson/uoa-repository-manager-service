@@ -3,6 +3,7 @@ package eu.dnetlib.repo.manager.service.aai.registry;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.nimbusds.jose.util.StandardCharset;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.service.aai.registry.utils.RegistryUtils;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -119,7 +121,12 @@ public class RegistryCalls implements AaiRegistryService {
         Map<String, String> params = new HashMap<>();
         params.put("coid", coid);
         if (name != null) {
-            params.put("name", URLEncoder.encode(name).toLowerCase());
+            try {
+                params.put("name", URLEncoder.encode(name, StandardCharset.UTF_8.name()).toLowerCase());
+            } catch (UnsupportedEncodingException uee) {
+                logger.error(uee.getMessage());
+                return new JsonArray();
+            }
         }
         JsonElement response = httpUtils.get("cous.json", params);
         return (response != null) ? response.getAsJsonObject().get("Cous").getAsJsonArray() : new JsonArray();

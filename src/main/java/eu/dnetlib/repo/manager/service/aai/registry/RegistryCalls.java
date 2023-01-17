@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.service.aai.registry.utils.RegistryUtils;
-import eu.dnetlib.repo.manager.utils.HttpUtils;
+import eu.dnetlib.repo.manager.service.aai.registry.utils.HttpUtils;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

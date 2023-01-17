@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.utils;
+package eu.dnetlib.repo.manager.service.aai.registry.utils;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

@@ -9,9 +9,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponents;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 @Component
@@ -27,6 +32,9 @@ public class HttpUtils {
 
     @Value("${services.provide.aai.registry.password}")
     private String password;
+
+    @Value("2")
+    private String coid;
 
     public JsonElement post(String path, JsonObject body) {
         RestTemplate restTemplate = new RestTemplate();
@@ -48,7 +56,7 @@ public class HttpUtils {
 
     public JsonElement get(String path, Map<String, String> params) {
         RestTemplate restTemplate = new RestTemplate();
-        String url = registryUrl + path + ((params != null) ? createParams(params) : null);
+        String url = createUrl(registryUrl + path, params);
         ResponseEntity<String> responseEntity = restTemplate.exchange
                 (url, HttpMethod.GET, new HttpEntity<>(createHeaders(user, password)), String.class);
         return getResponseEntityAsJsonElement(responseEntity);
@@ -62,18 +70,24 @@ public class HttpUtils {
         return getResponseEntityAsJsonElement(responseEntity);
     }
 
-
-    private String createParams(Map<String, String> params) {
-        StringBuilder ret = new StringBuilder("?");
-        int count = 0;
-        for (Map.Entry<String, String> param : params.entrySet()) {
-            ret.append(param.getKey()).append("=").append(param.getValue());
-            count++;
-            if (count != params.entrySet().size()) {
-                ret.append("&");
-            }
+    private Map<String, String> addCoId(Map<String, String> params) {
+        if(params == null) {
+            params = new HashMap<>();
         }
-        return ret.toString();
+        params.put("coid", coid);
+        return params;
+    }
+
+
+    private String createUrl(String baseAddress, Map<String, String> params) {
+        params = addCoId(params);
+        LinkedMultiValueMap<String, String> multiValueMap = new LinkedMultiValueMap<>();
+        params.forEach((k, v) -> multiValueMap.put(k, Collections.singletonList(v)));
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(baseAddress)
+                .queryParams(multiValueMap)
+                .build().encode();
+        return uriComponents.toString();
     }
 
     private HttpHeaders createHeaders(String username, String password) {

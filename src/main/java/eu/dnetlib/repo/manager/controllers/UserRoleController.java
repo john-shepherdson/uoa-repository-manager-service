@@ -71,8 +71,7 @@ public class UserRoleController {
         }
         Integer couId = aaiRegistryService.getCouId(type, id);
         if (couId != null) {
-            Integer role = aaiRegistryService.getRoleId(coPersonId, couId);
-            aaiRegistryService.assignMemberRole(coPersonId, couId, role);
+            aaiRegistryService.assignMemberRole(coPersonId, couId);
 
             // Add role to current authorities
             authoritiesUpdater.addRole(roleMappingService.convertRepoIdToAuthority(id));

@@ -728,7 +728,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         // TODO: double check me
         logger.warn("Compatibility level: {}", iFace.getCompatibility());
-        if (iFace.getCompatibility() != null && iFace.getCompatibility().equals("")) {
+        if (iFace.getCompatibility() == null || iFace.getCompatibility().equals("")) {
             iFace.setCompatibility("UNKNOWN");
         }
 

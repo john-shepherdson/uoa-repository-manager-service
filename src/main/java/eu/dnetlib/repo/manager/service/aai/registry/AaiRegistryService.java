@@ -26,7 +26,15 @@ public interface AaiRegistryService {
     Integer getCoPersonIdByEmail(String email);
 
     /**
-     * 1. Get CoPersonId List by Email
+     * 1.3 Get a list of User Identifiers by Email
+     *
+     * @param email
+     * @return
+     */
+    List<String> getUserIdentifiersByEmail(String email);
+
+    /**
+     * 1.4 Get CoPersonId List by Email
      *
      * @param email
      * @return

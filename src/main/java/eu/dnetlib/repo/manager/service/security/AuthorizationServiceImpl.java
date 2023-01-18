@@ -90,7 +90,9 @@ public class AuthorizationServiceImpl implements AuthorizationService {
                 aaiRegistryService.assignMemberRole(coPersonId, couId);
 
                 // Add role to user current authorities
-                authoritiesUpdater.addRole(email, roleMappingService.convertRepoIdToAuthority(resourceId));
+                for (String userId : aaiRegistryService.getUserIdentifiersByEmail(email)) {
+                    authoritiesUpdater.addRole(userId, roleMappingService.convertRepoIdToAuthority(resourceId));
+                }
 
                 return true;
             } else {
@@ -115,7 +117,9 @@ public class AuthorizationServiceImpl implements AuthorizationService {
                 aaiRegistryService.removeMemberRole(coPersonId, couId, roleId);
 
                 // Remove role from user current authorities
-                authoritiesUpdater.removeRole(email, roleMappingService.convertRepoIdToAuthority(resourceId));
+                for (String userId : aaiRegistryService.getUserIdentifiersByEmail(email)) {
+                    authoritiesUpdater.removeRole(userId, roleMappingService.convertRepoIdToAuthority(resourceId));
+                }
 
                 return true;
             } else {

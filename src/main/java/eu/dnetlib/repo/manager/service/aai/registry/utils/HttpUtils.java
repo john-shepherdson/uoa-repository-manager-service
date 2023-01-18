@@ -16,7 +16,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 
 @Component
@@ -32,9 +31,6 @@ public class HttpUtils {
 
     @Value("${services.provide.aai.registry.password}")
     private String password;
-
-    @Value("2")
-    private String coid;
 
     public JsonElement post(String path, JsonObject body) {
         RestTemplate restTemplate = new RestTemplate();
@@ -70,17 +66,7 @@ public class HttpUtils {
         return getResponseEntityAsJsonElement(responseEntity);
     }
 
-    private Map<String, String> addCoId(Map<String, String> params) {
-        if(params == null) {
-            params = new HashMap<>();
-        }
-        params.put("coid", coid);
-        return params;
-    }
-
-
     private String createUrl(String baseAddress, Map<String, String> params) {
-        params = addCoId(params);
         LinkedMultiValueMap<String, String> multiValueMap = new LinkedMultiValueMap<>();
         params.forEach((k, v) -> multiValueMap.put(k, Collections.singletonList(v)));
         UriComponents uriComponents = UriComponentsBuilder
@@ -101,11 +87,11 @@ public class HttpUtils {
 
     private JsonElement getResponseEntityAsJsonElement(ResponseEntity<String> responseEntity) {
 
-        if ( responseEntity == null )
+        if (responseEntity == null)
             return null;
 
         String responseBody = responseEntity.getBody();
-        if ( responseBody != null ) {
+        if (responseBody != null) {
             logger.debug(responseBody);
             try {
                 return new JsonParser().parse(responseBody);

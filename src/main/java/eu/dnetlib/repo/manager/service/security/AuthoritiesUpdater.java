@@ -1,7 +1,8 @@
 package eu.dnetlib.repo.manager.service.security;
 
-import org.apache.log4j.Logger;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -9,8 +10,8 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.common.exceptions.UnauthorizedClientException;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.session.Session;
 import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
@@ -21,25 +22,23 @@ import java.util.Map;
 @Service
 public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
 
-    private static final Logger logger = Logger.getLogger(AuthoritiesUpdater.class);
+    private static final Logger logger = LoggerFactory.getLogger(AuthoritiesUpdater.class);
 
     @Autowired
     FindByIndexNameSessionRepository sessions;
 
     public void update(String id, Update update) {
         if (sessions != null) {
-            Map<String, Session> map = sessions.
-                    findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, id);
+            Map map = sessions.findByIndexNameAndIndexValue(FindByIndexNameSessionRepository.PRINCIPAL_NAME_INDEX_NAME, id);
             if (map != null) {
-                logger.debug(map.values().toArray().length);
-                for (Session session : map.values()) {
+                for ( Object sessionObject : map.values()) {
+                    Session session = (Session) sessionObject;
                     logger.debug(session.getId());
                     if (!session.isExpired()) {
                         SecurityContext securityContext = session.getAttribute(SPRING_SECURITY_CONTEXT_KEY);
                         Authentication authentication = securityContext.getAuthentication();
                         if (authentication instanceof OIDCAuthenticationToken) {
                             OIDCAuthenticationToken authOIDC = (OIDCAuthenticationToken) authentication;
-                            logger.debug(update.authorities(authOIDC.getAuthorities()));
                             securityContext.setAuthentication(new OIDCAuthenticationToken(authOIDC.getSub(), authOIDC.getIssuer(),
                                     authOIDC.getUserInfo(), update.authorities(authOIDC.getAuthorities()), authOIDC.getIdToken(),
                                     authOIDC.getAccessTokenValue(), authOIDC.getRefreshTokenValue()));
@@ -65,7 +64,7 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof OIDCAuthenticationToken) {
             OIDCAuthenticationToken oidcAuth = (OIDCAuthenticationToken) auth;
-            this.addRole(oidcAuth.getUserInfo().getEmail(), role);
+            this.addRole(oidcAuth.getUserInfo().getSub(), role);
         } else {
             throw new UnauthorizedClientException("User auth is not instance of OIDCAuthenticationToken");
         }
@@ -83,7 +82,7 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth instanceof OIDCAuthenticationToken) {
             OIDCAuthenticationToken oidcAuth = (OIDCAuthenticationToken) auth;
-            this.removeRole(oidcAuth.getUserInfo().getEmail(), role);
+            this.removeRole(oidcAuth.getUserInfo().getSub(), role);
         }
     }
 

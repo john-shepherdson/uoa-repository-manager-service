@@ -6,9 +6,9 @@ import eu.dnetlib.repo.manager.exception.BrokerException;
 import eu.dnetlib.repo.manager.exception.EndPointException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.exception.ServerError;
-import org.apache.log4j.LogManager;
-import org.apache.log4j.Logger;
 import org.json.JSONException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -26,7 +26,7 @@ import java.net.UnknownHostException;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class GenericControllerAdvice {
 
-    private Logger logger = LogManager.getLogger(GenericControllerAdvice.class);
+    private Logger logger = LoggerFactory.getLogger(GenericControllerAdvice.class);
 
 
     @ResponseStatus(HttpStatus.NOT_FOUND)

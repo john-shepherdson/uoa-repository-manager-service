@@ -1,8 +1,8 @@
 package eu.dnetlib.repo.manager.domain;
 
+import javax.persistence.Transient;
 import java.util.Date;
 import java.util.Set;
-import javax.persistence.Transient;
 
 public class DatasourceDetails {
 

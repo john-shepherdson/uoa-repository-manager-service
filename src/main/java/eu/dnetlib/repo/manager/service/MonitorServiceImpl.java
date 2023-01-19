@@ -7,10 +7,11 @@ import eu.dnetlib.repo.manager.domain.Constants;
 import eu.dnetlib.repo.manager.domain.JobsOfUser;
 import eu.dnetlib.repo.manager.utils.CrisValidatorUtils;
 import gr.uoa.di.driver.util.ServiceLocator;
-import org.apache.log4j.Logger;
 import org.eurocris.openaire.cris.validator.model.Job;
 import org.eurocris.openaire.cris.validator.service.MapJobDao;
 import org.json.JSONException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +22,8 @@ import java.util.stream.Collectors;
 
 @Service("monitorService")
 public class MonitorServiceImpl implements MonitorService {
+
+    private static final Logger logger = LoggerFactory.getLogger(MonitorServiceImpl.class);
 
     @Autowired
     private MapJobDao crisJobs;
@@ -41,9 +44,6 @@ public class MonitorServiceImpl implements MonitorService {
     }
 
 
-    private static final Logger LOGGER = Logger
-            .getLogger(MonitorServiceImpl.class);
-
     @Override
     public JobsOfUser getJobsOfUser(String user,
                                     String jobType,
@@ -53,9 +53,6 @@ public class MonitorServiceImpl implements MonitorService {
                                     String dateTo,
                                     String validationStatus,
                                     String includeJobsTotal) throws JSONException, ValidatorServiceException {
-
-        LOGGER.debug("Getting jobs of user : " + user);
-        LOGGER.debug(user + "/" + jobType + "/" + offset + "/" + dateFrom + "/" + dateTo + "/" + validationStatus + "/" + includeJobsTotal);
 
         /////////////////////////////////////////////////////////////////////////////////////////
         // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
@@ -154,7 +151,7 @@ public class MonitorServiceImpl implements MonitorService {
     public int getJobsOfUserPerValidationStatus(String user,
                                                 String jobType,
                                                 String validationStatus) throws JSONException {
-        LOGGER.debug("Getting job with validation status : " + validationStatus);
+        logger.debug("Getting job with validation status : " + validationStatus);
 
         if (jobType.equalsIgnoreCase("cris")) {
             return crisJobs.getJobs(user, validationStatus).size();
@@ -163,7 +160,7 @@ public class MonitorServiceImpl implements MonitorService {
         try {
             return getValidationService().getStoredJobsTotalNumberNew(user, jobType, validationStatus);
         } catch (ValidatorServiceException e) {
-            LOGGER.error(e);
+            logger.error(e.getMessage(), e);
         }
         return 0;
     }
@@ -171,12 +168,12 @@ public class MonitorServiceImpl implements MonitorService {
     @Override
     public StoredJob getJobSummary(String jobId,
                                    String groupBy) throws JSONException {
-        LOGGER.debug("Getting job summary with id : " + jobId);
+        logger.debug("Getting job summary with id : " + jobId);
         StoredJob job = null;
         try {
             job = getValidationService().getStoredJob(Integer.parseInt(jobId), groupBy);
         } catch (ValidatorServiceException e) {
-            LOGGER.error(e);
+            logger.error(e.getMessage(), e);
         }
         /////////////////////////////////////////////////////////////////////////////////////////
         // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //

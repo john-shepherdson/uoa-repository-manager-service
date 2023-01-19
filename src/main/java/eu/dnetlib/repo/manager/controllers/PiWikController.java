@@ -9,7 +9,8 @@ import eu.dnetlib.repo.manager.service.PiWikServiceImpl;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.MediaType;
@@ -33,8 +34,7 @@ import java.util.List;
 @Api(description = "Piwik API",  tags = {"piwik"})
 public class PiWikController {
 
-    private static final Logger LOGGER = Logger
-            .getLogger(PiWikController.class);
+    private static final Logger logger = LoggerFactory.getLogger(PiWikController.class);
 
     @Autowired
     private PiWikServiceImpl piWikService;
@@ -76,6 +76,7 @@ public class PiWikController {
         results.setResults(returning);
         return results;
     }
+
     @ApiImplicitParams({
             @ApiImplicitParam(name = "from", dataType = "number", paramType = "query"),
             @ApiImplicitParam(name = "quantity", dataType = "number", paramType = "query"),
@@ -103,25 +104,22 @@ public class PiWikController {
             sb.append(" Repository ID , Repository name, Country, Site ID, Authentication token, Creation date, Requestor full name, Requestor email, Validated, Validation date, Comment \n");
 
             for(PiwikInfo piwikInfo : returning){
-                sb.append(
-                        (piwikInfo.getRepositoryId() == null ? "," : piwikInfo.getRepositoryId()+ ",")+
-                                (piwikInfo.getRepositoryName() == null ? "," : piwikInfo.getRepositoryName()+ ",")+
-                                (piwikInfo.getCountry() == null ? "," : piwikInfo.getCountry()+ ",")+
-                                (piwikInfo.getSiteId() == null ? "," : piwikInfo.getSiteId()+ ",") +
-                                (piwikInfo.getAuthenticationToken() == null ? "," : piwikInfo.getAuthenticationToken()+ ",")+
-                                (piwikInfo.getCreationDate() == null ? "," : piwikInfo.getCreationDate().toString()+ ",") +
-                                (piwikInfo.getRequestorName() == null ? "," : piwikInfo.getRequestorName()+ ",") +
-                                (piwikInfo.getRequestorEmail() == null ? "," : piwikInfo.getRequestorEmail()+ ",")+
-                                piwikInfo.isValidated() + "," +
-                                (piwikInfo.getValidationDate() == null ? "," : piwikInfo.getValidationDate().toString()+ ",") +
-                                (piwikInfo.getComment() == null ? "\n" : piwikInfo.getComment()+ "\n")
-
-                );
+                sb.append(piwikInfo.getRepositoryId() == null ? "," : piwikInfo.getRepositoryId() + ",")
+                        .append(piwikInfo.getRepositoryName() == null ? "," : piwikInfo.getRepositoryName() + ",")
+                        .append(piwikInfo.getCountry() == null ? "," : piwikInfo.getCountry() + ",")
+                        .append(piwikInfo.getSiteId() == null ? "," : piwikInfo.getSiteId() + ",")
+                        .append(piwikInfo.getAuthenticationToken() == null ? "," : piwikInfo.getAuthenticationToken() + ",")
+                        .append(piwikInfo.getCreationDate() == null ? "," : piwikInfo.getCreationDate().toString() + ",")
+                        .append(piwikInfo.getRequestorName() == null ? "," : piwikInfo.getRequestorName() + ",")
+                        .append(piwikInfo.getRequestorEmail() == null ? "," : piwikInfo.getRequestorEmail() + ",")
+                        .append(piwikInfo.isValidated()).append(",")
+                        .append(piwikInfo.getValidationDate() == null ? "," : piwikInfo.getValidationDate().toString() + ",")
+                        .append(piwikInfo.getComment() == null ? "\n" : piwikInfo.getComment() + "\n");
             }
             writer.write(sb.toString());
 
         } catch (FileNotFoundException e) {
-            LOGGER.error(e.getMessage());
+            logger.error(e.getMessage());
         }
 
 
@@ -140,7 +138,6 @@ public class PiWikController {
         String headerValue = String.format("attachment; filename=\"csv-%s.csv\"",
                 strDate);
         response.setHeader(headerKey, headerValue);
-
 
         return new FileSystemResource(p.toFile());
 

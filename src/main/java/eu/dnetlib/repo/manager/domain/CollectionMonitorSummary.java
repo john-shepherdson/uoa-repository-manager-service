@@ -1,32 +1,34 @@
 package eu.dnetlib.repo.manager.domain;
 
+import eu.dnetlib.enabling.datasources.common.AggregationInfo;
+
 import java.util.List;
 
 public class CollectionMonitorSummary {
-    private List<AggregationDetails> aggregationDetails;
+    private List<AggregationInfo> aggregationInfo;
 
-    private AggregationDetails lastIndexedVersion;
+    private AggregationInfo lastIndexedVersion;
 
     public CollectionMonitorSummary(){}
 
-    public CollectionMonitorSummary(List<AggregationDetails> aggregationDetails, AggregationDetails lastIndexedVersion) {
-        this.aggregationDetails = aggregationDetails;
+    public CollectionMonitorSummary(List<AggregationInfo> aggregationInfo, AggregationInfo lastIndexedVersion) {
+        this.aggregationInfo = aggregationInfo;
         this.lastIndexedVersion = lastIndexedVersion;
     }
 
-    public List<AggregationDetails> getAggregationDetails() {
-        return aggregationDetails;
+    public List<AggregationInfo> getAggregationInfo() {
+        return aggregationInfo;
     }
 
-    public void setAggregationDetails(List<AggregationDetails> aggregationDetails) {
-        this.aggregationDetails = aggregationDetails;
+    public void setAggregationInfo(List<AggregationInfo> aggregationInfo) {
+        this.aggregationInfo = aggregationInfo;
     }
 
-    public AggregationDetails getLastIndexedVersion() {
+    public AggregationInfo getLastIndexedVersion() {
         return lastIndexedVersion;
     }
 
-    public void setLastIndexedVersion(AggregationDetails lastIndexedVersion) {
+    public void setLastIndexedVersion(AggregationInfo lastIndexedVersion) {
         this.lastIndexedVersion = lastIndexedVersion;
     }
 }

@@ -11,7 +11,8 @@ import io.micrometer.core.instrument.binder.system.UptimeMetrics;
 import io.micrometer.prometheus.PrometheusConfig;
 import io.micrometer.prometheus.PrometheusMeterRegistry;
 import io.prometheus.client.exporter.common.TextFormat;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,7 +25,7 @@ import java.io.File;
 @RestController
 @RequestMapping("/actuator/prometheus")
 public class PrometheusController { // TODO: remove this with migration to Spring Boot 2
-    private static final Logger LOGGER = Logger.getLogger(PrometheusController.class);
+    private static final Logger logger = LoggerFactory.getLogger(PrometheusController.class);
 
     private final PiWikService piWikService;
     private final RepositoryService repositoryService;
@@ -52,7 +53,7 @@ public class PrometheusController { // TODO: remove this with migration to Sprin
         try (JvmGcMetrics jvmGcMetrics = new JvmGcMetrics() ) {
             jvmGcMetrics.bindTo(registry);
         } catch (Exception e) {
-            LOGGER.error("", e);
+            logger.error("", e);
         }
         new JvmMemoryMetrics().bindTo(registry);
         new DiskSpaceMetrics(new File("/")).bindTo(registry);

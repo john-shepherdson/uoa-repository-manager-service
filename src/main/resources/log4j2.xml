@@ -6,11 +6,11 @@
         </Console>
     </Appenders>
     <Loggers>
+        <Root level="info">
+            <AppenderRef ref="LogToConsole"/>
+        </Root>
         <Logger name="org.springframework.boot" level="error" additivity="false">
             <AppenderRef ref="LogToConsole"/>
         </Logger>
-        <Root level="error">
-            <AppenderRef ref="LogToConsole"/>
-        </Root>
     </Loggers>
 </Configuration>

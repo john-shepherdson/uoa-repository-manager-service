@@ -1,16 +1,14 @@
 package eu.dnetlib.repo.manager.config;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.session.data.redis.config.annotation.web.http.EnableRedisHttpSession;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.session.web.http.DefaultCookieSerializer;
-import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.PostConstruct;
 
@@ -18,7 +16,7 @@ import javax.annotation.PostConstruct;
 @EnableRedisHttpSession
 public class RedisConfiguration {
 
-    private static Logger LOGGER = Logger.getLogger(RedisConfiguration.class);
+    private static final Logger logger = LoggerFactory.getLogger(RedisConfiguration.class);
 
     @Value("${services.provide.redis.host}")
     private String host;
@@ -34,12 +32,12 @@ public class RedisConfiguration {
 
     @PostConstruct
     private void init() {
-        LOGGER.info(String.format("Redis : %s Port : %s Password : %s", host, port, password));
+        logger.info(String.format("Redis : %s Port : %s Password : %s", host, port, password));
     }
 
     @Bean
     public JedisConnectionFactory connectionFactory() {
-        LOGGER.info(String.format("Redis : %s Port : %s Password : %s", host, port, password));
+        logger.info(String.format("Redis : %s Port : %s Password : %s", host, port, password));
         JedisConnectionFactory jedisConnectionFactory = new JedisConnectionFactory();
         jedisConnectionFactory.setHostName(host);
         jedisConnectionFactory.setPort(Integer.parseInt(port));
@@ -54,18 +52,8 @@ public class RedisConfiguration {
         serializer.setCookieName("openAIRESession");
         serializer.setCookiePath("/");
         serializer.setDomainName(domain);
-        LOGGER.info("Serializer : " + serializer);
+        logger.info("Cookie Serializer : {}", serializer);
         return serializer;
     }
-
-    @Bean
-    public RestTemplate restTemplate() {
-        RestTemplate restTemplate = new RestTemplate();
-        restTemplate.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
-        HttpHeaders httpHeaders = new HttpHeaders();
-        httpHeaders.set("Content-Type", "application/json");
-        return restTemplate;
-    }
-
 
 }

@@ -4,19 +4,20 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.apache.commons.codec.binary.Base64;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 @Component
 public class HttpUtils {
 
-    private static final Logger logger = Logger.getLogger(HttpUtils.class);
+    private static final Logger logger = LoggerFactory.getLogger(HttpUtils.class);
 
     @Value("${services.provide.aai.registry.url}")
     private String registryUrl;
@@ -78,20 +79,24 @@ public class HttpUtils {
     private HttpHeaders createHeaders(String username, String password) {
         return new HttpHeaders() {{
             String auth = username + ":" + password;
-            byte[] encodedAuth = Base64.encodeBase64(
-                    auth.getBytes(Charset.forName("US-ASCII")));
+            byte[] encodedAuth = Base64.encodeBase64(auth.getBytes(StandardCharsets.US_ASCII));
             String authHeader = "Basic " + new String(encodedAuth);
             set("Authorization", authHeader);
         }};
     }
 
     private JsonElement getResponseEntityAsJsonElement(ResponseEntity<String> responseEntity) {
-        if (responseEntity != null && responseEntity.getBody() != null) {
-            logger.debug(responseEntity.getBody());
+
+        if ( responseEntity == null )
+            return null;
+
+        String responseBody = responseEntity.getBody();
+        if ( responseBody != null ) {
+            logger.debug(responseBody);
             try {
-                return new JsonParser().parse(responseEntity.getBody());
+                return new JsonParser().parse(responseBody);
             } catch (Exception e) {
-                logger.warn("Could not parse response body", e);
+                logger.warn("Could not parse response body", e);    // Will return null.
             }
         }
         return null;

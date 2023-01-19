@@ -1,7 +1,5 @@
 package eu.dnetlib.repo.manager.service;
 
-import eu.dnetlib.repo.manager.domain.Repository;
-import eu.dnetlib.repo.manager.domain.RepositoryInterface;
 import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
@@ -44,12 +42,6 @@ public interface RepositoryService {
 
     Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException;
 
-    List<AggregationDetails> getRepositoryAggregations(String id) throws JSONException;
-
-    List<AggregationDetails> getRepositoryAggregations(String id, int from, int size) throws JSONException;
-
-    Map<String, List<AggregationDetails>> getRepositoryAggregationsByYear(String id) throws JSONException;
-
     List<Repository> getRepositoriesByName(String name,
                                            String page,
                                            String size) throws JSONException;
@@ -68,7 +60,9 @@ public interface RepositoryService {
 
     RepositoryInterface addRepositoryInterface(String datatype,
                                                String repoId,
-                                               String comment, RepositoryInterface repositoryInterface) throws Exception;
+                                               String comment,
+                                               RepositoryInterface repositoryInterface,
+                                               String desiredCompatibilityLevel) throws Exception;
 
     List<String> getDnetCountries();
 
@@ -92,6 +86,7 @@ public interface RepositoryService {
 
     Map<String, String> getListLatestUpdate(String mode) throws JSONException;
 
-    RepositoryInterface updateRepositoryInterface(String repoId, String comment, RepositoryInterface repositoryInterface) throws Exception;
+    RepositoryInterface updateRepositoryInterface(String repoId, String comment, RepositoryInterface repositoryInterface, String desiredCompatibilityLevel) throws Exception;
 
+    void updateInterfaceCompliance(String repositoryId, String repositoryInterfaceId, String compliance);
 }

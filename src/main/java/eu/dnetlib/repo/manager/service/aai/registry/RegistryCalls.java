@@ -3,17 +3,21 @@ package eu.dnetlib.repo.manager.service.aai.registry;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.nimbusds.jose.util.StandardCharset;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.service.aai.registry.utils.RegistryUtils;
 import eu.dnetlib.repo.manager.utils.HttpUtils;
-import org.apache.log4j.Logger;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import javax.validation.constraints.NotNull;
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,7 +27,7 @@ import java.util.Map;
 @Service
 public class RegistryCalls implements AaiRegistryService {
 
-    private static final Logger logger = Logger.getLogger(RegistryCalls.class);
+    private static final Logger logger = LoggerFactory.getLogger(RegistryCalls.class);
 
     private final String coid;
     public final HttpUtils httpUtils;
@@ -98,11 +102,7 @@ public class RegistryCalls implements AaiRegistryService {
         try {
             OIDCAuthenticationToken authentication = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
             String sub = authentication.getUserInfo().getSub();
-            Map<String, String> params = new HashMap<>();
-            params.put("coid", coid);
-            params.put("search.identifier", sub);
-            JsonElement response = httpUtils.get("co_people.json", params);
-            return (response != null) ? response.getAsJsonObject().get("CoPeople").getAsJsonArray().get(0).getAsJsonObject().get("Id").getAsInt() : null;
+            return getCoPersonIdByIdentifier(sub);
         } catch (Exception e) {
             logger.error("Get User info: An error occurred ", e);
             return null;
@@ -122,7 +122,12 @@ public class RegistryCalls implements AaiRegistryService {
         Map<String, String> params = new HashMap<>();
         params.put("coid", coid);
         if (name != null) {
-            params.put("name", URLEncoder.encode(name).toLowerCase());
+            try {
+                params.put("name", URLEncoder.encode(name, StandardCharset.UTF_8.name()).toLowerCase());
+            } catch (UnsupportedEncodingException uee) {
+                logger.error(uee.getMessage());
+                return new JsonArray();
+            }
         }
         JsonElement response = httpUtils.get("cous.json", params);
         return (response != null) ? response.getAsJsonObject().get("Cous").getAsJsonArray() : new JsonArray();
@@ -165,15 +170,18 @@ public class RegistryCalls implements AaiRegistryService {
     @Override
     public JsonArray getRolesWithStatus(Integer coPersonId, RoleStatus status) {
         JsonArray roles = getRoles(coPersonId);
-        if (status == null) {
-            return roles;
+        if (roles == null) {
+            roles = new JsonArray();
         }
         JsonArray activeRoles = new JsonArray();
-        for (JsonElement role : roles) {
-            if (role.getAsJsonObject().get("Status").getAsString().equalsIgnoreCase(status.toString())) {
-                activeRoles.add(role);
+        if (status != null) {
+            for (JsonElement role : roles) {
+                if (role.getAsJsonObject().get("Status").getAsString().equalsIgnoreCase(status.toString())) {
+                    activeRoles.add(role);
+                }
             }
         }
+        assert activeRoles != null;
         return activeRoles;
     }
 
@@ -296,8 +304,11 @@ public class RegistryCalls implements AaiRegistryService {
         JsonArray infos = getUserEmailByCouId(couId, false);
 
         infos.forEach(info -> {
+            JsonObject jsonInfo = info.getAsJsonObject();
+
             User user = new User();
-            user.setEmail(info.getAsJsonObject().get("email").getAsString());
+            user.setEmail(jsonInfo.get("email").getAsString());
+            // TODO: should add firstname and lastname and sub of user
 
             users.add(user);
         });
@@ -315,9 +326,10 @@ public class RegistryCalls implements AaiRegistryService {
         JsonArray infos = (response != null) ? response.getAsJsonObject().get("Names").getAsJsonArray() : new JsonArray();
         JsonArray names = new JsonArray();
         infos.forEach(info -> {
+            JsonObject jsonInfo = info.getAsJsonObject();
             JsonObject user = new JsonObject();
-            user.addProperty("name", info.getAsJsonObject().get("Given").getAsString() + " " + info.getAsJsonObject().get("Family").getAsString());
-            user.addProperty("memberSince", info.getAsJsonObject().get("Created").getAsString());
+            user.addProperty("name", jsonInfo.get("Given").getAsString() + " " + jsonInfo.get("Family").getAsString());
+            user.addProperty("memberSince", jsonInfo.get("Created").getAsString());
             names.add(user);
         });
         return names;
@@ -334,9 +346,10 @@ public class RegistryCalls implements AaiRegistryService {
         JsonArray infos = (response != null) ? response.getAsJsonObject().get("Identifiers").getAsJsonArray() : new JsonArray();
         JsonArray emails = new JsonArray();
         infos.forEach(info -> {
+            JsonObject jsonInfo = info.getAsJsonObject();
             JsonObject user = new JsonObject();
-            user.addProperty("id", info.getAsJsonObject().get("Identifier").getAsString());
-            user.addProperty("memberSince", info.getAsJsonObject().get("Created").getAsString());
+            user.addProperty("id", jsonInfo.get("Identifier").getAsString());
+            user.addProperty("memberSince", jsonInfo.get("Created").getAsString());
             emails.add(user);
         });
         return emails;
@@ -379,7 +392,11 @@ public class RegistryCalls implements AaiRegistryService {
         params.put("copersonid", coPersonId.toString());
         JsonElement response = httpUtils.get("names.json", params);
         JsonObject info = (response != null) ? response.getAsJsonObject().get("Names").getAsJsonArray().get(0).getAsJsonObject() : null;
-        return (info != null) ? info.getAsJsonObject().get("Given").getAsString() + " " + info.getAsJsonObject().get("Family").getAsString() : null;
+        if ( info != null ) {
+            JsonObject jsonInfo = info.getAsJsonObject();
+            return jsonInfo.get("Given").getAsString() + " " + jsonInfo.get("Family").getAsString();
+        } else
+            return null;
     }
 
     @Override
@@ -426,8 +443,9 @@ public class RegistryCalls implements AaiRegistryService {
         int total = couIds.size();
         for (JsonElement cou : cous) {
             if (count < total) {
-                if (idNameMap.containsKey(cou.getAsJsonObject().get("Id").getAsInt())) {
-                    idNameMap.put(cou.getAsJsonObject().get("Id").getAsInt(), cou.getAsJsonObject().get("Name").getAsString());
+                JsonObject jsonCou = cou.getAsJsonObject();
+                if (idNameMap.containsKey(jsonCou.get("Id").getAsInt())) {
+                    idNameMap.put(jsonCou.get("Id").getAsInt(), jsonCou.get("Name").getAsString());
                     count++;
                 }
             } else {

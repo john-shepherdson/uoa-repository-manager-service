@@ -1,19 +1,21 @@
 package eu.dnetlib.repo.manager.service;
 
 import eu.dnetlib.api.functionality.ValidatorServiceException;
-import eu.dnetlib.repo.manager.domain.RepositoryInterface;
-import eu.dnetlib.domain.functionality.validator.*;
-import eu.dnetlib.repo.manager.domain.Constants;
-import eu.dnetlib.repo.manager.domain.InterfaceInformation;
+import eu.dnetlib.domain.functionality.validator.JobForValidation;
+import eu.dnetlib.domain.functionality.validator.Rule;
+import eu.dnetlib.domain.functionality.validator.RuleSet;
+import eu.dnetlib.domain.functionality.validator.StoredJob;
+import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.exception.ValidationServiceException;
 import eu.dnetlib.repo.manager.utils.CrisValidatorUtils;
 import eu.dnetlib.repo.manager.utils.OaiTools;
 import gr.uoa.di.driver.util.ServiceLocator;
-import org.apache.log4j.Logger;
 import org.eurocris.openaire.cris.validator.model.Job;
 import org.eurocris.openaire.cris.validator.service.JobExecutor;
 import org.eurocris.openaire.cris.validator.service.MapJobDao;
 import org.json.JSONException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +27,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 
@@ -52,10 +55,9 @@ public class ValidatorServiceImpl implements ValidatorService {
         this.validatorServiceLocator = validatorServiceLocator;
     }
 
-    private Map<String, List<RuleSet>> rulesetMap = new ConcurrentHashMap<String, List<RuleSet>>();
+    private final Map<String, List<RuleSet>> rulesetMap = new ConcurrentHashMap<String, List<RuleSet>>();
 
-    private static final Logger LOGGER = Logger
-            .getLogger(ValidatorServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(ValidatorServiceImpl.class);
 
     @Autowired
     private EmailUtils emailUtils;
@@ -66,20 +68,30 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Autowired
     private MapJobDao crisJobs;
 
+    @Autowired
+    InterfaceComplianceService interfaceComplianceService;
+
+
+    public static final Pattern OPENAIRE_DATA_REGEX = Pattern.compile("^openaire[1-9].0_data$");
+    public static final Pattern OPENAIRE_OR_DRIVER_REGEX = Pattern.compile("^(?:openaire[1-9].0|driver)$");
+    public static final Pattern OPENAIRE_CRIS_REGEX = Pattern.compile("^openaire[1-9].0_cris$");
+    public static final Pattern FAIR_REGEX = Pattern.compile(".*fair$");
+
     @PostConstruct
     private void loadRules(){
-        LOGGER.debug("PostConstruct method! Load rules!");
+        logger.debug("PostConstruct method! Load rules!");
         try {
             for (RuleSet ruleSet : getValidationService().getRuleSets()) {
                 if (ruleSet.getVisibility() != null && ruleSet.getVisibility().contains("development")) {
                     String key = "";
-                    if (ruleSet.getGuidelinesAcronym().matches("^openaire[1-9].0_data$"))
+                    String guidelinesAcronym = ruleSet.getGuidelinesAcronym();
+                    if ( OPENAIRE_DATA_REGEX.matcher(guidelinesAcronym).matches() )
                         key = Constants.VALIDATION_MODE_DATA;
-                    else if (ruleSet.getGuidelinesAcronym().matches("^openaire[1-9].0$") || ruleSet.getGuidelinesAcronym().equals("driver"))
+                    else if ( OPENAIRE_OR_DRIVER_REGEX.matcher(guidelinesAcronym).matches() )
                         key = Constants.VALIDATION_MODE_LITERATURE;
-                    else if (ruleSet.getGuidelinesAcronym().matches("^openaire[1-9].0_cris$"))
+                    else if ( OPENAIRE_CRIS_REGEX.matcher(guidelinesAcronym).matches() )
                         key = Constants.VALIDATION_MODE_CRIS;
-                    else if (ruleSet.getGuidelinesAcronym().matches(".*fair$"))
+                    else if ( FAIR_REGEX.matcher(guidelinesAcronym).matches() )
                         key = Constants.VALIDATION_MODE_FAIR;
 
                     if (rulesetMap.containsKey(key))
@@ -121,7 +133,7 @@ public class ValidatorServiceImpl implements ValidatorService {
             /////////////////////////////////////////////////////////////////////////////////////////
             /////////////////////////////////////////////////////////////////////////////////////////
         } catch (ValidatorServiceException e) {
-            LOGGER.error(e);
+            logger.error(e.getMessage(), e);
         }
 
     }
@@ -129,19 +141,15 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     @PreAuthorize("hasAuthority('REGISTERED_USER')")
     public JobForValidation submitJobForValidation(JobForValidation jobForValidation) throws ValidatorServiceException {
-        LOGGER.debug("Submit job for validation with id : " + jobForValidation.getDatasourceId());
+        logger.debug("Submit job for validation with id : {}", jobForValidation.getDatasourceId());
         try {
-            try {
-                emailUtils.sendSubmitJobForValidationEmail(SecurityContextHolder.getContext().getAuthentication(), jobForValidation);
-            } catch (Exception e) {
-                LOGGER.error("Error sending email ", e);
-            }
+            emailUtils.sendSubmitJobForValidationEmail(SecurityContextHolder.getContext().getAuthentication(), jobForValidation);
             /////////////////////////////////////////////////////////////////////////////////////////
             // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
             /////////////////////////////////////////////////////////////////////////////////////////
             if (jobForValidation.getSelectedContentRules()!=null && jobForValidation.getSelectedContentRules().size() == 1 &&
                     jobForValidation.getSelectedContentRules().contains(-1000)
-                    || jobForValidation.getDesiredCompatibilityLevel().matches("openaire-cris_1.1")) {
+                    || jobForValidation.getDesiredCompatibilityLevel().equals("openaire-cris_1.1")) {
                 crisValidatorExecutor.submit(jobForValidation.getBaseUrl(), jobForValidation.getUserEmail());
             } else {
                 this.getValidationService().submitValidationJob(jobForValidation);
@@ -151,7 +159,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 //            this.getValidationService().submitValidationJob(jobForValidation);
         } catch (Exception e) { // FIXME: replaced exception with log
 //            throw new ValidatorServiceException(e);
-            LOGGER.error(e);
+            logger.error(e.getMessage(), e);
         }
 
         return jobForValidation;
@@ -160,7 +168,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     public ResponseEntity<Object> reSubmitJobForValidation(String email,
                                                            String jobId) throws JSONException, ValidatorServiceException {
-        LOGGER.debug("Resubmit validation job with id : " + jobId);
+        logger.debug("Resubmit validation job with id : {}", jobId);
         StoredJob job = monitorApi.getJobSummary(jobId, "all");
         Set<Integer> contentRules = new HashSet<Integer>();
         Set<Integer> usageRules = new HashSet<Integer>();
@@ -195,20 +203,20 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     public List<RuleSet> getRuleSets(String mode) {
-        LOGGER.info("Getting rulesets for mode: " + mode);
+        logger.info("Getting ruleSets for mode: {}", mode);
         return rulesetMap.get(mode);
     }
 
     @Override
     public List<String> getSetsOfRepository(String url) {
-        LOGGER.debug("Getting sets of repository with url : " + url);
+        logger.debug("Getting sets of repository with url : {}", url);
 
         List<String> sets = null;
 
         try {
             sets = OaiTools.getSetsOfRepo(url);
         } catch (Exception e) {
-            LOGGER.error("Exception on getSetsOfRepository" , e);
+            logger.error("Exception on getSetsOfRepository", e);
         }
 
         return sets;
@@ -216,18 +224,18 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     public boolean identifyRepo(String url) {
-        LOGGER.debug("Identify repository with url : " + url);
+        logger.debug("Identify repository with url : {}", url);
         try {
             return OaiTools.identifyRepository(url);
         } catch (Exception e) {
-            LOGGER.error("Error while identifying repository with url: " + url, e);
+            logger.error("Error while identifying repository with url: " + url, e);
             return false;
         }
     }
 
     @Override
     public RuleSet getRuleSet(String acronym) {
-        LOGGER.debug("Getting ruleset with acronym : " + acronym);
+        logger.debug("Getting ruleset with acronym : {}", acronym);
         RuleSet ruleSet = null;
         try {
             for (List<RuleSet> ruleSets : this.rulesetMap.values()) {
@@ -239,7 +247,7 @@ public class ValidatorServiceImpl implements ValidatorService {
             }
             return ruleSet;
         } catch (Exception e) {
-            LOGGER.error("Error getting ruleset", e);
+            logger.error("Error getting ruleset", e);
             return null;
         }
     }
@@ -278,7 +286,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     public InterfaceInformation getInterfaceInformation(String baseUrl) throws ValidationServiceException {
         try {
-            LOGGER.debug("Getting interface information with url: " + baseUrl);
+            logger.debug("Getting interface information with url: {}", baseUrl);
             InterfaceInformation interfaceInformation = new InterfaceInformation();
             interfaceInformation.setIdentified(this.identifyRepo(baseUrl));
             if (interfaceInformation.isIdentified())
@@ -286,7 +294,7 @@ public class ValidatorServiceImpl implements ValidatorService {
 
             return interfaceInformation;
         } catch (Exception e) {
-            LOGGER.error("Error getting interface information with url: " + baseUrl, e);
+            logger.error("Error getting interface information with url: " + baseUrl, e);
             throw new ValidationServiceException("login.generalError", ValidationServiceException.ErrorCode.GENERAL_ERROR);
         }
     }
@@ -298,6 +306,21 @@ public class ValidatorServiceImpl implements ValidatorService {
                         .stream()
                         .map(RepositoryInterface::getBaseurl)
                         .collect(Collectors.toList()), limit);
+    }
+
+    @Override
+    public void onComplete(String repoId, String interfaceId, String jobId, String issuerEmail, boolean isUpdate, boolean isSuccess, int scoreUsage, int scoreContent) throws Exception {
+        emailUtils.sendUponJobCompletion(repoId,interfaceId,scoreUsage,scoreContent,isSuccess,isUpdate,issuerEmail, jobId);
+        InterfaceComplianceRequestId requestId = InterfaceComplianceRequestId.of(repoId, interfaceId);
+        Optional<InterfaceComplianceRequest> request = interfaceComplianceService.getById(requestId);
+        if (request.isPresent()) {
+            logger.info("Changing compatibility level. Request: {}", request);
+
+            if (scoreContent > 50) {
+                repositoryService.updateInterfaceCompliance(repoId, interfaceId, request.get().getDesiredCompatibilityLevel());
+            }
+            interfaceComplianceService.delete(requestId);
+        }
     }
 
 }

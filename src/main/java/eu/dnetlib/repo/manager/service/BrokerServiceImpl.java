@@ -2,13 +2,15 @@ package eu.dnetlib.repo.manager.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import eu.dnetlib.repo.manager.exception.BrokerException;
 import eu.dnetlib.repo.manager.domain.RepositorySnippet;
 import eu.dnetlib.repo.manager.domain.Term;
 import eu.dnetlib.repo.manager.domain.Tuple;
 import eu.dnetlib.repo.manager.domain.broker.*;
+import eu.dnetlib.repo.manager.exception.BrokerException;
 import org.apache.commons.lang.NotImplementedException;
 import org.json.JSONException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -26,7 +28,10 @@ import javax.annotation.PostConstruct;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service("brokerService")
 public class BrokerServiceImpl implements BrokerService {
@@ -40,15 +45,14 @@ public class BrokerServiceImpl implements BrokerService {
     @Value("${services.provide.topic_types.url}")
     private String topicsURL;
 
-    private static final org.apache.log4j.Logger LOGGER = org.apache.log4j.Logger
-            .getLogger(BrokerServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(BrokerServiceImpl.class);
 
     @Autowired
     RestTemplate restTemplate;
 
     private HttpHeaders httpHeaders;
 
-    private HashMap<String, Term> topics = new HashMap<String, Term>();
+    private HashMap<String, Term> topics = new HashMap<>();
 
     @PostConstruct
     private void initDnetTopicsMap() {
@@ -56,14 +60,14 @@ public class BrokerServiceImpl implements BrokerService {
         httpHeaders = new HttpHeaders();
         httpHeaders.set("Content-Type", "application/json");
 
-        LOGGER.debug("Init dnet topics!");
+        logger.debug("Init dnet topics!");
         try (InputStream is = new URL(topicsURL).openStream()) {
             ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(is);
             for (JsonNode term : root.path("terms"))
                 topics.put(term.path("code").textValue(), parseTerm(term));
         } catch (IOException e) {
-            LOGGER.error("Exception on initDnetTopicsMap", e);
+            logger.error("Exception on initDnetTopicsMap", e);
         }
     }
 
@@ -89,7 +93,7 @@ public class BrokerServiceImpl implements BrokerService {
 //                ret.setDatasourcesOfOthers(getDatasourcesOfUserType(getRepositoriesOfUser(user)));
 //            }
         } catch (Exception e) {
-            LOGGER.error("Exception on getDatasourcesOfUser", e);
+            logger.error("Exception on getDatasourcesOfUser", e);
         }
         long end = System.currentTimeMillis();
         System.out.println("Getting datasources of user in " + (end - start) + "ms");
@@ -121,7 +125,7 @@ public class BrokerServiceImpl implements BrokerService {
     @Override
     public EventsPage advancedShowEvents(String page,
                                          String size,
-                                         AdvQueryObject advQueryObject) throws BrokerException, JSONException, IOException {
+                                         AdvQueryObject advQueryObject) throws BrokerException {
 
         final String service = "/events/{page}/{pageSize}";
 
@@ -156,7 +160,7 @@ public class BrokerServiceImpl implements BrokerService {
         for (RepositorySnippet repo : repositories) {
             BrowseEntry temp = new BrowseEntry();
             temp.setValue(repo.getOfficialname());
-            temp.setSize(new Long(0));
+            temp.setSize(0L);
             for (BrowseEntry e : getTopicsForDatasource(repo.getOfficialname())) {
                 temp.setSize(temp.getSize() + e.getSize());
             }
@@ -165,12 +169,7 @@ public class BrokerServiceImpl implements BrokerService {
         }
 
         // sort the collection by the second field of the tuple which is size
-        Collections.sort(entries, new Comparator<Tuple<BrowseEntry, String>>() {
-            @Override
-            public int compare(Tuple<BrowseEntry, String> e1, Tuple<BrowseEntry, String> e2) {
-                return (int) (e2.getFirst().getSize().longValue() - e1.getFirst().getSize().longValue());
-            }
-        });
+        entries.sort((e1, e2) -> (int) (e2.getFirst().getSize() - e1.getFirst().getSize()));
         long stop = System.currentTimeMillis();
         System.out.println("getDatasourcesOfUserType returned in " + (stop - start) + "ms ");
 
@@ -213,7 +212,7 @@ public class BrokerServiceImpl implements BrokerService {
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service)
                 .queryParam("email", userEmail);
 
-        LOGGER.debug(builder.build().encode().toUri());
+        logger.debug("{}", builder.build().encode().toUri());
         ResponseEntity<Map<String, List<SimpleSubscriptionDesc>>> resp;
         try {
             resp = restTemplate.exchange(

@@ -4,29 +4,29 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.dnetlib.repo.manager.domain.*;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 @Component
 public class Converter {
 
-    private static final Logger LOGGER = Logger.getLogger(Converter.class);
+    private static final Logger logger = LoggerFactory.getLogger(Converter.class);
 
     private final ObjectMapper objectMapper;
 
     public Converter() {
-        objectMapper = new ObjectMapper();
+        objectMapper = new ObjectMapper()/*.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)*/;
     }
     public Repository toRepository(Object repositoryObject) {
 
@@ -51,16 +51,7 @@ public class Converter {
         return resultSet;
     }
 
-    public List<RepositoryInterface> toRepositoryInterfaceList(JSONObject json) throws JSONException {
-
-        List<RepositoryInterface> resultSet = new ArrayList<>();
-        JSONArray rs = json.getJSONArray("api");
-        for (int i = 0; i < rs.length(); i++)
-            resultSet.add(toRepositoryInterface(rs.getJSONObject(i)));
-        return resultSet;
-    }
-
-    public List<RepositoryInterface> toRepositoryInterfaceList(List<ApiDetails> apiDetailsList) throws JSONException {
+    public List<RepositoryInterface> toRepositoryInterfaceList(List<ApiDetails> apiDetailsList) {
 
         List<RepositoryInterface> resultSet = new ArrayList<>();
 
@@ -85,27 +76,16 @@ public class Converter {
         String line;
         List<String> list = new ArrayList<>();
         try {
-            //InputStream in = Converter.class.getResourceAsStream("resources/eu/dnetlib/repo/manager/service/utils/"+filename);
-            InputStream in = Converter.class.getClass().getResourceAsStream("/eu/**/" + filename);
-            BufferedReader br = new BufferedReader(new InputStreamReader(in));
+            InputStream in = Converter.class.getResourceAsStream("/eu/**/" + filename);
+            BufferedReader br = new BufferedReader(new InputStreamReader(in));  // It may throw an NPE.
             while ((line = br.readLine()) != null) {
                 list.add(line.trim());
             }
             br.close();
-        } catch (IOException e) {
-            LOGGER.debug("Error opening file!");
-            LOGGER.error(e);
+        } catch (Exception e) {
+            logger.error("Error opening file!", e);
         }
-        return list;
-    }
-
-    public List<AggregationDetails> toAggregationHistory(JSONArray aggregationInfo) throws JSONException {
-        List<AggregationDetails> aggregationDetailsList = new ArrayList<>();
-
-        for (int i = 0; i < aggregationInfo.length(); i++)
-            aggregationDetailsList.add(toAggregationDetails(aggregationInfo.getJSONObject(i)));
-
-        return aggregationDetailsList;
+        return list;    // It may be empty.
     }
 
     public List<Timezone> toTimezones(List<String> timezones) {
@@ -128,29 +108,6 @@ public class Converter {
         return value.equals("null") ? null : Boolean.valueOf(value);
     }
 
-    private Date toDate(String date) {
-
-        if (Objects.equals(date, "null"))
-            return null;
-
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        try {
-            return formatter.parse(date);
-        } catch (ParseException e) {
-            LOGGER.error(e);
-        }
-        return null;
-    }
-
-    public String toString(Date date) {
-
-        if (Objects.equals(date, null))
-            return null;
-
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-        return formatter.format(date);
-    }
-
     private Double toDouble(String number) {
         if (Objects.equals(number, "null"))
             return 0.0;
@@ -158,20 +115,5 @@ public class Converter {
             return Double.valueOf(number);
     }
 
-    private AggregationDetails toAggregationDetails(JSONObject aggregationObject) throws JSONException {
-
-        AggregationDetails aggregationDetails = new AggregationDetails();
-
-        if (aggregationObject.has("collectionMode"))
-            aggregationDetails.setCollectionMode(aggregationObject.get("collectionMode").toString());
-        if (aggregationObject.has("indexedVersion"))
-            aggregationDetails.setIndexedVersion(Boolean.parseBoolean(aggregationObject.get("indexedVersion").toString()));
-
-        aggregationDetails.setAggregationStage(aggregationObject.get("aggregationStage").toString());
-        aggregationDetails.setDate(toDate(aggregationObject.get("date").toString()));
-        aggregationDetails.setNumberOfRecords(Integer.parseInt(aggregationObject.get("numberOfRecords").toString()));
-
-        return aggregationDetails;
-    }
 }
 

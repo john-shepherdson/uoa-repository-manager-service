@@ -3,7 +3,8 @@ package eu.dnetlib.repo.manager.domain;
 import eu.dnetlib.domain.data.DataCollectionType;
 import eu.dnetlib.domain.data.PiwikInfo;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The domain object for the Repository resource data structure

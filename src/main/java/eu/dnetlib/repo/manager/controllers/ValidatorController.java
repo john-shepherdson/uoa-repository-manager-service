@@ -5,8 +5,8 @@ import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.domain.functionality.validator.RuleSet;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
 import eu.dnetlib.repo.manager.domain.InterfaceInformation;
-import eu.dnetlib.repo.manager.exception.ValidationServiceException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
+import eu.dnetlib.repo.manager.exception.ValidationServiceException;
 import eu.dnetlib.repo.manager.service.EmailUtils;
 import eu.dnetlib.repo.manager.service.ValidatorServiceImpl;
 import io.swagger.annotations.Api;
@@ -112,8 +112,8 @@ public class ValidatorController {
     @RequestMapping(value = "/complete" , method = RequestMethod.POST,  produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public void validationCompleted(
-        @RequestParam(value = "interfaceId") String interfaceId,
         @RequestParam(value = "repoId") String repoId,
+        @RequestParam(value = "interfaceId") String interfaceId,
         @RequestParam(value = "jobId") String jobId,
         @RequestParam(value = "issuerEmail") String issuerEmail,
         @RequestParam(value = "isUpdate") boolean isUpdate,
@@ -121,7 +121,7 @@ public class ValidatorController {
         @RequestParam(value = "scoreUsage") int scoreUsage,
         @RequestParam(value = "scoreContent") int scoreContent) throws Exception {
 
-        emailUtils.sendUponJobCompletion(repoId,interfaceId,scoreUsage,scoreContent,isSuccess,isUpdate,issuerEmail, jobId);
+        validatorService.onComplete(repoId, interfaceId, jobId, issuerEmail, isUpdate, isSuccess, scoreUsage, scoreContent);
     }
 
 

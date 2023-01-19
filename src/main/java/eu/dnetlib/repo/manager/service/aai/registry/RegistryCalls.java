@@ -178,15 +178,18 @@ public class RegistryCalls implements AaiRegistryService {
     @Override
     public JsonArray getRolesWithStatus(Integer coPersonId, RoleStatus status) {
         JsonArray roles = getRoles(coPersonId);
-        if (status == null) {
-            return roles;
+        if (roles == null) {
+            roles = new JsonArray();
         }
         JsonArray activeRoles = new JsonArray();
-        for (JsonElement role : roles) {
-            if (role.getAsJsonObject().get("Status").getAsString().equalsIgnoreCase(status.toString())) {
-                activeRoles.add(role);
+        if (status != null) {
+            for (JsonElement role : roles) {
+                if (role.getAsJsonObject().get("Status").getAsString().equalsIgnoreCase(status.toString())) {
+                    activeRoles.add(role);
+                }
             }
         }
+        assert activeRoles != null;
         return activeRoles;
     }
 

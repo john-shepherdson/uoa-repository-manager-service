@@ -55,7 +55,7 @@ public class ValidatorServiceImpl implements ValidatorService {
         this.validatorServiceLocator = validatorServiceLocator;
     }
 
-    private Map<String, List<RuleSet>> rulesetMap = new ConcurrentHashMap<String, List<RuleSet>>();
+    private final Map<String, List<RuleSet>> rulesetMap = new ConcurrentHashMap<String, List<RuleSet>>();
 
     private static final Logger logger = LoggerFactory.getLogger(ValidatorServiceImpl.class);
 

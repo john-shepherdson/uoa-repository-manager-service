@@ -274,7 +274,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "the compatibility test on " + "[" + repository.getOfficialname() + "]" +
                             " was successful and the datasource type \"" + repository.getEoscDatasourceType() + "\" will be prepared for aggregation in OpenAIRE." +
                             "\n\n" +
-                            "Please note that it usually takes about 3-4 weeks until a data source is indexed and it’s metadata visible on openaire.eu.\n\n" +
+                            "Please note that it usually takes about 3-4 weeks until a data source is indexed and it's metadata visible on openaire.eu.\n\n" +
                             "Registration identifier in OpenAIRE: " + repository.getNamespaceprefix() +
                             "\nOfficial Name:" + repository.getOfficialname() +
                             "\n\nBase URL: " + repositoryInterface.getBaseurl() +
@@ -303,7 +303,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "the compatibility test on " + "[" + repository.getOfficialname() + "]" +
                             " was successful and the datasource type \"" + repository.getEoscDatasourceType() + "\" will be prepared for aggregation in OpenAIRE." +
                             "\n\n" +
-                            "Please note that it usually takes about 3-4 weeks until a data source is indexed and it’s metadata visible on openaire.eu.\n\n" +
+                            "Please note that it usually takes about 3-4 weeks until a data source is indexed and it's metadata visible on openaire.eu.\n\n" +
                             "Registration identifier in OpenAIRE: " + repository.getNamespaceprefix() +
                             "\nOfficial Name:" + repository.getOfficialname() +
                             "\n\nBase URL: " + repositoryInterface.getBaseurl() +

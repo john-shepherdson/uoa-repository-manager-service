@@ -11,19 +11,19 @@ import java.util.Map;
 public interface AaiRegistryService {
 
     /**
-     * 1.1 Get CoPersonId by authenticated user's Email
+     * 1.1 Get CoPersonId List by authenticated user's Email
      *
      * @return
      */
-    Integer getCoPersonIdByEmail();
+    List<Integer> getCoPersonIdsByEmail();
 
     /**
-     * 1.2 Get CoPersonId by Email
+     * 1.2 Get CoPersonId List by Email
      *
      * @param email
      * @return
      */
-    Integer getCoPersonIdByEmail(String email);
+    List<Integer> getCoPersonIdsByEmail(String email);
 
     /**
      * 1.3 Get a list of User Identifiers by Email
@@ -34,12 +34,12 @@ public interface AaiRegistryService {
     List<String> getUserIdentifiersByEmail(String email);
 
     /**
-     * 1.4 Get CoPersonId List by Email
+     * 1.3 Get a list of User Identifiers by Email
      *
-     * @param email
+     * @param coPersonId
      * @return
      */
-    List<Integer> getCoPersonIdsByEmail(String email);
+    List<String> getUserIdentifiersByCoPersonId(Integer coPersonId);
 
     /**
      * 2. Get CoPersonId by AAI identifier
@@ -104,6 +104,14 @@ public interface AaiRegistryService {
      * @return
      */
     JsonArray getRolesWithStatus(Integer coPersonId, RoleStatus status);
+
+    /**
+     * 5.3 Get User non admin active roles
+     *
+     * @param coPersonIds
+     * @return
+     */
+    JsonArray getRolesWithStatus(List<Integer> coPersonIds, RoleStatus status);
 
     /**
      * 6. Get Role id of User base on couId.

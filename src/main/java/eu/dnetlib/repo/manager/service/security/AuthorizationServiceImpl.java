@@ -81,52 +81,45 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 
 
     @Override
-    public boolean addAdmin(String resourceId, String email) throws ResourceNotFoundException {
-        Integer coPersonId = aaiRegistryService.getCoPersonIdByEmail(email);
-        if (coPersonId != null) {
-            String role = roleMappingService.getRoleIdByRepoId(resourceId);
-            Integer couId = aaiRegistryService.getCouId(role);
-            if (couId != null) {
-                aaiRegistryService.assignMemberRole(coPersonId, couId);
+    public void addAdmin(String resourceId, String email) throws ResourceNotFoundException {
+        String role = roleMappingService.getRoleIdByRepoId(resourceId);
+        Integer couId = aaiRegistryService.getCouId(role);
+        if (couId == null) {
+            throw new ResourceNotFoundException("Cannot find CouId for role: " + role);
+        }
+        List<Integer> coPersonIds = aaiRegistryService.getCoPersonIdsByEmail(email);
+        for (Integer coPersonId : coPersonIds) {
+            assert coPersonId != null;
+            aaiRegistryService.assignMemberRole(coPersonId, couId);
 
-                // Add role to user current authorities
-                for (String userId : aaiRegistryService.getUserIdentifiersByEmail(email)) {
-                    authoritiesUpdater.addRole(userId, roleMappingService.convertRepoIdToAuthority(resourceId));
-                }
-
-                return true;
-            } else {
-                throw new ResourceNotFoundException("Cannot find CouId for role: " + role);
+            // Add role to user current authorities
+            for (String userId : aaiRegistryService.getUserIdentifiersByEmail(email)) {
+                authoritiesUpdater.addRole(userId, roleMappingService.convertRepoIdToAuthority(resourceId));
             }
-        } else {
-            throw new ResourceNotFoundException("Cannot find coPersonId for user with email: " + email);
         }
     }
 
     @Override
-    public boolean removeAdmin(String resourceId, String email) throws ResourceNotFoundException {
-        Integer coPersonId = aaiRegistryService.getCoPersonIdByEmail(email);
-        if (coPersonId != null) {
-            String role = roleMappingService.getRoleIdByRepoId(resourceId);
-            Integer couId = aaiRegistryService.getCouId(role);
-            Integer roleId = null;
-            if (couId != null) {
-                roleId = aaiRegistryService.getRoleId(coPersonId, couId);
-            }
-            if (couId != null && roleId != null) {
+    public void removeAdmin(String resourceId, String email) throws ResourceNotFoundException {
+        String role = roleMappingService.getRoleIdByRepoId(resourceId);
+        Integer couId = aaiRegistryService.getCouId(role);
+        if (couId == null) {
+            throw new ResourceNotFoundException("Cannot find CouId for role: " + role);
+        }
+        List<Integer> coPersonIds = aaiRegistryService.getCoPersonIdsByEmail(email);
+        for (Integer coPersonId : coPersonIds) {
+            assert coPersonId != null;
+            Integer roleId = aaiRegistryService.getRoleId(coPersonId, couId);
+            if (roleId != null) {
                 aaiRegistryService.removeMemberRole(coPersonId, couId, roleId);
 
                 // Remove role from user current authorities
                 for (String userId : aaiRegistryService.getUserIdentifiersByEmail(email)) {
                     authoritiesUpdater.removeRole(userId, roleMappingService.convertRepoIdToAuthority(resourceId));
                 }
-
-                return true;
             } else {
-                throw new ResourceNotFoundException("Cannot find CouId for role: " + role);
+                logger.error("Cannot find RoleId for role: {}", role);
             }
-        } else {
-            throw new ResourceNotFoundException("Cannot find coPersonId for user with email: " + email);
         }
     }
 
@@ -173,9 +166,9 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 
     @Override
     public Collection<String> getUserRolesByEmail(String email) {
-        int coPersonId = aaiRegistryService.getCoPersonIdByEmail(email);
+        List<Integer> coPersonIds = aaiRegistryService.getCoPersonIdsByEmail(email);
         List<Integer> list = new ArrayList<>();
-        for (JsonElement element : aaiRegistryService.getRolesWithStatus(coPersonId, AaiRegistryService.RoleStatus.ACTIVE)) {
+        for (JsonElement element : aaiRegistryService.getRolesWithStatus(coPersonIds, AaiRegistryService.RoleStatus.ACTIVE)) {
             if (element.getAsJsonObject().get("CouId") != null) {
                 list.add(element.getAsJsonObject().get("CouId").getAsInt());
             }

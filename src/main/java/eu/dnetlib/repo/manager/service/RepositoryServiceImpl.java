@@ -434,7 +434,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public List<RepositoryInterface> getRepositoryInterface(String id) throws JSONException {
+    public List<RepositoryInterface> getRepositoryInterface(String id) {
 
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/")
@@ -629,6 +629,12 @@ public class RepositoryServiceImpl implements RepositoryService {
                                                          String desiredCompatibilityLevel) throws Exception {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Repository repository = this.getRepositoryById(repoId);
+        if (repositoryInterface.getId() != null) {
+            RepositoryInterface existing = getRepositoryInterface(repoId).stream().filter(iFace -> iFace.getId().equals(repositoryInterface.getId())).findFirst().orElse(null);
+            if (existing != null && (existing.getBaseurl() == null || "".equals(existing.getBaseurl()))) {
+                this.updateBaseUrl(repoId, repositoryInterface.getId(), repositoryInterface.getBaseurl());
+            }
+        }
 
         this.updateValidationSet(repoId, repositoryInterface.getId(), repositoryInterface.getAccessSet());
 
@@ -988,7 +994,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     private List<String> getRoleIdsFromUserRoles(String userEmail) {
-        Integer coPersonId = registryCalls.getCoPersonIdByEmail(userEmail);
+        List<Integer> coPersonId = registryCalls.getCoPersonIdsByEmail(userEmail);
         JsonArray roles;
         ArrayList<String> roleIds = new ArrayList<>();
         ArrayList<Integer> couIds = new ArrayList<>();

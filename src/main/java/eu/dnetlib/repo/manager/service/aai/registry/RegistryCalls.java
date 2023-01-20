@@ -16,10 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class RegistryCalls implements AaiRegistryService {
@@ -47,40 +44,19 @@ public class RegistryCalls implements AaiRegistryService {
     }
 
     @Override
-    public Integer getCoPersonIdByEmail() {
-        try {
-            OIDCAuthenticationToken authentication = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-            String email = authentication.getUserInfo().getEmail();
-            Map<String, String> params = new HashMap<>();
-            params.put("mail", email);
-            JsonElement response = httpUtils.get("co_people.json", params);
-            return (response != null) ? response.getAsJsonObject().get("CoPeople").getAsJsonArray().get(0).getAsJsonObject().get("Id").getAsInt() : null;
-        } catch (Exception e) {
-            logger.error("Get User info: An error occurred ", e);
-            return null;
-        }
-    }
-
-    @Override
-    public Integer getCoPersonIdByEmail(String email) {
-        Map<String, String> params = new HashMap<>();
-        params.put("mail", email);
-        params.put("coid", coid);
-        JsonElement response = httpUtils.get("co_people.json", params);
-        if (response != null) {
-            JsonArray coPeople = response.getAsJsonObject().get("CoPeople").getAsJsonArray();
-            if (coPeople.size() > 0) {
-                return coPeople.get(0).getAsJsonObject().get("Id").getAsInt();
-            }
-        }
-        return null;
-    }
-
-    @Override
     public List<String> getUserIdentifiersByEmail(String email) {
         List<String> ids = new ArrayList<>();
+        for (Integer coPersonId : getCoPersonIdsByEmail(email)) {
+            ids.addAll(getUserIdentifiersByCoPersonId(coPersonId));
+        }
+        return ids;
+    }
+
+    @Override
+    public List<String> getUserIdentifiersByCoPersonId(Integer coPersonId) {
+        List<String> ids = new ArrayList<>();
         Map<String, String> params = new HashMap<>();
-        params.put("copersonid", getCoPersonIdByEmail(email).toString());
+        params.put("copersonid", coPersonId.toString());
 
         JsonElement response = httpUtils.get("identifiers.json", params);
         if (response != null) {
@@ -93,6 +69,18 @@ public class RegistryCalls implements AaiRegistryService {
             });
         }
         return ids;
+    }
+
+    @Override
+    public List<Integer> getCoPersonIdsByEmail() {
+        try {
+            OIDCAuthenticationToken authentication = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getUserInfo().getEmail();
+            return getCoPersonIdsByEmail(email);
+        } catch (Exception e) {
+            logger.error("Get User info: An error occurred ", e);
+            return null;
+        }
     }
 
     @Override
@@ -177,7 +165,14 @@ public class RegistryCalls implements AaiRegistryService {
 
     @Override
     public JsonArray getRolesWithStatus(Integer coPersonId, RoleStatus status) {
-        JsonArray roles = getRoles(coPersonId);
+        return getRolesWithStatus(Collections.singletonList(coPersonId), status);
+    }
+
+    @Override
+    public JsonArray getRolesWithStatus(List<Integer> coPersonIds, RoleStatus status) {
+        JsonArray roles = new JsonArray();
+        JsonArray finalRoles = roles;
+        coPersonIds.parallelStream().forEach(coPersonId -> finalRoles.addAll(getRoles(coPersonId)));
         if (roles == null) {
             roles = new JsonArray();
         }

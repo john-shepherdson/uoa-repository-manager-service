@@ -201,7 +201,8 @@ public class RepositoryController {
     @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOfInterface(#id)")
     public void deleteRepositoryInterface(@RequestParam("id") String id,
                                           @RequestParam("registeredBy") String registeredBy) {
-        repositoryService.deleteRepositoryInterface(id, registeredBy);
+//        repositoryService.deleteRepositoryInterface(id, registeredBy);
+        logger.warn("User attempted delete on Interface with ID: {}", id);
     }
 
     @RequestMapping(value = "/addInterface", method = RequestMethod.POST,

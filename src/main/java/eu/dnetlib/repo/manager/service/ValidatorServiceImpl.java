@@ -310,10 +310,11 @@ public class ValidatorServiceImpl implements ValidatorService {
 
     @Override
     public void onComplete(String repoId, String interfaceId, String jobId, String issuerEmail, boolean isUpdate, boolean isSuccess, int scoreUsage, int scoreContent) throws Exception {
-        emailUtils.sendUponJobCompletion(repoId,interfaceId,scoreUsage,scoreContent,isSuccess,isUpdate,issuerEmail, jobId);
         InterfaceComplianceRequestId requestId = InterfaceComplianceRequestId.of(repoId, interfaceId);
         Optional<InterfaceComplianceRequest> request = interfaceComplianceService.getById(requestId);
+        String compatibility = null;
         if (request.isPresent()) {
+            compatibility = request.get().getDesiredCompatibilityLevel();
             logger.info("Changing compatibility level. Request: {}", request);
 
             if (scoreContent > 50) {
@@ -321,6 +322,7 @@ public class ValidatorServiceImpl implements ValidatorService {
             }
             interfaceComplianceService.delete(requestId);
         }
+        emailUtils.sendUponJobCompletion(repoId,interfaceId,compatibility,scoreUsage,scoreContent,isSuccess,isUpdate,issuerEmail, jobId);
     }
 
 }

@@ -16,15 +16,15 @@ public interface RepositoryService {
     // TODO: move this elsewhere
     Country[] getCountries();
 
-    List<Repository> getRepositories(List<String> ids) throws JSONException;
+    List<Repository> getRepositories(List<String> ids);
 
-    List<Repository> getRepositories(List<String> ids, int page, int size) throws JSONException;
+    List<Repository> getRepositories(List<String> ids, int page, int size);
 
     List<RepositorySnippet> getRepositoriesSnippets(List<String> ids) throws Exception;
 
     List<RepositorySnippet> getRepositoriesSnippets(List<String> ids, int page, int size) throws Exception;
 
-    List<RepositorySnippet> getRepositoriesByCountry(String country, String mode, Boolean managed) throws JSONException, IOException;
+    List<RepositorySnippet> getRepositoriesByCountry(String country, String mode, Boolean managed);
 
     // TODO: remove?
     List<Repository> getRepositoriesOfUser(String page, String size) throws JSONException, IOException;
@@ -38,23 +38,23 @@ public interface RepositoryService {
 
     List<RepositorySnippet> getRepositoriesSnippetsOfUser(String userEmail, String page, String size) throws Exception;
 
-    RepositorySnippet getRepositorySnippetById(String id) throws JSONException, ResourceNotFoundException;
+    RepositorySnippet getRepositorySnippetById(String id) throws ResourceNotFoundException;
 
-    Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException;
+    Repository getRepositoryById(String id) throws ResourceNotFoundException;
 
     List<Repository> getRepositoriesByName(String name,
                                            String page,
-                                           String size) throws JSONException;
+                                           String size);
 
     List<RepositorySnippet> searchRegisteredRepositories(String country, String typology, String englishName,
                                                          String officialName, String requestSortBy, String order,
-                                                         int page, int pageSize) throws Exception;
+                                                         int page, int pageSize);
 
     Integer getTotalRegisteredRepositories();
 
-    List<RepositoryInterface> getRepositoryInterface(String id) throws JSONException;
+    List<RepositoryInterface> getRepositoryInterface(String id);
 
-    Repository addRepository(String datatype, Repository repository) throws Exception;
+    Repository addRepository(String datatype, Repository repository);
 
     void deleteRepositoryInterface(String id, String registeredBy);
 
@@ -70,7 +70,7 @@ public interface RepositoryService {
 
     List<Timezone> getTimezones();
 
-    Repository updateRepository(Repository repository, Authentication authentication) throws Exception;
+    Repository updateRepository(Repository repository, Authentication authentication);
 
     List<String> getUrlsOfUserRepos(String user_email,
                                     String page,

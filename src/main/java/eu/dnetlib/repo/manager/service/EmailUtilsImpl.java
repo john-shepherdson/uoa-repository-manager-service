@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component("emailUtils")
+@Async
 public class EmailUtilsImpl implements EmailUtils {
 
     private final static Logger logger = LoggerFactory.getLogger(EmailUtilsImpl.class);
@@ -203,7 +205,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendAdminRegisterInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) {
+    public void sendAdminRegisterInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, String desiredCompatibility, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request started for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -212,7 +214,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "We received a request to add the following interface: \n\n" +
                             "Base URL: " + repositoryInterface.getBaseurl() + "\n" +
                             "Set: " + repositoryInterface.getAccessSet() + "\n" +
-                            "Guidelines: " + repositoryInterface.getCompatibilityOverride() + "\n\n" +
+                            "Guidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() + "\n\n" +
                             "to " + repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "].\n";
 
             if (comment != null)
@@ -235,7 +237,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendUserRegisterInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) {
+    public void sendUserRegisterInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, String desiredCompatibility, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request started for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -243,7 +245,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "We received a request to add the following interface: \n\n" +
                             "Base URL: " + repositoryInterface.getBaseurl() + "\n" +
                             "Set: " + repositoryInterface.getAccessSet() + "\n" +
-                            "Guidelines: " + repositoryInterface.getCompatibilityOverride() + "\n\n" +
+                            "Guidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() + "\n\n" +
                             "to " + repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "].\n";
 
             if (comment != null) {
@@ -265,7 +267,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendUserRegistrationResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
+    public void sendUserRegistrationResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, String desiredCompatibility, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request - results (success) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -279,7 +281,7 @@ public class EmailUtilsImpl implements EmailUtils {
                             "\nOfficial Name:" + repository.getOfficialname() +
                             "\n\nBase URL: " + repositoryInterface.getBaseurl() +
                             "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                            "\n\nGuidelines: " + repositoryInterface.getCompatibilityOverride() +
+                            "\n\nGuidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() +
                             "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                             "\n\n\nPlease do not reply to this email\n" +
                             "This message has been generated manually\n\n" +
@@ -294,7 +296,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendAdminRegistrationResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
+    public void sendAdminRegistrationResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, String desiredCompatibility, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request - results (success) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -308,7 +310,7 @@ public class EmailUtilsImpl implements EmailUtils {
                             "\nOfficial Name:" + repository.getOfficialname() +
                             "\n\nBase URL: " + repositoryInterface.getBaseurl() +
                             "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                            "\n\nGuidelines: " + repositoryInterface.getCompatibilityOverride() +
+                            "\n\nDesired Guidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() +
                             "\n\nUser Contact:" + issuerEmail + "" +
                             "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                             "\n\n\nPlease do not reply to this email\n" +
@@ -324,7 +326,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendUserRegistrationResultsFailureEmail(String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
+    public void sendUserRegistrationResultsFailureEmail(String jobId, RepositoryInterface repositoryInterface, String desiredCompatibility, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request - results (failure) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -337,7 +339,7 @@ public class EmailUtilsImpl implements EmailUtils {
                             "\nOfficial Name:" + repository.getOfficialname() +
                             "\n\nBase URL: " + repositoryInterface.getBaseurl() +
                             "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                            "\n\nGuidelines: " + repositoryInterface.getCompatibilityOverride() +
+                            "\n\nGuidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() +
                             "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                             "\n\n\nPlease do not reply to this email\n" +
                             "This message has been generated manually\n\n" +
@@ -352,7 +354,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendAdminRegistrationResultsFailureEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
+    public void sendAdminRegistrationResultsFailureEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, String desiredCompatibility, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE new interface registration request - results (failure) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -366,7 +368,7 @@ public class EmailUtilsImpl implements EmailUtils {
                             "\nOfficial Name:" + repository.getOfficialname() +
                             "\n\nBase URL: " + repositoryInterface.getBaseurl() +
                             "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                            "\n\nGuidelines: " + repositoryInterface.getCompatibilityOverride() +
+                            "\n\nGuidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() +
                             "\n\nUser Contact:" + issuerEmail + "" +
                             "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                             "\n\n\nPlease do not reply to this email\n" +
@@ -382,7 +384,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendUserUpdateResultsSuccessEmail(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
+    public void sendUserUpdateResultsSuccessEmail(String issuer, String jobId, RepositoryInterface repositoryInterface, String desiredCompatibility, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request - results (success) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -394,7 +396,7 @@ public class EmailUtilsImpl implements EmailUtils {
                             "\nOfficial Name:" + repository.getOfficialname() +
                             "\n\nBase URL: " + repositoryInterface.getBaseurl() +
                             "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                            "\n\nGuidelines: " + repositoryInterface.getCompatibilityOverride() +
+                            "\n\nGuidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() +
                             "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                             "\n\n\nPlease do not reply to this email\n" +
                             "This message has been generated manually\n\n" +
@@ -409,7 +411,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendAdminUpdateResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
+    public void sendAdminUpdateResultsSuccessEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, String desiredCompatibility, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request - results (success) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -421,7 +423,7 @@ public class EmailUtilsImpl implements EmailUtils {
                             "\nOfficial Name:" + repository.getOfficialname() +
                             "\n\nBase URL: " + repositoryInterface.getBaseurl() +
                             "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                            "\n\nGuidelines: " + repositoryInterface.getCompatibilityOverride() +
+                            "\n\nGuidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() +
                             "\n\nUser Contact:" + issuerEmail + "" +
                             "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                             "\n\n\nPlease do not reply to this email\n" +
@@ -437,7 +439,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendUserUpdateResultsFailureEmail(String issuer, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
+    public void sendUserUpdateResultsFailureEmail(String issuer, String jobId, RepositoryInterface repositoryInterface, String desiredCompatibility, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request - results (failure) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -451,7 +453,7 @@ public class EmailUtilsImpl implements EmailUtils {
                             "\nOfficial Name:" + repository.getOfficialname() +
                             "\n\nBase URL: " + repositoryInterface.getBaseurl() +
                             "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                            "\n\nGuidelines: " + repositoryInterface.getCompatibilityOverride() +
+                            "\n\nGuidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() +
                             "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                             "\n\n\nPlease do not reply to this email\n" +
                             "This message has been generated manually\n\n" +
@@ -466,7 +468,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendAdminUpdateResultsFailureEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, Repository repository, Authentication authentication) {
+    public void sendAdminUpdateResultsFailureEmail(String issuerEmail, String jobId, RepositoryInterface repositoryInterface, String desiredCompatibility, Repository repository, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request - results (failure) for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -480,7 +482,7 @@ public class EmailUtilsImpl implements EmailUtils {
                             "\nOfficial Name:" + repository.getOfficialname() +
                             "\n\nBase URL: " + repositoryInterface.getBaseurl() +
                             "\n\nValidation Set: " + repositoryInterface.getAccessSet() +
-                            "\n\nGuidelines: " + repositoryInterface.getCompatibilityOverride() +
+                            "\n\nGuidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() +
                             "\n\nUser Contact:" + issuerEmail + "" +
                             "\n\nYou can review the validation results here.\n" + valBaseUrl + "" + jobId +
                             "\n\n\nPlease do not reply to this email\n" +
@@ -596,8 +598,11 @@ public class EmailUtilsImpl implements EmailUtils {
             String subject = "OpenAIRE validator - job failure";
 
             String message =
-                    "the validation job that was automatically submitted for the update/registration of the interface " + repositoryInterface.getId() + " (" + repositoryInterface.getBaseurl() + ", " + repositoryInterface.getAccessSet() + ") of the repository " + repository.getId() + " (" + repository.getOfficialname() + ") failed to complete." +
-                            "This message has been generated automatically.";
+                    "the validation job that was automatically submitted for the update/registration of the interface "
+                            + repositoryInterface.getId() + " (" + repositoryInterface.getBaseurl() + ", "
+                            + repositoryInterface.getAccessSet() + ") of the repository " + repository.getId()
+                            + " (" + repository.getOfficialname() + ") failed to complete."
+                            + "This message has been generated automatically.";
             message = createAdminMail(message);
 
             this.sendMail(this.provideAdminEmail, subject, message);
@@ -614,7 +619,8 @@ public class EmailUtilsImpl implements EmailUtils {
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
 
             String message =
-                    "We received a request to update the basic information for " + repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "].\n\n" +
+                    "We received a request to update the basic information for " + repository.getEoscDatasourceType()
+                            + "[" + repository.getOfficialname() + "].\n\n" +
                             "Please do not reply to this message\n" +
                             "This message has been generated automatically.";
             message = createAdminMail(message);
@@ -647,7 +653,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendAdminUpdateInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) {
+    public void sendAdminUpdateInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, String desiredCompatibility, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request started for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -656,7 +662,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "We received a request to update the following interface: \n\n" +
                             "Base URL: " + repositoryInterface.getBaseurl() + "\n" +
                             "Set: " + repositoryInterface.getAccessSet() + "\n" +
-                            "Guidelines: " + repositoryInterface.getCompatibilityOverride() + "\n\n" +
+                            "Guidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() + "\n\n" +
                             "for " + repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "].\n";
 
             if (comment != null)
@@ -677,7 +683,7 @@ public class EmailUtilsImpl implements EmailUtils {
     }
 
     @Override
-    public void sendUserUpdateInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, Authentication authentication) {
+    public void sendUserUpdateInterfaceEmail(Repository repository, String comment, RepositoryInterface repositoryInterface, String desiredCompatibility, Authentication authentication) {
         try {
             String subject = "OpenAIRE interface update request started for " +
                     repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
@@ -686,7 +692,7 @@ public class EmailUtilsImpl implements EmailUtils {
                     "We received a request to update the following interface: \n\n" +
                             "Base URL: " + repositoryInterface.getBaseurl() + "\n" +
                             "Set: " + repositoryInterface.getAccessSet() + "\n" +
-                            "Guidelines: " + repositoryInterface.getCompatibilityOverride() + "\n\n" +
+                            "Guidelines: " + desiredCompatibility != null ? desiredCompatibility : repositoryInterface.getCompatibility() + "\n\n" +
                             "for " + repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "].\n";
 
             if (comment != null) {
@@ -729,6 +735,7 @@ public class EmailUtilsImpl implements EmailUtils {
     public void sendUponJobCompletion(
             String repoId,
             String repoInterfaceId,
+            String compatibility,
             int scoreUsage,
             int scoreContent,
             boolean isSuccess,
@@ -745,11 +752,11 @@ public class EmailUtilsImpl implements EmailUtils {
         if (!isUpdate) {
             if (isSuccess) {
                 if (scoreContent >= 50 && scoreUsage >= 50) {
-                    this.sendUserRegistrationResultsSuccessEmail(issuerEmail, jobId, repositoryInterface, repository, SecurityContextHolder.getContext().getAuthentication());
-                    this.sendAdminRegistrationResultsSuccessEmail(issuerEmail, jobId, repositoryInterface, repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendUserRegistrationResultsSuccessEmail(issuerEmail, jobId, repositoryInterface, compatibility, repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendAdminRegistrationResultsSuccessEmail(issuerEmail, jobId, repositoryInterface, compatibility, repository, SecurityContextHolder.getContext().getAuthentication());
                 } else {
-                    this.sendUserRegistrationResultsFailureEmail(jobId, repositoryInterface, repository, SecurityContextHolder.getContext().getAuthentication());
-                    this.sendAdminRegistrationResultsFailureEmail(issuerEmail, jobId, repositoryInterface, repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendUserRegistrationResultsFailureEmail(jobId, repositoryInterface, compatibility, repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendAdminRegistrationResultsFailureEmail(issuerEmail, jobId, repositoryInterface, compatibility, repository, SecurityContextHolder.getContext().getAuthentication());
                 }
             } else {
                 this.sendAdminGeneralFailure(issuerEmail, jobId, repositoryInterface, repository, SecurityContextHolder.getContext().getAuthentication());
@@ -757,11 +764,11 @@ public class EmailUtilsImpl implements EmailUtils {
         } else {
             if (isSuccess) {
                 if (scoreContent >= 50 && scoreUsage >= 50) {
-                    this.sendUserUpdateResultsSuccessEmail(issuerEmail, jobId, repositoryInterface, repository, SecurityContextHolder.getContext().getAuthentication());
-                    this.sendAdminUpdateResultsSuccessEmail(issuerEmail, jobId, repositoryInterface, repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendUserUpdateResultsSuccessEmail(issuerEmail, jobId, repositoryInterface, compatibility, repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendAdminUpdateResultsSuccessEmail(issuerEmail, jobId, repositoryInterface, compatibility, repository, SecurityContextHolder.getContext().getAuthentication());
                 } else {
-                    this.sendUserUpdateResultsFailureEmail(issuerEmail, jobId, repositoryInterface, repository, SecurityContextHolder.getContext().getAuthentication());
-                    this.sendAdminUpdateResultsFailureEmail(issuerEmail, jobId, repositoryInterface, repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendUserUpdateResultsFailureEmail(issuerEmail, jobId, repositoryInterface, compatibility, repository, SecurityContextHolder.getContext().getAuthentication());
+                    this.sendAdminUpdateResultsFailureEmail(issuerEmail, jobId, repositoryInterface, compatibility, repository, SecurityContextHolder.getContext().getAuthentication());
                 }
             } else {
                 this.sendAdminGeneralFailure(issuerEmail, jobId, repositoryInterface, repository, SecurityContextHolder.getContext().getAuthentication());

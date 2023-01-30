@@ -20,7 +20,7 @@ public class AsyncConfiguration implements AsyncConfigurer {
 
             @Override
             public void handleUncaughtException(Throwable throwable, Method method, Object... objects) {
-                //logger.error("Async error", throwable);
+                logger.error("Async error", throwable);
             }
         };
     }

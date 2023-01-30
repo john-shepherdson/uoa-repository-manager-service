@@ -704,8 +704,8 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setRegisteredby(userEmail);
-        Object result = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String[].class);
-        return (result != null) ? Collections.singletonList(result.toString()) : null;
+        String[] result = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String[].class);
+        return (result != null) ? Arrays.asList(result) : null;
     }
 
     private Vocabulary getVocabulary(String vocName) {

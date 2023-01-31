@@ -205,13 +205,11 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         for (String repoId : ids) {
             requestFilter.setId(repoId);
-
             DatasourceResponse rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, DatasourceResponse.class);
-            if (rs == null) {
+            if ( rs == null )
                 logger.error("The \"DatasourceResponse\" is null!");
-            } else {
+            else
                 datasourceDetailsList.addAll(rs.getDatasourceInfo());
-            }
         }
 
         resultSet = objectMapper.readValue(objectMapper.writeValueAsString(datasourceDetailsList),
@@ -547,13 +545,12 @@ public class RepositoryServiceImpl implements RepositoryService {
                                                       RepositoryInterface repositoryInterface,
                                                       String desiredCompatibilityLevel) throws Exception {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Repository e = this.getRepositoryById(repoId);
-        repositoryInterface = fillInterfaceFields(e, repositoryInterface, datatype);
+        Repository repo = this.getRepositoryById(repoId);
+        repositoryInterface = fillInterfaceFields(repo, repositoryInterface, datatype);
 
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/add/")
-                .build()
-                .encode();
+                .build().encode();
 
         HttpEntity<RepositoryInterface> httpEntity = new HttpEntity<>(repositoryInterface, httpHeaders);
         restTemplate.postForObject(uriComponents.toUri(), httpEntity, String.class);
@@ -561,15 +558,17 @@ public class RepositoryServiceImpl implements RepositoryService {
         // Explicitly update validation set (updating the interface does not allow updating the set value)
         this.updateValidationSet(repoId, repositoryInterface.getId(), repositoryInterface.getAccessSet());
 
-        emailUtils.sendAdminRegisterInterfaceEmail(e, comment, repositoryInterface, desiredCompatibilityLevel, authentication);
-        emailUtils.sendUserRegisterInterfaceEmail(e, comment, repositoryInterface, desiredCompatibilityLevel, authentication);
+        emailUtils.sendAdminRegisterInterfaceEmail(repo, comment, repositoryInterface, desiredCompatibilityLevel, authentication);
+        emailUtils.sendUserRegisterInterfaceEmail(repo, comment, repositoryInterface, desiredCompatibilityLevel, authentication);
 
-        if (desiredCompatibilityLevel != null && (repositoryInterface.getCompatibility() == null || !repositoryInterface.getCompatibility().equals(desiredCompatibilityLevel))) {
+        String prevCompatibilityLevel = repositoryInterface.getCompatibility();
+        if ( (desiredCompatibilityLevel != null)
+                && ((prevCompatibilityLevel == null) || ! prevCompatibilityLevel.equals(desiredCompatibilityLevel))) {
             InterfaceComplianceRequest request = new InterfaceComplianceRequest(repoId, repositoryInterface.getId(), desiredCompatibilityLevel);
             interfaceComplianceService.create(request);
         }
 
-        submitInterfaceValidation(e, getAuthenticatedUser().getEmail(), repositoryInterface, false, repositoryInterface.getCompatibility());
+        submitInterfaceValidation(repo, getAuthenticatedUser().getEmail(), repositoryInterface, false, desiredCompatibilityLevel);
 
         return repositoryInterface;
     }

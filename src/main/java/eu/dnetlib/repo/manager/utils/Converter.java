@@ -6,7 +6,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,13 +21,11 @@ public class Converter {
     public static List<String> readFile(String filename) {
         String line;
         List<String> list = new ArrayList<>();
-        try {
-            InputStream in = Converter.class.getResourceAsStream("/eu/**/" + filename);
-            BufferedReader br = new BufferedReader(new InputStreamReader(in));  // It may throw an NPE.
+        try ( BufferedReader br = new BufferedReader(new InputStreamReader(Objects.requireNonNull(Converter.class.getResourceAsStream("/eu/**/" + filename)))) )
+        {
             while ((line = br.readLine()) != null) {
                 list.add(line.trim());
             }
-            br.close();
         } catch (Exception e) {
             logger.error("Error opening file!", e);
         }

@@ -49,16 +49,14 @@ public class HttpUtils {
     public JsonElement get(String path, Map<String, String> params) {
         RestTemplate restTemplate = new RestTemplate();
         String url = registryUrl + path + ((params != null) ? createParams(params) : null);
-        ResponseEntity<String> responseEntity = restTemplate.exchange
-                (url, HttpMethod.GET, new HttpEntity<>(createHeaders(user, password)), String.class);
+        ResponseEntity<String> responseEntity = restTemplate.exchange(url, HttpMethod.GET, new HttpEntity<>(createHeaders(user, password)), String.class);
         return getResponseEntityAsJsonElement(responseEntity);
     }
 
     public JsonElement delete(String path) {
         RestTemplate restTemplate = new RestTemplate();
         String url = registryUrl + path;
-        ResponseEntity<String> responseEntity = restTemplate.exchange
-                (url, HttpMethod.DELETE, new HttpEntity<>(createHeaders(user, password)), String.class);
+        ResponseEntity<String> responseEntity = restTemplate.exchange(url, HttpMethod.DELETE, new HttpEntity<>(createHeaders(user, password)), String.class);
         return getResponseEntityAsJsonElement(responseEntity);
     }
 

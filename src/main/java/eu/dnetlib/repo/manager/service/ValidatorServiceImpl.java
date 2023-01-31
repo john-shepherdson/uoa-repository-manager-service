@@ -185,7 +185,7 @@ public class ValidatorServiceImpl implements ValidatorService {
                 }
             }
         }
-        if (ruleSet != null){
+        if (ruleSet != null) {
             for (int ruleId : job.getRules()) {
                 if (ruleSet.getContentRulesIds().contains(ruleId))
                     contentRules.add(ruleId);
@@ -210,16 +210,13 @@ public class ValidatorServiceImpl implements ValidatorService {
     @Override
     public List<String> getSetsOfRepository(String url) {
         logger.debug("Getting sets of repository with url : {}", url);
-
         List<String> sets = null;
-
         try {
             sets = OaiTools.getSetsOfRepo(url);
         } catch (Exception e) {
             logger.error("Exception on getSetsOfRepository", e);
         }
-
-        return sets;
+        return sets;    // It may be null.
     }
 
     @Override
@@ -239,13 +236,16 @@ public class ValidatorServiceImpl implements ValidatorService {
         RuleSet ruleSet = null;
         try {
             for (List<RuleSet> ruleSets : this.rulesetMap.values()) {
-                for (RuleSet rSet : ruleSets)
-                    if (rSet.getGuidelinesAcronym().equals(acronym)) {
+                for ( RuleSet rSet : ruleSets ) {
+                    if ( rSet.getGuidelinesAcronym().equals(acronym) ) {
                         ruleSet = rSet;
                         break;
                     }
+                }
+                if ( ruleSet != null )
+                    break;
             }
-            return ruleSet;
+            return ruleSet; // It may be null.
         } catch (Exception e) {
             logger.error("Error getting ruleset", e);
             return null;

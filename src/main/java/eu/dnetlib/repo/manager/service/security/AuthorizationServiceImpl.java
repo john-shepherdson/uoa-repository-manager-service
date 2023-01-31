@@ -131,8 +131,8 @@ public class AuthorizationServiceImpl implements AuthorizationService {
         UserInfo userInfo = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo();
         roles = getUserRolesByEmail(userInfo.getEmail());
 
-        if (logger.isDebugEnabled()) {
-            logger.debug("User Roles: {}", String.join(",", roles));
+        if (logger.isTraceEnabled()) {
+            logger.trace("User Roles: {}", String.join(",", roles));
         }
         return roles;
     }

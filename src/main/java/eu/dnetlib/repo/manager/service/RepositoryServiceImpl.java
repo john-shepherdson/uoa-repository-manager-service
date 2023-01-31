@@ -217,8 +217,8 @@ public class RepositoryServiceImpl implements RepositoryService {
         resultSet = objectMapper.readValue(objectMapper.writeValueAsString(datasourceDetailsList),
                 objectMapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class));
 
-        if (logger.isDebugEnabled()) {
-            logger.debug("resultSet: {}", objectMapper.writeValueAsString(resultSet));
+        if (logger.isTraceEnabled()) {
+            logger.trace("resultSet: {}", objectMapper.writeValueAsString(resultSet));
         }
         resultSet.parallelStream().forEach(repositorySnippet -> {
             repositorySnippet.setPiwikInfo(piWikService.getPiwikSiteForRepo(repositorySnippet.getId()));

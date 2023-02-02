@@ -15,11 +15,11 @@ spring:
 
 services:
     provide:
-        dev-machine: 88.197.53.71
+        dev-machine: 88.197.53.71   # VM-71
         aai:
             baseURL: https://aai.openaire.eu
             oidc:
-                domain: .openaire.eu
+                domain: .openaire.eu # use empty value for local, otherwise: ".openaire.eu"
                 id: XX
                 issuer: ${services.provide.aai.baseURL}/oidc/
                 redirectURL: http://localhost:${server.port}${server.servlet.context-path}/openid_connect_login
@@ -37,13 +37,13 @@ services:
         broker:
             api: api/
             openaire: openaireBroker
-            port: 8080
-            url: https://broker1-dev-dnet.d4science.org
+            port: 443
+            url: https://beta.broker.openaire.eu
         clients:
             dsm: https://dev-openaire.d4science.org/openaire
             search: https://beta.services.openaire.eu/search/v2/api
             usageEvents: http://beta.lbs.openaire.eu:8080/ajax/summary
-            usagestats: https://services.openaire.eu/usagestats
+            usagestats: https://beta.services.openaire.eu/usagestats
         db:
             driverClassName: org.postgresql.Driver
             password: dnetPwd

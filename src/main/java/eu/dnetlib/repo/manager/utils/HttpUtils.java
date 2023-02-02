@@ -90,7 +90,7 @@ public class HttpUtils {
 
         String responseBody = responseEntity.getBody();
         if ( responseBody != null ) {
-            logger.debug(responseBody);
+            logger.trace(responseBody);
             try {
                 return new JsonParser().parse(responseBody);
             } catch (Exception e) {

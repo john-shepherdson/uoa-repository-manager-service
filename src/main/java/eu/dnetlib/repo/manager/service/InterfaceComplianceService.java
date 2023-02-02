@@ -58,7 +58,7 @@ public class InterfaceComplianceService {
 
     private Set<InterfaceComplianceRequest> getOutdated() {
         Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.DATE, -7);
+        calendar.add(Calendar.DATE, -7);    // 7-days-old
         return this.repository.findAllBySubmissionDateBefore(calendar.getTime());
     }
 

@@ -8,7 +8,6 @@ import eu.dnetlib.repo.manager.domain.Tuple;
 import eu.dnetlib.repo.manager.domain.broker.*;
 import eu.dnetlib.repo.manager.exception.BrokerException;
 import org.apache.commons.lang.NotImplementedException;
-import org.json.JSONException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +16,6 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
@@ -27,6 +24,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import javax.annotation.PostConstruct;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -52,7 +50,7 @@ public class BrokerServiceImpl implements BrokerService {
 
     private HttpHeaders httpHeaders;
 
-    private HashMap<String, Term> topics = new HashMap<>();
+    private final HashMap<String, Term> topics = new HashMap<>();
 
     @PostConstruct
     private void initDnetTopicsMap() {
@@ -78,7 +76,7 @@ public class BrokerServiceImpl implements BrokerService {
 
 
     @Override
-    public DatasourcesBroker getDatasourcesOfUser(String user, String includeShared, String includeByOthers) throws JSONException {
+    public DatasourcesBroker getDatasourcesOfUser(String user, String includeShared, String includeByOthers) {
         long start = System.currentTimeMillis();
         DatasourcesBroker ret = new DatasourcesBroker();
         try {
@@ -96,7 +94,7 @@ public class BrokerServiceImpl implements BrokerService {
             logger.error("Exception on getDatasourcesOfUser", e);
         }
         long end = System.currentTimeMillis();
-        System.out.println("Getting datasources of user in " + (end - start) + "ms");
+        logger.debug("Getting datasources of user in " + (end - start) + "ms");
         return ret;
     }
 
@@ -129,14 +127,15 @@ public class BrokerServiceImpl implements BrokerService {
 
         final String service = "/events/{page}/{pageSize}";
 
+        long pageNum = Long.parseLong(page);
+        advQueryObject.setPage(pageNum);
+
         Map<String, Long> uriParams = new HashMap<>();
-        uriParams.put("page", Long.parseLong(page));
+        uriParams.put("page", pageNum);
         uriParams.put("pageSize", Long.parseLong(size));
 
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service);
 
-        MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
-        advQueryObject.setPage(Long.parseLong(page));
         HttpEntity<AdvQueryObject> entity = new HttpEntity<>(advQueryObject, httpHeaders);
         ResponseEntity<EventsPage> resp;
         try {
@@ -144,8 +143,7 @@ public class BrokerServiceImpl implements BrokerService {
                     builder.buildAndExpand(uriParams).encode().toUri(),
                     HttpMethod.POST,
                     entity,
-                    new ParameterizedTypeReference<EventsPage>() {
-                    }
+                    new ParameterizedTypeReference<EventsPage>() {}
             );
         } catch (RestClientException e) {
             throw new BrokerException(e);
@@ -171,8 +169,7 @@ public class BrokerServiceImpl implements BrokerService {
         // sort the collection by the second field of the tuple which is size
         entries.sort((e1, e2) -> (int) (e2.getFirst().getSize() - e1.getFirst().getSize()));
         long stop = System.currentTimeMillis();
-        System.out.println("getDatasourcesOfUserType returned in " + (stop - start) + "ms ");
-
+        logger.debug("getDatasourcesOfUserType returned in " + (stop - start) + "ms ");
         return entries;
     }
 
@@ -180,7 +177,7 @@ public class BrokerServiceImpl implements BrokerService {
     public EventsPage showEvents(String datasourceName,
                                  String topic,
                                  String page,
-                                 String size) throws BrokerException, JSONException {
+                                 String size) throws BrokerException {
 
         final String service = "/events";
 
@@ -209,14 +206,14 @@ public class BrokerServiceImpl implements BrokerService {
 
         final String service = "/subscriptions";
 
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(openairePath + service)
-                .queryParam("email", userEmail);
+        URI uri = UriComponentsBuilder.fromHttpUrl(openairePath + service)
+                .queryParam("email", userEmail).build().encode().toUri();
 
-        logger.debug("{}", builder.build().encode().toUri());
+        logger.debug("{}", uri);
         ResponseEntity<Map<String, List<SimpleSubscriptionDesc>>> resp;
         try {
             resp = restTemplate.exchange(
-                    builder.build().encode().toUri(),
+                    uri,
                     HttpMethod.GET,
                     null,
                     new ParameterizedTypeReference<Map<String, List<SimpleSubscriptionDesc>>>() {
@@ -228,10 +225,9 @@ public class BrokerServiceImpl implements BrokerService {
     }
 
     @Override
-    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUserByRepoId(String userEmail, String repoId) throws BrokerException {
-        Map<String, List<SimpleSubscriptionDesc>> subscriptionsOfUser = getSimpleSubscriptionsOfUser(userEmail);
+    public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUserByRepoId(String userEmail, String repoId) {    //throws BrokerException {
         throw new NotImplementedException();
-//        return null;
+        //Map<String, List<SimpleSubscriptionDesc>> subscriptionsOfUser = getSimpleSubscriptionsOfUser(userEmail);
     }
 
     @Override

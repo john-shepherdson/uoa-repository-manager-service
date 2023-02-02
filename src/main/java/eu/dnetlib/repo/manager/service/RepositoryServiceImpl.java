@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.enabling.Vocabulary;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
@@ -997,15 +996,12 @@ public class RepositoryServiceImpl implements RepositoryService {
         if (coPersonId != null) {
             roles = registryCalls.getRolesWithStatus(coPersonId, AaiRegistryService.RoleStatus.ACTIVE);
             for (JsonElement role : roles) {
-                JsonObject object = role.getAsJsonObject();
-                if (object.get("CouId") == null) {
-                    continue;
-                }
-                couIds.add(object.get("CouId").getAsInt());
+                JsonElement couId = role.getAsJsonObject().get("CouId");
+                if (couId != null)
+                    couIds.add(couId.getAsInt());
             }
 
             roleIds.addAll(registryCalls.getCouNames(couIds).values());
-
         }
         return roleIds;
     }

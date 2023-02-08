@@ -43,7 +43,7 @@ public interface AuthorizationService {
      * @return
      * @throws ResourceNotFoundException
      */
-    boolean addAdmin(String resourceId, String email) throws ResourceNotFoundException;
+    void addAdmin(String resourceId, String email) throws ResourceNotFoundException;
 
     /**
      * Remove user from resource admins.
@@ -53,12 +53,20 @@ public interface AuthorizationService {
      * @return
      * @throws ResourceNotFoundException
      */
-    boolean removeAdmin(String resourceId, String email) throws ResourceNotFoundException;
+    void removeAdmin(String resourceId, String email) throws ResourceNotFoundException;
+
+    /**
+     * Creates a role based on the resourceId and assigns it to the current user.
+     *
+     * @param resourceId      usually the repository Id.
+     * @param roleDescription usually the repository official name.
+     */
+    void createAndAssignRoleToAuthenticatedUser(String resourceId, String roleDescription);
 
 
     /**
      * Returns the roles of the authenticated user.
-     * 
+     *
      * @return
      */
     Collection<String> getUserRoles();

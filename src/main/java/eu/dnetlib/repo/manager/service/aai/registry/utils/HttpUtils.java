@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.utils;
+package eu.dnetlib.repo.manager.service.aai.registry.utils;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -9,9 +9,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponents;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.Map;
 
 @Component
@@ -48,8 +52,9 @@ public class HttpUtils {
 
     public JsonElement get(String path, Map<String, String> params) {
         RestTemplate restTemplate = new RestTemplate();
-        String url = registryUrl + path + ((params != null) ? createParams(params) : null);
-        ResponseEntity<String> responseEntity = restTemplate.exchange(url, HttpMethod.GET, new HttpEntity<>(createHeaders(user, password)), String.class);
+        String url = createUrl(registryUrl + path, params);
+        ResponseEntity<String> responseEntity = restTemplate.exchange
+                (url, HttpMethod.GET, new HttpEntity<>(createHeaders(user, password)), String.class);
         return getResponseEntityAsJsonElement(responseEntity);
     }
 
@@ -60,18 +65,14 @@ public class HttpUtils {
         return getResponseEntityAsJsonElement(responseEntity);
     }
 
-
-    private String createParams(Map<String, String> params) {
-        StringBuilder ret = new StringBuilder("?");
-        int count = 0;
-        for (Map.Entry<String, String> param : params.entrySet()) {
-            ret.append(param.getKey()).append("=").append(param.getValue());
-            count++;
-            if (count != params.entrySet().size()) {
-                ret.append("&");
-            }
-        }
-        return ret.toString();
+    private String createUrl(String baseAddress, Map<String, String> params) {
+        LinkedMultiValueMap<String, String> multiValueMap = new LinkedMultiValueMap<>();
+        params.forEach((k, v) -> multiValueMap.put(k, Collections.singletonList(v)));
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(baseAddress)
+                .queryParams(multiValueMap)
+                .build().encode();
+        return uriComponents.toString();
     }
 
     private HttpHeaders createHeaders(String username, String password) {
@@ -85,12 +86,13 @@ public class HttpUtils {
 
     private JsonElement getResponseEntityAsJsonElement(ResponseEntity<String> responseEntity) {
 
-        if ( responseEntity == null )
+        if (responseEntity == null)
             return null;
 
         String responseBody = responseEntity.getBody();
-        if ( responseBody != null ) {
+        if (responseBody != null) {
             logger.trace(responseBody);
+
             try {
                 return new JsonParser().parse(responseBody);
             } catch (Exception e) {

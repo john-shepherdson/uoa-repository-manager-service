@@ -11,27 +11,35 @@ import java.util.Map;
 public interface AaiRegistryService {
 
     /**
-     * 1.1 Get CoPersonId by authenticated user's Email
+     * 1.1 Get CoPersonId List by authenticated user's Email
      *
      * @return
      */
-    Integer getCoPersonIdByEmail();
+    List<Integer> getCoPersonIdsByEmail();
 
     /**
-     * 1.2 Get CoPersonId by Email
-     *
-     * @param email
-     * @return
-     */
-    Integer getCoPersonIdByEmail(String email);
-
-    /**
-     * 1. Get CoPersonId List by Email
+     * 1.2 Get CoPersonId List by Email
      *
      * @param email
      * @return
      */
     List<Integer> getCoPersonIdsByEmail(String email);
+
+    /**
+     * 1.3 Get a list of User Identifiers by Email
+     *
+     * @param email
+     * @return
+     */
+    List<String> getUserIdentifiersByEmail(String email);
+
+    /**
+     * 1.3 Get a list of User Identifiers by Email
+     *
+     * @param coPersonId
+     * @return
+     */
+    List<String> getUserIdentifiersByCoPersonId(Integer coPersonId);
 
     /**
      * 2. Get CoPersonId by AAI identifier
@@ -96,6 +104,14 @@ public interface AaiRegistryService {
      * @return
      */
     JsonArray getRolesWithStatus(Integer coPersonId, RoleStatus status);
+
+    /**
+     * 5.3 Get User non admin active roles
+     *
+     * @param coPersonIds
+     * @return
+     */
+    JsonArray getRolesWithStatus(List<Integer> coPersonIds, RoleStatus status);
 
     /**
      * 6. Get Role id of User base on couId.
@@ -188,9 +204,8 @@ public interface AaiRegistryService {
      *
      * @param coPersonId
      * @param couId
-     * @param id
      */
-    void assignMemberRole(Integer coPersonId, Integer couId, Integer id);
+    void assignMemberRole(Integer coPersonId, Integer couId);
 
     /**
      * 16. Remove a member role from a User

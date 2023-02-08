@@ -6,7 +6,6 @@ import eu.dnetlib.repo.manager.exception.ResourceConflictException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.repository.InterfaceComplianceRequestsRepository;
 import eu.dnetlib.repo.manager.service.security.AuthorizationService;
-import org.json.JSONException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -50,7 +49,7 @@ public class InterfaceComplianceService {
                 List<User> repositoryAdmins = authorizationService.getAdminsOfRepo(request.getRepositoryId());
                 emailUtils.sendUserUpdateInterfaceComplianceFailure(repositoryAdmins.stream().map(User::getEmail).collect(Collectors.toList()), repo, iFace, request);
                 emailUtils.sendAdminUpdateInterfaceComplianceFailure(repo, iFace, request);
-            } catch (JSONException | ResourceNotFoundException e) {
+            } catch (ResourceNotFoundException e) {
                 logger.error("Error", e);
             }
         }
@@ -59,7 +58,7 @@ public class InterfaceComplianceService {
 
     private Set<InterfaceComplianceRequest> getOutdated() {
         Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.DATE, -7);
+        calendar.add(Calendar.DATE, -7);    // 7-days-old
         return this.repository.findAllBySubmissionDateBefore(calendar.getTime());
     }
 

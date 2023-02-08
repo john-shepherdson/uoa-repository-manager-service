@@ -52,7 +52,7 @@ public class MonitorServiceImpl implements MonitorService {
                                     String dateFrom,
                                     String dateTo,
                                     String validationStatus,
-                                    String includeJobsTotal) throws JSONException, ValidatorServiceException {
+                                    String includeJobsTotal) throws ValidatorServiceException, NumberFormatException {
 
         /////////////////////////////////////////////////////////////////////////////////////////
         // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
@@ -95,7 +95,6 @@ public class MonitorServiceImpl implements MonitorService {
                         || (job.getValidationType().equals("U") && job.getContentJobStatus().equals("none") && job.getUsageJobStatus().equals("finished") && job.getUsageJobScore() <= 50)) {
                     job.setValidationStatus("failed");
                 }
-
             }
         }
 
@@ -140,7 +139,6 @@ public class MonitorServiceImpl implements MonitorService {
         /////////////////////////////////////////////////////////////////////////////////////////
 
         return retJobs;
-
     }
 
     private int getJobsTotalNumberOfUser(String user, String jobType, String validationStatus) throws ValidatorServiceException {
@@ -166,13 +164,12 @@ public class MonitorServiceImpl implements MonitorService {
     }
 
     @Override
-    public StoredJob getJobSummary(String jobId,
-                                   String groupBy) throws JSONException {
+    public StoredJob getJobSummary(String jobId, String groupBy) {
         logger.debug("Getting job summary with id : " + jobId);
         StoredJob job = null;
         try {
             job = getValidationService().getStoredJob(Integer.parseInt(jobId), groupBy);
-        } catch (ValidatorServiceException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
         /////////////////////////////////////////////////////////////////////////////////////////
@@ -189,4 +186,5 @@ public class MonitorServiceImpl implements MonitorService {
         /////////////////////////////////////////////////////////////////////////////////////////
         return job;
     }
+
 }

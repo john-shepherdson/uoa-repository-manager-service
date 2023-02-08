@@ -40,17 +40,17 @@ class InterfaceComplianceRequestTests {
     }
 
     private InterfaceComplianceRequestId createRequestId() {
-        InterfaceComplianceRequestId id = new InterfaceComplianceRequestId();
-        id.setRepositoryId("repository");
-        id.setInterfaceId("interface");
-        return id;
+        InterfaceComplianceRequestId requestId = new InterfaceComplianceRequestId();
+        requestId.setRepositoryId("repository");
+        requestId.setInterfaceId("interface");
+        return requestId;
     }
 
     private InterfaceComplianceRequest createRequest(String compatibilityLevel) {
         InterfaceComplianceRequest request = new InterfaceComplianceRequest();
-        InterfaceComplianceRequestId id = createRequestId();
-        request.setRepositoryId(id.getRepositoryId());
-        request.setInterfaceId(id.getInterfaceId());
+        InterfaceComplianceRequestId requestId = createRequestId();
+        request.setRepositoryId(requestId.getRepositoryId());
+        request.setInterfaceId(requestId.getInterfaceId());
         request.setDesiredCompatibilityLevel(compatibilityLevel);
         request.setSubmissionDate(new Date());
         return request;

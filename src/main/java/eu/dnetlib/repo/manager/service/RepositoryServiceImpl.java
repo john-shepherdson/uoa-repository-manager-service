@@ -4,24 +4,20 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.enabling.Vocabulary;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.repo.manager.domain.*;
-import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
-import eu.dnetlib.repo.manager.service.security.AuthoritiesUpdater;
 import eu.dnetlib.repo.manager.service.security.AuthorizationService;
 import eu.dnetlib.repo.manager.service.security.RoleMappingService;
 import eu.dnetlib.repo.manager.utils.Converter;
 import eu.dnetlib.repo.manager.utils.DateUtils;
 import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.json.JSONException;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,13 +30,11 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.annotation.PostConstruct;
-import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,7 +47,6 @@ public class RepositoryServiceImpl implements RepositoryService {
     private final AuthorizationService authorizationService;
     private final RoleMappingService roleMappingService;
     private final AaiRegistryService registryCalls;
-    private final AuthoritiesUpdater authoritiesUpdater;
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
     private final VocabularyLoader vocabularyLoader;
@@ -88,11 +81,9 @@ public class RepositoryServiceImpl implements RepositoryService {
     public RepositoryServiceImpl(AuthorizationService authorizationService,
                                  RoleMappingService roleMappingService,
                                  AaiRegistryService registryCalls,
-                                 AuthoritiesUpdater authoritiesUpdater,
                                  VocabularyLoader vocabularyLoader,
                                  RestTemplate restTemplate,
                                  ObjectMapper objectMapper,
-//                                 Converter converter,
                                  @Lazy EmailUtils emailUtils,
                                  @Lazy ValidatorService validatorService,
                                  @Lazy PiWikService piWikService,
@@ -100,7 +91,6 @@ public class RepositoryServiceImpl implements RepositoryService {
         this.authorizationService = authorizationService;
         this.roleMappingService = roleMappingService;
         this.registryCalls = registryCalls;
-        this.authoritiesUpdater = authoritiesUpdater;
         this.vocabularyLoader = vocabularyLoader;
         this.piWikService = piWikService;
         this.emailUtils = emailUtils;
@@ -136,7 +126,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         }
 
         httpHeaders = new HttpHeaders();
-        httpHeaders.setContentType(MediaType.valueOf(MediaType.APPLICATION_JSON_VALUE));
+        httpHeaders.setContentType(MediaType.APPLICATION_JSON);
 
         for (String vocName : vocabularyNames) {
             vocabularyMap.put(vocName, vocabularyLoader.getVocabulary(vocName, Locale.ENGLISH, Locale.ROOT));
@@ -161,7 +151,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     //  and the "requestFilter.setId(repoId)" should return only one result at a time, thus,
     //  another way for paging must be implemented.
     @Override
-    public List<Repository> getRepositories(List<String> ids) throws JSONException {
+    public List<Repository> getRepositories(List<String> ids) {
         return getRepositories(ids, 0, 10);
     }
 
@@ -190,7 +180,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     //  and the "requestFilter.setId(repoId)" should return only one result at a time, thus,
     //  another way for paging must be implemented.
     @Override
-    public List<RepositorySnippet> getRepositoriesSnippets(List<String> ids) throws Exception {
+    public List<RepositorySnippet> getRepositoriesSnippets(List<String> ids) {
         return getRepositoriesSnippets(ids, 0, 10);
     }
 
@@ -198,8 +188,8 @@ public class RepositoryServiceImpl implements RepositoryService {
     //  and the "requestFilter.setId(repoId)" should return only one result at a time, thus,
     //  another way for paging must be implemented.
     @Override
-    public List<RepositorySnippet> getRepositoriesSnippets(List<String> ids, int page, int size) throws Exception {
-        List<RepositorySnippet> resultSet;
+    public List<RepositorySnippet> getRepositoriesSnippets(List<String> ids, int page, int size) {
+        List<RepositorySnippet> resultSet = null;
         List<DatasourceDetails> datasourceDetailsList = new ArrayList<>();
 
         // here page should be 0
@@ -208,7 +198,6 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         for (String repoId : ids) {
             requestFilter.setId(repoId);
-
             DatasourceResponse rs = restTemplate.postForObject(uriComponents.toUri(), requestFilter, DatasourceResponse.class);
             if (rs == null) {
                 logger.error("The \"DatasourceResponse\" is null!");
@@ -217,15 +206,18 @@ public class RepositoryServiceImpl implements RepositoryService {
             }
         }
 
-        resultSet = objectMapper.readValue(objectMapper.writeValueAsString(datasourceDetailsList),
-                objectMapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class));
-
-        if (logger.isDebugEnabled()) {
-            logger.debug("resultSet: {}", objectMapper.writeValueAsString(resultSet));
+        try {
+            resultSet = objectMapper.readValue(objectMapper.writeValueAsString(datasourceDetailsList),
+                    objectMapper.getTypeFactory().constructCollectionType(List.class, RepositorySnippet.class));
+            if (logger.isDebugEnabled()) {
+                logger.debug("resultSet: {}", objectMapper.writeValueAsString(resultSet));
+            }
+            resultSet.parallelStream().forEach(repositorySnippet -> {
+                repositorySnippet.setPiwikInfo(piWikService.getPiwikSiteForRepo(repositorySnippet.getId()));
+            });
+        } catch (JsonProcessingException e) {
+            logger.error("Error deserializing.", e);
         }
-        resultSet.parallelStream().forEach(repositorySnippet -> {
-            repositorySnippet.setPiwikInfo(piWikService.getPiwikSiteForRepo(repositorySnippet.getId()));
-        });
         return resultSet;
     }
 
@@ -233,7 +225,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public List<RepositorySnippet> getRepositoriesByCountry(String country,
                                                             String mode,
-                                                            Boolean managed) throws IOException {
+                                                            Boolean managed) {
         logger.debug("Getting repositories by country!");
         int page = 0;
         int size = 100;
@@ -256,7 +248,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     public List<RepositorySnippet> searchRegisteredRepositories(String country, String typology, String englishName,
-                                                                String officialName, String requestSortBy, String order, int page, int pageSize) throws Exception {
+                                                                String officialName, String requestSortBy, String order, int page, int pageSize) {
 
         logger.debug("Searching registered repositories");
 
@@ -289,7 +281,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public List<Repository> getRepositoriesOfUser(String page, String size) throws JSONException {
+    public List<Repository> getRepositoriesOfUser(String page, String size) {
         logger.debug("Retrieving repositories of authenticated user : {}",
                 ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail());
         Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles());
@@ -297,19 +289,19 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public List<Repository> getRepositoriesOfUser(String userEmail, String page, String size) throws JSONException {
+    public List<Repository> getRepositoriesOfUser(String userEmail, String page, String size) {
         logger.debug("Retrieving repositories of authenticated user : {}", userEmail);
         Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRolesByEmail(userEmail));
         return getRepositories(new ArrayList<>(repoIds));
     }
 
     @Override
-    public List<RepositorySnippet> getRepositoriesSnippetsOfUser(String page, String size) throws Exception {
+    public List<RepositorySnippet> getRepositoriesSnippetsOfUser(String page, String size) {
         return getRepositoriesSnippetsOfUser(null, page, size);
     }
 
     @Override
-    public List<RepositorySnippet> getRepositoriesSnippetsOfUser(String userEmail, String page, String size) throws Exception {
+    public List<RepositorySnippet> getRepositoriesSnippetsOfUser(String userEmail, String page, String size) {
         int from = Integer.parseInt(page) * Integer.parseInt(size);
         int to = from + Integer.parseInt(size);
         List<String> repoIds = new ArrayList<>();
@@ -363,7 +355,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public List<Repository> getRepositoriesByName(String name,
                                                   String page,
-                                                  String size) throws JSONException {
+                                                  String size) {
 
         logger.debug("Retrieving repositories with official name : {}", name);
         UriComponents uriComponents = searchDatasourceUri("0", "100");
@@ -402,7 +394,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Repository addRepository(String datatype, Repository repository) throws Exception {
+    public Repository addRepository(String datatype, Repository repository) {
 
         logger.debug("storing '{}' repository with id: {}", datatype, repository.getId());
 
@@ -433,32 +425,7 @@ public class RepositoryServiceImpl implements RepositoryService {
             this.latentUpdate(repository, SecurityContextHolder.getContext().getAuthentication());
         }
 
-        // TODO: move the following code elsewhere (creation and assignment of role to user) ??
-        // Create new role
-        String newRoleName = roleMappingService.getRoleIdByRepoId(repository.getId());
-        Role newRole = new Role(newRoleName, repository.getOfficialname());
-        Integer couId = null;
-        try {
-            couId = registryCalls.createRole(newRole);
-        } catch (HttpClientErrorException e) {
-            couId = registryCalls.getCouId(newRoleName);
-            if (couId == null) {
-                logger.error(String.format("Could not create role '%s'", newRoleName), e);
-            }
-        } catch (Exception e) {
-            logger.error(String.format("Could not create role '%s'", newRoleName), e);
-            throw e;
-        }
-
-        // Assign new role to the user that created it
-        Integer coPersonId = registryCalls.getCoPersonIdByIdentifier();
-        if (couId != null) {
-            Integer role = registryCalls.getRoleId(coPersonId, couId);
-            registryCalls.assignMemberRole(coPersonId, couId, role);
-
-            // Add role to current user authorities
-            authoritiesUpdater.addRole(roleMappingService.convertRepoIdToAuthority(repository.getId()));
-        }
+        authorizationService.createAndAssignRoleToAuthenticatedUser(repository.getId(), repository.getOfficialname());
 
         return repository;
     }
@@ -486,7 +453,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     @Override
-    public Repository updateRepository(Repository repository, Authentication authentication) throws Exception {
+    public Repository updateRepository(Repository repository, Authentication authentication) {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/update/")
                 .build()
@@ -507,7 +474,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         return repository;
     }
 
-    private void storeRepository(Repository repository, Authentication authentication) throws Exception {
+    private void storeRepository(Repository repository, Authentication authentication) {
 
         Date utilDate = new Date();
         Timestamp date = new Timestamp(utilDate.getTime());
@@ -550,13 +517,12 @@ public class RepositoryServiceImpl implements RepositoryService {
                                                       RepositoryInterface repositoryInterface,
                                                       String desiredCompatibilityLevel) throws Exception {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Repository e = this.getRepositoryById(repoId);
-        repositoryInterface = fillInterfaceFields(e, repositoryInterface, datatype);
+        Repository repo = this.getRepositoryById(repoId);
+        repositoryInterface = fillInterfaceFields(repo, repositoryInterface, datatype);
 
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/add/")
-                .build()
-                .encode();
+                .build().encode();
 
         HttpEntity<RepositoryInterface> httpEntity = new HttpEntity<>(repositoryInterface, httpHeaders);
         restTemplate.postForObject(uriComponents.toUri(), httpEntity, String.class);
@@ -564,15 +530,17 @@ public class RepositoryServiceImpl implements RepositoryService {
         // Explicitly update validation set (updating the interface does not allow updating the set value)
         this.updateValidationSet(repoId, repositoryInterface.getId(), repositoryInterface.getAccessSet());
 
-        emailUtils.sendAdminRegisterInterfaceEmail(e, comment, repositoryInterface, authentication);
-        emailUtils.sendUserRegisterInterfaceEmail(e, comment, repositoryInterface, authentication);
+        emailUtils.sendAdminRegisterInterfaceEmail(repo, comment, repositoryInterface, desiredCompatibilityLevel, authentication);
+        emailUtils.sendUserRegisterInterfaceEmail(repo, comment, repositoryInterface, desiredCompatibilityLevel, authentication);
 
-        if (desiredCompatibilityLevel != null && (repositoryInterface.getCompatibility() == null || !repositoryInterface.getCompatibility().equals(desiredCompatibilityLevel))) {
+        String prevCompatibilityLevel = repositoryInterface.getCompatibility();
+        if ( (desiredCompatibilityLevel != null)
+                && ((prevCompatibilityLevel == null) || ! prevCompatibilityLevel.equals(desiredCompatibilityLevel))) {
             InterfaceComplianceRequest request = new InterfaceComplianceRequest(repoId, repositoryInterface.getId(), desiredCompatibilityLevel);
             interfaceComplianceService.create(request);
         }
 
-        submitInterfaceValidation(e, getAuthenticatedUser().getEmail(), repositoryInterface, false, repositoryInterface.getCompatibility());
+        submitInterfaceValidation(repo, getAuthenticatedUser().getEmail(), repositoryInterface, false, desiredCompatibilityLevel);
 
         return repositoryInterface;
     }
@@ -581,7 +549,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     public RepositoryInterface updateRepositoryInterface(String repoId,
                                                          String comment,
                                                          RepositoryInterface repositoryInterface,
-                                                         String desiredCompatibilityLevel) throws Exception {
+                                                         String desiredCompatibilityLevel) throws ResourceNotFoundException, ValidatorServiceException {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Repository repository = this.getRepositoryById(repoId);
         if (repositoryInterface.getId() != null) {
@@ -593,8 +561,8 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         this.updateValidationSet(repoId, repositoryInterface.getId(), repositoryInterface.getAccessSet());
 
-        emailUtils.sendAdminUpdateInterfaceEmail(repository, comment, repositoryInterface, authentication);
-        emailUtils.sendUserUpdateInterfaceEmail(repository, comment, repositoryInterface, authentication);
+        emailUtils.sendAdminUpdateInterfaceEmail(repository, comment, repositoryInterface, desiredCompatibilityLevel, authentication);
+        emailUtils.sendUserUpdateInterfaceEmail(repository, comment, repositoryInterface, desiredCompatibilityLevel, authentication);
 
         if (desiredCompatibilityLevel != null && (repositoryInterface.getCompatibility() == null || !repositoryInterface.getCompatibility().equals(desiredCompatibilityLevel))) {
             InterfaceComplianceRequest request = new InterfaceComplianceRequest(repoId, repositoryInterface.getId(), desiredCompatibilityLevel);
@@ -704,8 +672,8 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         RequestFilter requestFilter = new RequestFilter();
         requestFilter.setRegisteredby(userEmail);
-        Object result = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String[].class);
-        return (result != null) ? Collections.singletonList(result.toString()) : null;
+        String[] result = restTemplate.postForObject(uriComponents.toUri(), requestFilter, String[].class);
+        return (result != null) ? Arrays.asList(result) : null;
     }
 
     private Vocabulary getVocabulary(String vocName) {
@@ -721,7 +689,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     public Map<String, String> getCompatibilityClasses(String mode) {
 
         logger.debug("Getting compatibility classes for mode: {}", mode);
-        Map<String, String> retMap = new HashMap<String, String>();
+        Map<String, String> retMap = new HashMap<>();
 
         Map<String, String> compatibilityClasses = this.getVocabulary("dnet:compatibilityLevel").getAsMap();
         boolean foundData = false;
@@ -756,7 +724,7 @@ public class RepositoryServiceImpl implements RepositoryService {
 
         logger.debug("Getting datasource classes for mode: {}", mode);
 
-        Map<String, String> retMap = new HashMap<String, String>();
+        Map<String, String> retMap = new HashMap<>();
 
         // TODO: refactor (remove?)
         for (Map.Entry<String, String> entry : this.getVocabulary("dnet:datasource_typologies").getAsMap().entrySet()) {
@@ -850,7 +818,7 @@ public class RepositoryServiceImpl implements RepositoryService {
             return Collections.singletonMap("lastCollectionDate", DateUtils.toString(getRepositoryInterface("openaire____::" + mode).get(0).getLastCollectionDate()));
     }
 
-    private void updateValidationSet(String repositoryId, String repositoryInterfaceId, String validationSet) throws Exception {
+    private void updateValidationSet(String repositoryId, String repositoryInterfaceId, String validationSet) {
         UriComponents uriComponents = UriComponentsBuilder
                 .fromHttpUrl(baseAddress + "/ds/api/oaiset")
                 .queryParam("dsId", repositoryId)
@@ -994,22 +962,19 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     private List<String> getRoleIdsFromUserRoles(String userEmail) {
-        Integer coPersonId = registryCalls.getCoPersonIdByEmail(userEmail);
+        List<Integer> coPersonId = registryCalls.getCoPersonIdsByEmail(userEmail);
         JsonArray roles;
         ArrayList<String> roleIds = new ArrayList<>();
         ArrayList<Integer> couIds = new ArrayList<>();
         if (coPersonId != null) {
             roles = registryCalls.getRolesWithStatus(coPersonId, AaiRegistryService.RoleStatus.ACTIVE);
             for (JsonElement role : roles) {
-                JsonObject object = role.getAsJsonObject();
-                if (object.get("CouId") == null) {
-                    continue;
-                }
-                couIds.add(object.get("CouId").getAsInt());
+                JsonElement couId = role.getAsJsonObject().get("CouId");
+                if (couId != null)
+                    couIds.add(couId.getAsInt());
             }
 
             roleIds.addAll(registryCalls.getCouNames(couIds).values());
-
         }
         return roleIds;
     }

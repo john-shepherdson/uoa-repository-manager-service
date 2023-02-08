@@ -1,12 +1,12 @@
 package eu.dnetlib.repo.manager.service;
 
+import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import org.json.JSONException;
 import org.springframework.security.core.Authentication;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -16,45 +16,43 @@ public interface RepositoryService {
     // TODO: move this elsewhere
     Country[] getCountries();
 
-    List<Repository> getRepositories(List<String> ids) throws JSONException;
+    List<Repository> getRepositories(List<String> ids);
 
-    List<Repository> getRepositories(List<String> ids, int page, int size) throws JSONException;
+    List<Repository> getRepositories(List<String> ids, int page, int size);
 
     List<RepositorySnippet> getRepositoriesSnippets(List<String> ids) throws Exception;
 
     List<RepositorySnippet> getRepositoriesSnippets(List<String> ids, int page, int size) throws Exception;
 
-    List<RepositorySnippet> getRepositoriesByCountry(String country, String mode, Boolean managed) throws JSONException, IOException;
+    List<RepositorySnippet> getRepositoriesByCountry(String country, String mode, Boolean managed);
 
     // TODO: remove?
-    List<Repository> getRepositoriesOfUser(String page, String size) throws JSONException, IOException;
+    List<Repository> getRepositoriesOfUser(String page, String size);
 
     // TODO: remove?
-    List<Repository> getRepositoriesOfUser(String userEmail,
-                                           String page,
-                                           String size) throws JSONException, IOException;
+    List<Repository> getRepositoriesOfUser(String userEmail, String page, String size);
 
-    List<RepositorySnippet> getRepositoriesSnippetsOfUser(String page, String size) throws Exception;
+    List<RepositorySnippet> getRepositoriesSnippetsOfUser(String page, String size);
 
-    List<RepositorySnippet> getRepositoriesSnippetsOfUser(String userEmail, String page, String size) throws Exception;
+    List<RepositorySnippet> getRepositoriesSnippetsOfUser(String userEmail, String page, String size);
 
-    RepositorySnippet getRepositorySnippetById(String id) throws JSONException, ResourceNotFoundException;
+    RepositorySnippet getRepositorySnippetById(String id) throws ResourceNotFoundException;
 
-    Repository getRepositoryById(String id) throws JSONException, ResourceNotFoundException;
+    Repository getRepositoryById(String id) throws ResourceNotFoundException;
 
     List<Repository> getRepositoriesByName(String name,
                                            String page,
-                                           String size) throws JSONException;
+                                           String size);
 
     List<RepositorySnippet> searchRegisteredRepositories(String country, String typology, String englishName,
                                                          String officialName, String requestSortBy, String order,
-                                                         int page, int pageSize) throws Exception;
+                                                         int page, int pageSize);
 
     Integer getTotalRegisteredRepositories();
 
-    List<RepositoryInterface> getRepositoryInterface(String id) throws JSONException;
+    List<RepositoryInterface> getRepositoryInterface(String id);
 
-    Repository addRepository(String datatype, Repository repository) throws Exception;
+    Repository addRepository(String datatype, Repository repository);
 
     void deleteRepositoryInterface(String id, String registeredBy);
 
@@ -70,11 +68,9 @@ public interface RepositoryService {
 
     List<Timezone> getTimezones();
 
-    Repository updateRepository(Repository repository, Authentication authentication) throws Exception;
+    Repository updateRepository(Repository repository, Authentication authentication);
 
-    List<String> getUrlsOfUserRepos(String user_email,
-                                    String page,
-                                    String size);
+    List<String> getUrlsOfUserRepos(String userEmail, String page, String size);
 
     Map<String, String> getCompatibilityClasses(String mode);
 
@@ -86,7 +82,7 @@ public interface RepositoryService {
 
     Map<String, String> getListLatestUpdate(String mode);
 
-    RepositoryInterface updateRepositoryInterface(String repoId, String comment, RepositoryInterface repositoryInterface, String desiredCompatibilityLevel) throws Exception;
+    RepositoryInterface updateRepositoryInterface(String repoId, String comment, RepositoryInterface repositoryInterface, String desiredCompatibilityLevel) throws ResourceNotFoundException, ValidatorServiceException;
 
     void updateInterfaceCompliance(String repositoryId, String repositoryInterfaceId, String compliance);
 }

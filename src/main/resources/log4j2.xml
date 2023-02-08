@@ -9,7 +9,13 @@
         <Root level="info">
             <AppenderRef ref="LogToConsole"/>
         </Root>
-        <Logger name="org.springframework.boot" level="error" additivity="false">
+        <Logger name="eu.dnetlib.repo.manager" level="info" additivity="false"> <!-- Make this "debug", to see debug-logs during development. -->
+            <AppenderRef ref="LogToConsole"/>
+        </Logger>
+        <Logger name="org.springframework.boot" level="warn" additivity="false">
+            <AppenderRef ref="LogToConsole"/>
+        </Logger>
+        <Logger name="springfox.documentation" level="warn" additivity="false">
             <AppenderRef ref="LogToConsole"/>
         </Logger>
     </Loggers>

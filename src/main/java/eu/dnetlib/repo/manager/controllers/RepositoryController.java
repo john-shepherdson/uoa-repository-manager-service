@@ -26,7 +26,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import javax.ws.rs.core.Response;
-import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +62,7 @@ public class RepositoryController {
     @ResponseBody
     public List<RepositorySnippet> getRepositoriesByCountry(@PathVariable("country") String country,
                                                             @PathVariable("mode") String mode,
-                                                            @RequestParam(value = "managed", required = false) Boolean managed) throws JSONException, IOException {
+                                                            @RequestParam(value = "managed", required = false) Boolean managed) {
         return repositoryService.getRepositoriesByCountry(country, mode, managed);
     }
 
@@ -83,7 +82,7 @@ public class RepositoryController {
     public void updateRepositoriesTerms(@RequestBody List<RepositoryTerms> repositoriesTerms) throws Exception {
         Date date = new Date();
         if (repositoriesTerms != null) {
-        for (RepositoryTerms terms : repositoriesTerms) {
+            for (RepositoryTerms terms : repositoriesTerms) {
                 Repository repository = repositoryService.getRepositoryById(terms.getId());
                 repository.setConsentTermsOfUse(terms.getConsentTermsOfUse());
                 repository.setFullTextDownload(terms.getFullTextDownload());
@@ -104,7 +103,7 @@ public class RepositoryController {
                                                                 @RequestParam("requestSortBy") String requestSortBy,
                                                                 @RequestParam("order") String order,
                                                                 @PathVariable("page") int page,
-                                                                @PathVariable("size") int pageSize) throws Exception {
+                                                                @PathVariable("size") int pageSize) {
 
         return repositoryService.searchRegisteredRepositories(country, typology, englishName, officialName, requestSortBy, order, page, pageSize);
     }
@@ -113,13 +112,13 @@ public class RepositoryController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PostAuthorize("hasAnyAuthority('SUPER_ADMINISTRATOR', 'CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOf(#id) or (returnObject.registeredby==null and hasAuthority('REGISTERED_USER'))")
-    public Repository getRepositoryById(@PathVariable("id") String id) throws JSONException, ResourceNotFoundException {
+    public Repository getRepositoryById(@PathVariable("id") String id) throws ResourceNotFoundException {
         Repository repo = repositoryService.getRepositoryById(id);
 
         if (repo != null)
-            logger.info("Returning repository " + repo.getId() + " registered by " + repo.getRegisteredby());
+            logger.info("Returning repository {} registered by {}", repo.getId(), repo.getRegisteredby());
         else
-            logger.info("Requested repository " + id + " not found");
+            logger.info("Requested repository {} not found", id);
         return repo;
     }
 
@@ -142,7 +141,7 @@ public class RepositoryController {
     @ResponseBody
     public List<Repository> getRepositoriesByName(@PathVariable("name") String name,
                                                   @PathVariable("page") String page,
-                                                  @PathVariable("size") String size) throws JSONException {
+                                                  @PathVariable("size") String size) {
         return repositoryService.getRepositoriesByName(name, page, size);
     }
 
@@ -150,7 +149,7 @@ public class RepositoryController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PostAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOf(#id) or (@repositoryService.getRepositoryById(#id).registeredby==null and hasAuthority('REGISTERED_USER'))")
-    public List<RepositoryInterface> getRepositoryInterface(@PathVariable("id") String id) throws JSONException {
+    public List<RepositoryInterface> getRepositoryInterface(@PathVariable("id") String id) {
         return repositoryService.getRepositoryInterface(id);
     }
 
@@ -160,7 +159,7 @@ public class RepositoryController {
 //    @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or (hasAuthority(@authorizationService.convertRepoIdToRoleId(#repository.id)) or hasAuthority(@authorizationService.convertRepoIdToRoleId(returnObject.id)))")
     @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or hasAuthority('REGISTERED_USER')")
     public Repository addRepository(@RequestParam("datatype") String datatype,
-                                    @RequestBody Repository repository) throws Exception {
+                                    @RequestBody Repository repository) {
 
         return repositoryService.addRepository(datatype, repository);
     }
@@ -193,7 +192,7 @@ public class RepositoryController {
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOf(#repository.id)")
-    public Repository updateRepository(@RequestBody Repository repository, Authentication authentication) throws Exception {
+    public Repository updateRepository(@RequestBody Repository repository, Authentication authentication) {
         return repositoryService.updateRepository(repository, authentication);
     }
 
@@ -261,7 +260,7 @@ public class RepositoryController {
     @RequestMapping(value = "/getListLatestUpdate/{mode}", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public Map<String, String> getListLatestUpdate(@PathVariable("mode") String mode) throws JSONException {
+    public Map<String, String> getListLatestUpdate(@PathVariable("mode") String mode) {
         return repositoryService.getListLatestUpdate(mode);
     }
 

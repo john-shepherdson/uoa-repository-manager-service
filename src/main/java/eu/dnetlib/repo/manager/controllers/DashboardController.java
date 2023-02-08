@@ -55,22 +55,21 @@ public class DashboardController {
     @PreAuthorize("hasAuthority('REGISTERED_USER')")
     public CollectionMonitorSummary getCollectionMonitorSummary(
             @PathVariable("repoId") String repoId,
-            @RequestParam(name = "size", required = false, defaultValue = "20") int size) throws JSONException {
+            @RequestParam(name = "size", required = false, defaultValue = "20") int summarySize) throws JSONException {
 
-        List<AggregationInfo> aggregationInfo = aggregationService.getRepositoryAggregations(repoId, 0, size);
+        List<AggregationInfo> aggregationInfoList = aggregationService.getRepositoryAggregations(repoId);
+
         CollectionMonitorSummary collectionMonitorSummary = new CollectionMonitorSummary();
-        collectionMonitorSummary.setAggregationInfo(aggregationInfo);
-        size = 0;
-        do {
-            aggregationInfo = aggregationService.getRepositoryAggregations(repoId, size, size + 50);
-            for (AggregationInfo aggregationDetail : aggregationInfo) {
-                if (aggregationDetail.isIndexedVersion()) {
-                    collectionMonitorSummary.setLastIndexedVersion(aggregationDetail);
-                    break;
-                }
+        // Set the "aggregationInfo" for the first <number of> requested aggregations, in order to create a "summary".
+        collectionMonitorSummary.setAggregationInfo(aggregationInfoList.subList(0, Math.min(summarySize, aggregationInfoList.size())));
+
+        // Search for the last indexed version and set the "collectionMonitorSummary".
+        for ( AggregationInfo aggregationInfo : aggregationInfoList ) {
+            if ( aggregationInfo.isIndexedVersion() ) {
+                collectionMonitorSummary.setLastIndexedVersion(aggregationInfo);
+                break;
             }
-            size += 30;
-        } while (aggregationInfo.size() != 0 && collectionMonitorSummary.getLastIndexedVersion() == null);
+        }
 
         return collectionMonitorSummary;
     }

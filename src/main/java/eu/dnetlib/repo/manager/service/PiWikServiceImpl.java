@@ -226,12 +226,12 @@ public class PiWikServiceImpl implements PiWikService {
 
     @Override
     public Integer getTotal() {
-        return new JdbcTemplate(dataSource).queryForObject(GET_PIWIK_SITES_TOTAL, new Object[]{}, Integer.class);
+        return new JdbcTemplate(dataSource).queryForObject(GET_PIWIK_SITES_TOTAL, Integer.class, new Object[]{});
     }
 
     @Override
     public Integer getValidated(boolean validated) {
         String finalizedQuery = GET_PIWIK_SITES_TOTAL + " where validated = ?";
-        return new JdbcTemplate(dataSource).queryForObject(finalizedQuery, new Object[]{validated}, Integer.class);
+        return new JdbcTemplate(dataSource).queryForObject(finalizedQuery, Integer.class, validated);
     }
 }

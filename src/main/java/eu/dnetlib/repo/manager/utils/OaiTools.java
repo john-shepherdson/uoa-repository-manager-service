@@ -25,7 +25,7 @@ public class OaiTools {
 		disableSslVerification();
 	}
 
-	private static Logger logger = LoggerFactory.getLogger(OaiTools.class);
+	private static final Logger logger = LoggerFactory.getLogger(OaiTools.class);
 
 	public static List<String> getSetsOfRepo(String baseUrl) throws Exception {
 		try {
@@ -36,8 +36,8 @@ public class OaiTools {
 			List<Set> sets = new ArrayList<>(setList.asList());
 			while (token != null) {
 				setList = harvester.listSets(token);
-				token = setList.getResumptionToken();
 				sets.addAll(setList.asList());
+				token = setList.getResumptionToken();
 			}
 
 			List<String> ret = new ArrayList<String>();

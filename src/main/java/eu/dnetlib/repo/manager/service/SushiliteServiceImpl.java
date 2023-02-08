@@ -95,22 +95,20 @@ public class SushiliteServiceImpl implements SushiliteService {
         Customer customer = reportResponseWrapper.getReportResponse().getReportWrapper().getReport().getCustomer();
         List<ReportItem> allReportItems = customer.getReportItems();
 
-        if ( allReportItems != null) {
+        if ( allReportItems != null ) {
             try {
                 int totalItems = allReportItems.size();
                 int size = Integer.parseInt(pageSize);
                 int offset = (Integer.parseInt(page) * size);
-
-                if (offset < totalItems ) {
+                if ( offset < totalItems ) {
                     int upperIndex = (offset + size);
-                    if (upperIndex > totalItems) {
+                    if ( upperIndex > totalItems ) {
                         upperIndex = totalItems;
                     }
                     requestedItemList = allReportItems.subList(offset, upperIndex);
                 }
             } catch (NumberFormatException e) {
-                logger.debug("Exception on getReportResults - trying to cast strings to integers", e);
-                //emailUtils.reportException(e);
+                logger.error("Exception on getReportResults - trying to cast strings to integers", e);
                 throw e;
             }
         }

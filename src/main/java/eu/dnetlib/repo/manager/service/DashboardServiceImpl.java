@@ -39,41 +39,50 @@ public class DashboardServiceImpl implements DashboardService {
 
         try {
             List<RepositorySnippet> repositoriesOfUser = repositoryService.getRepositoriesSnippetsOfUser(userEmail, page, size);
-            for (RepositorySnippet repository : repositoriesOfUser) {
+            for (RepositorySnippet repository : repositoriesOfUser)
+            {
+                String repoId = repository.getId();
+                String repoOfficialName = repository.getOfficialname();
+
                 RepositorySummaryInfo repositorySummaryInfo = new RepositorySummaryInfo();
-                repositorySummaryInfo.setId(repository.getId());
-                repositorySummaryInfo.setRepositoryName(repository.getOfficialname());
+                repositorySummaryInfo.setId(repoId);
+                repositorySummaryInfo.setRepositoryName(repoOfficialName);
                 repositorySummaryInfo.setLogoURL(repository.getLogoUrl());
 
                 //TODO getRepositoryAggregations returns only the 20 more recent items. Is it positive that we will find an indexed version there?
+                boolean isIndexedVersionFound = false;
                 long start = System.currentTimeMillis();
-                List<AggregationInfo> aggregationInfoList = aggregationService.getRepositoryAggregations(repository.getId(), 0, 20);
+                List<AggregationInfo> aggregationInfoList = aggregationService.getRepositoryAggregations(repoId, 0, 20);
                 for (AggregationInfo aggregationInfo : aggregationInfoList) {
                     if (aggregationInfo.isIndexedVersion()) {
                         repositorySummaryInfo.setRecordsCollected(aggregationInfo.getNumberOfRecords());
                         repositorySummaryInfo.setLastIndexedVersion(DateUtils.toDate(aggregationInfo.getDate()));
+                        isIndexedVersionFound = true;
                         break;
                     }
                 }
                 long end = System.currentTimeMillis();
-                System.out.println("Got repo aggregations in " + (end - start) + "ms");
+                if ( isIndexedVersionFound )
+                    logger.debug("Got repo aggregations in " + (end - start) + "ms");
+                else
+                    logger.warn("Could not find repo aggregations, after " + (end - start) + "ms!");
 
                 try {
-                    MetricsInfo metricsInfo = repositoryService.getMetricsInfoForRepository(repository.getId());
+                    MetricsInfo metricsInfo = repositoryService.getMetricsInfoForRepository(repoId);
                     repositorySummaryInfo.setTotalDownloads(metricsInfo.getMetricsNumbers().getTotalDownloads());
                     repositorySummaryInfo.setTotalViews(metricsInfo.getMetricsNumbers().getTotalViews());
                 } catch (RepositoryServiceException e) {
-                    logger.error("Exception getting metrics info for repository: " + repository.getId(), e);
+                    logger.error("Exception getting metrics info for repository: {}, {} ", repoId, repoOfficialName, e);
                 }
 
                 try {
-                    List<BrowseEntry> events = brokerService.getTopicsForDatasource(repository.getOfficialname());
+                    List<BrowseEntry> events = brokerService.getTopicsForDatasource(repoOfficialName);
                     Long totalEvents = 0L;
                     for (BrowseEntry browseEntry : events)
                         totalEvents += browseEntry.getSize();
                     repositorySummaryInfo.setEnrichmentEvents(totalEvents);
                 } catch (BrokerException e) {
-                    logger.error("Exception getting broker events for repository: " + repository.getId(), e);
+                    logger.error("Exception getting broker events for repository: {}, {} ", repoId, repoOfficialName, e);
                 }
 
                 repositorySummaryInfoList.add(repositorySummaryInfo);

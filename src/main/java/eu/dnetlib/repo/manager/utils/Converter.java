@@ -1,15 +1,9 @@
 package eu.dnetlib.repo.manager.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import eu.dnetlib.repo.manager.domain.*;
+import eu.dnetlib.repo.manager.domain.Timezone;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -18,61 +12,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-@Component
 public class Converter {
 
     private static final Logger logger = LoggerFactory.getLogger(Converter.class);
 
-    private final ObjectMapper objectMapper;
-
-    public Converter() {
-        objectMapper = new ObjectMapper()/*.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)*/;
-    }
-    public Repository toRepository(Object repositoryObject) {
-
-        Repository repository = objectMapper.convertValue(repositoryObject, Repository.class);
-
-        return repository;
+    private Converter() {
     }
 
-    public RepositorySnippet toRepositorySnippet(JSONObject repositorySnippetObject) {
-
-        RepositorySnippet snippet = objectMapper.convertValue(repositorySnippetObject, RepositorySnippet.class);
-
-        return snippet;
-    }
-
-    public List<Repository> toRepositoryList(JSONObject json) throws JSONException {
-
-        List<Repository> resultSet = new ArrayList<>();
-        JSONArray rs = json.getJSONArray("datasourceInfo");
-        for (int i = 0; i < rs.length(); i++)
-            resultSet.add(toRepository(rs.getJSONObject(i)));
-        return resultSet;
-    }
-
-    public List<RepositoryInterface> toRepositoryInterfaceList(List<ApiDetails> apiDetailsList) {
-
-        List<RepositoryInterface> resultSet = new ArrayList<>();
-
-        for (ApiDetails entry : apiDetailsList)
-            resultSet.add(toRepositoryInterface(entry));
-        return resultSet;
-    }
-
-    public RepositoryInterface toRepositoryInterface(Object repositoryInterfaceObject) {
-
-        RepositoryInterface repoInterface = objectMapper.convertValue(repositoryInterfaceObject, RepositoryInterface.class);
-
-        return repoInterface;
-    }
-
-    public String toJson(Repository repository) throws JsonProcessingException {
-
-        return objectMapper.writeValueAsString(repository);
-    }
-
-    public List<String> readFile(String filename) {
+    public static List<String> readFile(String filename) {
         String line;
         List<String> list = new ArrayList<>();
         try {
@@ -88,7 +35,7 @@ public class Converter {
         return list;    // It may be empty.
     }
 
-    public List<Timezone> toTimezones(List<String> timezones) {
+    public static List<Timezone> toTimezones(List<String> timezones) {
 
         List<Timezone> tmz = new ArrayList<>();
         for (String t : timezones) {
@@ -98,17 +45,17 @@ public class Converter {
         return tmz;
     }
 
-    private String getOpenaireId(String repositoryId) {
+    public static String getOpenaireId(String repositoryId) {
         if (repositoryId != null && repositoryId.contains("::"))
             return repositoryId.split("::")[0] + "::" + DigestUtils.md5Hex(repositoryId.split("::")[1]);
         return null;
     }
 
-    private Boolean convertStringToBoolean(String value) {
+    public static Boolean convertStringToBoolean(String value) {
         return value.equals("null") ? null : Boolean.valueOf(value);
     }
 
-    private Double toDouble(String number) {
+    public static Double toDouble(String number) {
         if (Objects.equals(number, "null"))
             return 0.0;
         else

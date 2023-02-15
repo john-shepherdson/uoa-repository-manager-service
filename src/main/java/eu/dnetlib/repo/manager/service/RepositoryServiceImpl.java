@@ -228,7 +228,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                                                             Boolean managed) {
         logger.debug("Getting repositories by country!");
         int page = 0;
-        int size = 100;
+        int size = 10_000;   // Include all repositories. Some countries have more than a thousand.
 
         String filterKey = "UNKNOWN";
         if (mode.equalsIgnoreCase("repository"))

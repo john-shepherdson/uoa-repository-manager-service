@@ -1,7 +1,7 @@
 package eu.dnetlib.repo.manager.service;
 
 import eu.dnetlib.enabling.datasources.common.AggregationInfo;
-import eu.dnetlib.repo.manager.domain.MetricsInfo;
+import eu.dnetlib.repo.manager.domain.MetricsNumbers;
 import eu.dnetlib.repo.manager.domain.RepositorySnippet;
 import eu.dnetlib.repo.manager.domain.RepositorySummaryInfo;
 import eu.dnetlib.repo.manager.domain.broker.BrowseEntry;
@@ -68,9 +68,9 @@ public class DashboardServiceImpl implements DashboardService {
                     logger.warn("Could not find repo aggregations, after " + (end - start) + "ms!");
 
                 try {
-                    MetricsInfo metricsInfo = repositoryService.getMetricsInfoForRepository(repoId);
-                    repositorySummaryInfo.setTotalDownloads(metricsInfo.getMetricsNumbers().getTotalDownloads());
-                    repositorySummaryInfo.setTotalViews(metricsInfo.getMetricsNumbers().getTotalViews());
+                    MetricsNumbers metricsNumbers = repositoryService.getMetricsInfoForRepository(repoId).getMetricsNumbers();
+                    repositorySummaryInfo.setTotalDownloads(metricsNumbers.getTotalDownloads());
+                    repositorySummaryInfo.setTotalViews(metricsNumbers.getTotalViews());
                 } catch (RepositoryServiceException e) {
                     logger.error("Exception getting metrics info for repository: {}, {} ", repoId, repoOfficialName, e);
                 }

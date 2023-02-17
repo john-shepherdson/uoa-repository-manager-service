@@ -114,6 +114,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<List<BrowseEntry>>() {
                     });
         } catch (RestClientException e) {
+            logger.error(e.getMessage());
             throw new BrokerException(e);
         }
 
@@ -146,6 +147,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<EventsPage>() {}
             );
         } catch (RestClientException e) {
+            logger.error(e.getMessage());
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -195,6 +197,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<EventsPage>() {
                     });
         } catch (RestClientException e) {
+            logger.error(e.getMessage());
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -219,6 +222,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Map<String, List<SimpleSubscriptionDesc>>>() {
                     });
         } catch (RestClientException e) {
+            logger.error(e.getMessage());
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -252,6 +256,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Subscription>() {
                     });
         } catch (RestClientException e) {
+            logger.error(e.getMessage());
             throw new BrokerException(e);
         }
 
@@ -274,6 +279,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Void>() {
                     });
         } catch (RestClientException e) {
+            logger.error(e.getMessage());
             throw new BrokerException(e);
         }
         return new ResponseEntity<>("OK", HttpStatus.OK);
@@ -296,6 +302,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<Subscription>() {
                     });
         } catch (RestClientException e) {
+            logger.error(e.getMessage());
             throw new BrokerException(e);
         }
         return resp.getBody();
@@ -325,6 +332,7 @@ public class BrokerServiceImpl implements BrokerService {
                     new ParameterizedTypeReference<EventsPage>() {
                     });
         } catch (RestClientException e) {
+            logger.error(e.getMessage());
             throw new BrokerException(e);
         }
         return resp.getBody();

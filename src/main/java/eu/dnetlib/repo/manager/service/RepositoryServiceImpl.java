@@ -773,12 +773,10 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public MetricsInfo getMetricsInfoForRepository(String repoId) throws RepositoryServiceException {
         try {
-
             MetricsInfo metricsInfo = new MetricsInfo();
             metricsInfo.setDiagramsBaseURL(this.usageStatisticsDiagramsBaseURL);
             metricsInfo.setMetricsNumbers(getMetricsNumbers(getOpenAIREId(repoId)));
             return metricsInfo;
-
         } catch (Exception e) {
             logger.error("Error while getting metrics info for repository: ", e);
             throw new RepositoryServiceException("General error", RepositoryServiceException.ErrorCode.GENERAL_ERROR);

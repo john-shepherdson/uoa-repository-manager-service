@@ -1,9 +1,11 @@
 package eu.dnetlib.repo.manager.service.security;
 
 import com.google.gson.JsonElement;
+import eu.dnetlib.repo.manager.domain.PendingUserRole;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
+import eu.dnetlib.repo.manager.repository.PendingUserRoleRepository;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.mitre.openid.connect.model.UserInfo;
@@ -30,13 +32,16 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     private final RoleMappingService roleMappingService;
     private final AaiRegistryService aaiRegistryService;
     private final AuthoritiesUpdater authoritiesUpdater;
+    private final PendingUserRoleRepository pendingUserRoleRepository;
 
     @Autowired
     AuthorizationServiceImpl(RoleMappingService roleMappingService, AaiRegistryService aaiRegistryService,
-                             AuthoritiesUpdater authoritiesUpdater) {
+                             AuthoritiesUpdater authoritiesUpdater,
+                             PendingUserRoleRepository pendingUserRoleRepository) {
         this.roleMappingService = roleMappingService;
         this.aaiRegistryService = aaiRegistryService;
         this.authoritiesUpdater = authoritiesUpdater;
+        this.pendingUserRoleRepository = pendingUserRoleRepository;
     }
 
     private String mapType(String type) {
@@ -148,7 +153,12 @@ public class AuthorizationServiceImpl implements AuthorizationService {
         // Assign new role to the current authenticated user
         Integer coPersonId = aaiRegistryService.getCoPersonIdByIdentifier();
         if (couId != null) {
-            aaiRegistryService.assignMemberRole(coPersonId, couId);
+
+            try {
+                aaiRegistryService.assignMemberRole(coPersonId, couId);
+            } catch (Exception e) {
+                pendingUserRoleRepository.save(new PendingUserRole(coPersonId, couId));
+            }
 
             // Add role to current user authorities
             authoritiesUpdater.addRole(roleMappingService.repositoryIdToAuthority(resourceId));

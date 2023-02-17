@@ -28,6 +28,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -38,6 +39,7 @@ import javax.annotation.PostConstruct;
 import java.sql.Timestamp;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 @Service("repositoryService")
 public class RepositoryServiceImpl implements RepositoryService {
@@ -284,14 +286,14 @@ public class RepositoryServiceImpl implements RepositoryService {
     public List<Repository> getRepositoriesOfUser(String page, String size) {
         logger.debug("Retrieving repositories of authenticated user : {}",
                 ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail());
-        Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles());
+        Collection<String> repoIds = roleMappingService.getRepositoryIds(authorizationService.getUserRoles());
         return getRepositories(new ArrayList<>(repoIds));
     }
 
     @Override
     public List<Repository> getRepositoriesOfUser(String userEmail, String page, String size) {
         logger.debug("Retrieving repositories of authenticated user : {}", userEmail);
-        Collection<String> repoIds = roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRolesByEmail(userEmail));
+        Collection<String> repoIds = roleMappingService.getRepositoryIds(authorizationService.getUserRolesByEmail(userEmail));
         return getRepositories(new ArrayList<>(repoIds));
     }
 
@@ -304,12 +306,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     public List<RepositorySnippet> getRepositoriesSnippetsOfUser(String userEmail, String page, String size) {
         int from = Integer.parseInt(page) * Integer.parseInt(size);
         int to = from + Integer.parseInt(size);
-        List<String> repoIds = new ArrayList<>();
-        if (userEmail != null && !"".equals(userEmail)) {
-            repoIds.addAll(roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRolesByEmail(userEmail)));
-        } else {
-            repoIds.addAll(roleMappingService.getRepoIdsByRoleIds(authorizationService.getUserRoles()));
-        }
+        List<String> repoIds = getRepoIdsOfUser(userEmail);
 
         if (repoIds.size() < from) {
             return Collections.emptyList();
@@ -534,8 +531,8 @@ public class RepositoryServiceImpl implements RepositoryService {
         emailUtils.sendUserRegisterInterfaceEmail(repo, comment, repositoryInterface, desiredCompatibilityLevel, authentication);
 
         String prevCompatibilityLevel = repositoryInterface.getCompatibility();
-        if ( (desiredCompatibilityLevel != null)
-                && ((prevCompatibilityLevel == null) || ! prevCompatibilityLevel.equals(desiredCompatibilityLevel))) {
+        if ((desiredCompatibilityLevel != null)
+                && ((prevCompatibilityLevel == null) || !prevCompatibilityLevel.equals(desiredCompatibilityLevel))) {
             InterfaceComplianceRequest request = new InterfaceComplianceRequest(repoId, repositoryInterface.getId(), desiredCompatibilityLevel);
             interfaceComplianceService.create(request);
         }
@@ -957,10 +954,27 @@ public class RepositoryServiceImpl implements RepositoryService {
         return repositories;
     }
 
+    private List<String> getRepoIdsOfUser(String userEmail) {
+        List<String> repoIds;
+        if (userEmail != null && !"".equals(userEmail)) {
+            repoIds = new ArrayList<>(roleMappingService.getRepositoryIds(authorizationService.getUserRolesByEmail(userEmail)));
+        } else {
+            Collection<?> authorities = SecurityContextHolder.getContext().getAuthentication().getAuthorities();
+            repoIds = authorities
+                    .stream()
+                    .map(a -> roleMappingService.authorityToRepositoryId((GrantedAuthority) a))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+        }
+        return repoIds;
+    }
+
+    @Deprecated
     private String getRepositoryType(String typology) {
         return invertedDataSourceClass.get(typology);
     }
 
+    @Deprecated
     private List<String> getRoleIdsFromUserRoles(String userEmail) {
         List<Integer> coPersonId = registryCalls.getCoPersonIdsByEmail(userEmail);
         JsonArray roles;

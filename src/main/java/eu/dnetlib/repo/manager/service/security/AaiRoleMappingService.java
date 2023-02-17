@@ -7,6 +7,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.util.Collection;
 import java.util.Objects;
@@ -20,21 +22,8 @@ public class AaiRoleMappingService implements RoleMappingService {
     @Value("${services.provide.aai.registry.production:true}")
     private boolean production;
 
-
-    private String createRepoRoleName(String prefix, String repoId) {
-        return prefix + "." + repoId.replace(":", "$");
-    }
-
     @Override
-    public String getRepoNameWithoutType(String fullName, String prefix) {
-        if (fullName != null && prefix != null && fullName.startsWith(prefix)) {
-            return fullName.substring(prefix.length());
-        }
-        return null;
-    }
-
-    @Override
-    public String getRepoIdByRoleId(String roleId) {
+    public String getRepositoryId(String roleId) {
         if (!roleActive(roleId)) {
             return null;
         }
@@ -42,43 +31,46 @@ public class AaiRoleMappingService implements RoleMappingService {
     }
 
     @Override
-    public Collection<String> getRepoIdsByRoleIds(Collection<String> roleIds) {
+    public Collection<String> getRepositoryIds(Collection<String> roleIds) {
         return roleIds
                 .stream()
-                //.filter(this::roleActive) //  implicitly executed in the next statement
-                .map(this::getRepoIdByRoleId)
+                .map(this::getRepositoryId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public String getRoleIdByRepoId(String repoId) {
-        String roleId = "";
+    public String getRole(String repoId) {
+        String role = null;
         String prefix = (production ? "" : "beta.") + "datasource";
         if (repoId != null) {
-            roleId = createRepoRoleName(prefix, repoId);
-            return roleId;
-        } else {
-            return null;
+            role = createRole(prefix, repoId);
         }
-
+        return role;
     }
 
     @Override
-    public Collection<String> getRoleIdsByRepoIds(Collection<String> repoIds) {
+    public Collection<String> getRoles(Collection<String> repoIds) {
         return repoIds
                 .stream()
-                .map(this::getRoleIdByRepoId)
+                .map(this::getRole)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public String convertAuthorityIdToRepoId(String authorityId) {
-        String repo = "";
-        if (authorityId != null && roleActive(authorityId)) {
-            repo = authorityId
-                    .replaceFirst(".*datasource\\.", "")
+    public String authorityToRepositoryId(GrantedAuthority authority) {
+        String repo = null;
+        String auth = null;
+        try {
+            auth = URLDecoder.decode(authority.getAuthority(), "UTF-8").toLowerCase();
+        } catch (UnsupportedEncodingException e) {
+            logger.error("", e);
+        }
+
+        if (auth != null && roleActive(auth)) {
+            repo = auth
+                    .replaceFirst(".*datasource\\_", "")
                     .replace("$", ":")
                     .toLowerCase();
         }
@@ -86,12 +78,26 @@ public class AaiRoleMappingService implements RoleMappingService {
     }
 
     @Override
-    public String convertAuthorityToRepoId(GrantedAuthority authority) {
-        return convertAuthorityIdToRepoId(authority.toString());
+    public GrantedAuthority repositoryIdToAuthority(String repoId) {
+        String role = null;
+        try {
+            role = URLEncoder.encode(convertRepoIdToAuthorityId(repoId), "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            logger.error("", e);
+        }
+        return new SimpleGrantedAuthority(role);
     }
 
-    @Override
-    public String convertRepoIdToAuthorityId(String repoId) {
+    private String createRole(String prefix, String repoId) {
+        return prefix + "." + repoId.replace(":", "$");
+    }
+
+    private boolean roleActive(String roleId) {
+        return (production && !roleId.toLowerCase().startsWith("beta"))
+                || (!production && roleId.toLowerCase().startsWith("beta"));
+    }
+
+    private String convertRepoIdToAuthorityId(String repoId) {
         StringBuilder roleBuilder = new StringBuilder();
         String role = "";
         if (repoId != null) {
@@ -101,21 +107,5 @@ public class AaiRoleMappingService implements RoleMappingService {
             role = roleBuilder.toString().replace(".", "_").toUpperCase();
         }
         return role;
-    }
-
-    @Override
-    public String convertRepoIdToEncodedAuthorityId(String repoId) {
-        return URLEncoder.encode(convertRepoIdToAuthorityId(repoId));
-    }
-
-    @Override
-    public SimpleGrantedAuthority convertRepoIdToAuthority(String repoId) {
-        String role = convertRepoIdToEncodedAuthorityId(repoId);
-        return new SimpleGrantedAuthority(role);
-    }
-
-    private boolean roleActive(String roleId) {
-        return (production && !roleId.toLowerCase().startsWith("beta."))
-                || (!production && roleId.toLowerCase().startsWith("beta."));
     }
 }

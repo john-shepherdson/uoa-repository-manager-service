@@ -165,6 +165,7 @@ public class RegistryCalls implements AaiRegistryService {
     @Override
     public JsonArray getRoles(Integer coPersonId) {
         Map<String, String> params = new HashMap<>();
+        params.put("coid", coid);
         params.put("copersonid", coPersonId.toString());
         JsonElement response = httpUtils.get("co_person_roles.json", params);
         return (response != null) ? response.getAsJsonObject().get("CoPersonRoles").getAsJsonArray() : new JsonArray();

@@ -228,7 +228,7 @@ public class RepositoryServiceImpl implements RepositoryService {
                                                             Boolean managed) {
         logger.debug("Getting repositories by country!");
         int page = 0;
-        int size = 100;
+        int size = 10_000;   // Include all repositories. Some countries have more than a thousand.
 
         String filterKey = "UNKNOWN";
         if (mode.equalsIgnoreCase("repository"))
@@ -776,12 +776,10 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public MetricsInfo getMetricsInfoForRepository(String repoId) throws RepositoryServiceException {
         try {
-
             MetricsInfo metricsInfo = new MetricsInfo();
             metricsInfo.setDiagramsBaseURL(this.usageStatisticsDiagramsBaseURL);
             metricsInfo.setMetricsNumbers(getMetricsNumbers(getOpenAIREId(repoId)));
             return metricsInfo;
-
         } catch (Exception e) {
             logger.error("Error while getting metrics info for repository: ", e);
             throw new RepositoryServiceException("General error", RepositoryServiceException.ErrorCode.GENERAL_ERROR);

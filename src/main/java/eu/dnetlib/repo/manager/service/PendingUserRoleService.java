@@ -5,7 +5,6 @@ import eu.dnetlib.repo.manager.repository.PendingUserRoleRepository;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,7 +20,6 @@ public class PendingUserRoleService {
         this.aaiRegistryService = aaiRegistryService;
     }
 
-    @Scheduled(fixedRate = 3_600_000)
     public void assignRoles() {
         Iterable<PendingUserRole> roles = pendingUserRoleRepository.findAll();
         for (PendingUserRole role : roles) {

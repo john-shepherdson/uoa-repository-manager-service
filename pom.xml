@@ -120,6 +120,13 @@
         </dependency>
         <dependency>
             <groupId>eu.dnetlib</groupId>
+            <artifactId>dnet-openaire-usage-stats-sushilite-r5</artifactId>
+            <version>1.0.0</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/libs/openaire-usage-stats-sushilite-r5-1.0.0.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>eu.dnetlib</groupId>
             <artifactId>dnet-openaire-usage-stats-sushilite</artifactId>
             <version>1.0.0-SNAPSHOT</version>
         </dependency>
@@ -420,6 +427,10 @@
             <releases>
                 <enabled>false</enabled>
             </releases>
+        </repository>
+        <repository>
+            <id>libs</id>
+            <url>file:///${project.basedir}/libs</url>
         </repository>
     </repositories>
 

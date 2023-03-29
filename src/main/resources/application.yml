@@ -74,6 +74,7 @@ services:
         usagestats:
             adminEmail: XX
             sushiliteEndpoint: ${services.openaireServicesBaseUrl}/usagestats/sushilite/
+            sushiliteR5Endpoint: ${services.openaireServicesBaseUrl}/usagestats_r5/sushilite/r5/
         validator:
             results:
                 url: https://beta.provide.openaire.eu/compatibility/browseHistory/

@@ -64,6 +64,7 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
                 .authorizeRequests()
                     .regexMatchers("/actuator/.*").permitAll()
                     .regexMatchers("/metrics").permitAll()
+                    .antMatchers("/v3/api-docs/**","/swagger-ui/**").permitAll()
                     .anyRequest().authenticated()
                 .and()
                 .logout().logoutUrl("/openid_logout")

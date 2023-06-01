@@ -2,7 +2,7 @@ package eu.dnetlib.repo.manager.controllers;
 
 import eu.dnetlib.repo.manager.service.sushilite.SushiliteR5Service;
 import eu.dnetlib.repo.manager.service.sushilite.SushiliteR5ServiceImpl;
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.json.JSONException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(value = "/sushiliteR5")
-@Api(description = "Sushi-Lite R5 API",  tags = {"sushiliteR5"})
+@Tag(name="sushiliteR5", description = "Sushi-Lite R5 API")
 public class SushiliteR5Controller {
 
 

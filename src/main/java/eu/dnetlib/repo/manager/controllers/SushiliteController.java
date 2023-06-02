@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name="sushilite", description = "Sushi-Lite API")
 public class SushiliteController {
 
-
     @Autowired
     private SushiliteServiceImpl sushiliteService;
 

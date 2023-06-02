@@ -1,6 +1,5 @@
 package eu.dnetlib.repo.manager.controllers;
 
-import eu.dnetlib.repo.manager.service.sushilite.SushiliteR5Service;
 import eu.dnetlib.repo.manager.service.sushilite.SushiliteR5ServiceImpl;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.json.JSONException;
@@ -42,7 +41,6 @@ public class SushiliteR5Controller {
                                            @RequestParam(value = "dataType",required=false, defaultValue="") String dataType,
                                            @RequestParam(value = "Granularity", required = false, defaultValue ="Monthly") String granularity,
                                            @RequestParam(value = "Pretty",required=false, defaultValue="") String pretty) {
-
         try {
             return sushiliteR5Service.getReportResults(report, release, requestorID, beginDate, endDate, repositoryIdentifier, datasetIdentifier, itemIdentifier, metricTypes, dataType, granularity, pretty);
         } catch (JSONException je) {

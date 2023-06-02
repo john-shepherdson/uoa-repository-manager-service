@@ -61,9 +61,9 @@ public class PiWikController {
             @Parameter(name = "searchField", description = "string")
     })
     public Paging<PiwikInfo> getPiwikSitesForRepos(
-            @RequestParam(value = "from",required=false,defaultValue = "0") int from,
-            @RequestParam(value = "quantity",required=false,defaultValue = "100") int quantity,
-            @RequestParam(value = "order",required=false,defaultValue = "DSC") OrderByType orderType,
+            @RequestParam(value = "from", required=false, defaultValue = "0") int from,
+            @RequestParam(value = "quantity", required=false, defaultValue = "100") int quantity,
+            @RequestParam(value = "order", required=false, defaultValue = "DSC") OrderByType orderType,
             @RequestParam(value = "orderField", required = false, defaultValue = "REPOSITORY_NAME") OrderByField orderField,
             @RequestParam(value = "searchField", required = false, defaultValue = "") String searchField
 

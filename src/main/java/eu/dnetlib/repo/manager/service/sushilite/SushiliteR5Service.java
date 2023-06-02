@@ -1,6 +1,5 @@
 package eu.dnetlib.repo.manager.service.sushilite;
 
-import eu.dnetlib.usagestats.sushilite.domain.ReportResponseWrapper;
 import org.json.JSONException;
 import org.springframework.http.ResponseEntity;
 

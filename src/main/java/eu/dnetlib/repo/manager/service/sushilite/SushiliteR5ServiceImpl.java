@@ -70,7 +70,7 @@ public class SushiliteR5ServiceImpl implements SushiliteR5Service {
                     uri,
                     HttpMethod.GET,
                     null,
-                    new ParameterizedTypeReference<Object>() {});
+                    new ParameterizedTypeReference<Object>() {});   // THis "Object" must be a valid json-object.
         } catch (RestClientException rce) {
             String errorMsg = "Failed to get a response from sushiliteR5!";
             String message = rce.getMessage();
@@ -92,7 +92,6 @@ public class SushiliteR5ServiceImpl implements SushiliteR5Service {
             logger.error("The \"reportResponseWrapper\" for sushi was null!");
             return ResponseEntity.internalServerError().build();
         }
-
         logger.trace(reportResult.toString());
 
         return ResponseEntity.ok(reportResult);

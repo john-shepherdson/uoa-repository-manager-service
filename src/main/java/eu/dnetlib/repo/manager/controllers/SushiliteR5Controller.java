@@ -38,7 +38,7 @@ public class SushiliteR5Controller {
                                            @RequestParam(value = "DatasetIdentifier", required=false, defaultValue="") String datasetIdentifier,
                                            @RequestParam(value = "ItemIdentifier",required=false, defaultValue="") String itemIdentifier,
                                            @RequestParam(value = "MetricType",required=false) List<String> metricTypes,
-                                           @RequestParam(value = "dataType",required=false, defaultValue="") String dataType,
+                                           @RequestParam(value = "DataType",required=false, defaultValue="") String dataType,
                                            @RequestParam(value = "Granularity", required = false, defaultValue ="Monthly") String granularity,
                                            @RequestParam(value = "Pretty",required=false, defaultValue="") String pretty) {
         try {

@@ -39,16 +39,6 @@ public class PiWikController {
     @Autowired
     private PiWikServiceImpl piWikService;
 
-    @RequestMapping(value = "/validated", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    public Boolean isPiwikValidated(@RequestParam("repositoryId") String repositoryId) {
-        PiwikInfo info = piWikService.getPiwikSiteForRepo(repositoryId);
-        if (info != null) {
-            return info.isValidated();
-        }
-        return false;
-    }
-
     @RequestMapping(value = "/getPiwikSiteForRepo/{repositoryId}" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @PreAuthorize("hasAnyAuthority('SUPER_ADMINISTRATOR', 'CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or @authorizationService.isMemberOf(#repositoryId) or (@repositoryService.getRepositoryById(#repositoryId).registeredby==null and hasAuthority('REGISTERED_USER'))")

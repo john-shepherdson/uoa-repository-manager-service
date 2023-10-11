@@ -63,7 +63,7 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
                 .csrf().disable()
                 .authorizeRequests()
                     .regexMatchers("/actuator/.*").permitAll()
-                    .regexMatchers("/repository/.*/metrics/?.*").permitAll()
+                    .regexMatchers("/repositories/.*/metrics/?.*").permitAll()
                     .regexMatchers("/metrics").permitAll()
                     .antMatchers("/api-docs/**","/swagger-ui/**").permitAll()
                     .anyRequest().authenticated()

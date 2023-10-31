@@ -4,7 +4,7 @@
 
 ## Install and run:
 - Run **git clone** and then **cd uoa-repository-manager-service**.
-- Provide all not-set or redacted configurations, inside the **src/main/resources/application.properties** file.
+- Provide all not-set or redacted configurations, inside the **src/main/resources/application.yml** file.
 - Build the app with: `mvn clean install`
 - Run the app with: `java -jar ./target/uoa-repository-manager-service.jar`
 

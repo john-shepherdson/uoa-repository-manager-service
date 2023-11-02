@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -32,7 +33,7 @@ public class HttpUtils {
     @Value("${services.provide.aai.registry.password}")
     private String password;
 
-    public JsonElement post(String path, JsonObject body) {
+    public JsonElement post(String path, JsonObject body) throws RestClientException {
         RestTemplate restTemplate = new RestTemplate();
         HttpHeaders headers = createHeaders(user, password);
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -41,7 +42,7 @@ public class HttpUtils {
         return getResponseEntityAsJsonElement(responseEntity);
     }
 
-    public JsonElement put(String path, JsonObject body) {
+    public JsonElement put(String path, JsonObject body) throws RestClientException {
         RestTemplate restTemplate = new RestTemplate();
         HttpHeaders headers = createHeaders(user, password);
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -50,7 +51,7 @@ public class HttpUtils {
         return getResponseEntityAsJsonElement(responseEntity);
     }
 
-    public JsonElement get(String path, Map<String, String> params) {
+    public JsonElement get(String path, Map<String, String> params) throws RestClientException {
         RestTemplate restTemplate = new RestTemplate();
         String url = createUrl(registryUrl + path, params);
         ResponseEntity<String> responseEntity = restTemplate.exchange
@@ -58,7 +59,7 @@ public class HttpUtils {
         return getResponseEntityAsJsonElement(responseEntity);
     }
 
-    public JsonElement delete(String path) {
+    public JsonElement delete(String path) throws RestClientException {
         RestTemplate restTemplate = new RestTemplate();
         String url = registryUrl + path;
         ResponseEntity<String> responseEntity = restTemplate.exchange(url, HttpMethod.DELETE, new HttpEntity<>(createHeaders(user, password)), String.class);

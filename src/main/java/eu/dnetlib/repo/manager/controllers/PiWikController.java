@@ -6,9 +6,9 @@ import eu.dnetlib.repo.manager.domain.OrderByType;
 import eu.dnetlib.repo.manager.domain.Paging;
 import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
 import eu.dnetlib.repo.manager.service.PiWikServiceImpl;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +31,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(value = "/piwik")
-@Api(description = "Piwik API",  tags = {"piwik"})
+@Tag(name="piwik", description = "Piwik API")
 public class PiWikController {
 
     private static final Logger logger = LoggerFactory.getLogger(PiWikController.class);
@@ -63,17 +63,17 @@ public class PiWikController {
     }
 
     @RequestMapping(value = "/getPiwikSitesForRepos" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "from", dataType = "number", paramType = "query"),
-            @ApiImplicitParam(name = "quantity", dataType = "number", paramType = "query"),
-            @ApiImplicitParam(name = "order", dataType = "eu.dnetlib.repo.manager.domain.OrderByType", paramType = "query"),
-            @ApiImplicitParam(name = "orderField", dataType = "eu.dnetlib.repo.manager.domain.OrderByField", paramType = "query"),
-            @ApiImplicitParam(name = "searchField", dataType = "string", paramType = "query"),
+    @Parameters({
+            @Parameter(name = "from", description = "number"),
+            @Parameter(name = "quantity", description = "number"),
+            @Parameter(name = "order", description = "eu.dnetlib.repo.manager.domain.OrderByType"),
+            @Parameter(name = "orderField", description = "eu.dnetlib.repo.manager.domain.OrderByField"),
+            @Parameter(name = "searchField", description = "string")
     })
     public Paging<PiwikInfo> getPiwikSitesForRepos(
-            @RequestParam(value = "from",required=false,defaultValue = "0") int from,
-            @RequestParam(value = "quantity",required=false,defaultValue = "100") int quantity,
-            @RequestParam(value = "order",required=false,defaultValue = "DSC") OrderByType orderType,
+            @RequestParam(value = "from", required=false, defaultValue = "0") int from,
+            @RequestParam(value = "quantity", required=false, defaultValue = "100") int quantity,
+            @RequestParam(value = "order", required=false, defaultValue = "DSC") OrderByType orderType,
             @RequestParam(value = "orderField", required = false, defaultValue = "REPOSITORY_NAME") OrderByField orderField,
             @RequestParam(value = "searchField", required = false, defaultValue = "") String searchField
 
@@ -87,12 +87,12 @@ public class PiWikController {
         return results;
     }
 
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "from", dataType = "number", paramType = "query"),
-            @ApiImplicitParam(name = "quantity", dataType = "number", paramType = "query"),
-            @ApiImplicitParam(name = "order", dataType = "eu.dnetlib.repo.manager.domain.OrderByType", paramType = "query"),
-            @ApiImplicitParam(name = "searchField", dataType = "eu.dnetlib.repo.manager.domain.OrderByField", paramType = "query"),
-            @ApiImplicitParam(name = "orderField", dataType = "string", paramType = "query"),
+    @Parameters({
+            @Parameter(name = "from", description = "number"),
+            @Parameter(name = "quantity", description = "number"),
+            @Parameter(name = "order", description = "eu.dnetlib.repo.manager.domain.OrderByType"),
+            @Parameter(name = "searchField", description = "eu.dnetlib.repo.manager.domain.OrderByField"),
+            @Parameter(name = "orderField", description = "string")
     })
     @RequestMapping(value = "/getPiwikSitesForRepos/csv" , method = RequestMethod.GET,produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     @ResponseBody

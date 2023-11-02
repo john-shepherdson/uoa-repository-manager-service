@@ -4,7 +4,6 @@ import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.repo.manager.domain.*;
 import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
-import org.json.JSONException;
 import org.springframework.security.core.Authentication;
 
 import java.util.List;

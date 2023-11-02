@@ -15,8 +15,5 @@
         <Logger name="org.springframework.boot" level="warn" additivity="false">
             <AppenderRef ref="LogToConsole"/>
         </Logger>
-        <Logger name="springfox.documentation" level="warn" additivity="false">
-            <AppenderRef ref="LogToConsole"/>
-        </Logger>
     </Loggers>
 </Configuration>

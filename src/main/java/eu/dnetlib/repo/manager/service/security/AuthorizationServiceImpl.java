@@ -1,9 +1,11 @@
 package eu.dnetlib.repo.manager.service.security;
 
 import com.google.gson.JsonElement;
+import eu.dnetlib.repo.manager.domain.PendingUserRole;
 import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
+import eu.dnetlib.repo.manager.repository.PendingUserRoleRepository;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.mitre.openid.connect.model.UserInfo;
@@ -30,13 +32,16 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     private final RoleMappingService roleMappingService;
     private final AaiRegistryService aaiRegistryService;
     private final AuthoritiesUpdater authoritiesUpdater;
+    private final PendingUserRoleRepository pendingUserRoleRepository;
 
     @Autowired
     AuthorizationServiceImpl(RoleMappingService roleMappingService, AaiRegistryService aaiRegistryService,
-                             AuthoritiesUpdater authoritiesUpdater) {
+                             AuthoritiesUpdater authoritiesUpdater,
+                             PendingUserRoleRepository pendingUserRoleRepository) {
         this.roleMappingService = roleMappingService;
         this.aaiRegistryService = aaiRegistryService;
         this.authoritiesUpdater = authoritiesUpdater;
+        this.pendingUserRoleRepository = pendingUserRoleRepository;
     }
 
     private String mapType(String type) {
@@ -56,9 +61,9 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 
     @Override
     public boolean isMemberOf(String repoId) {
-        String repoRole = roleMappingService.convertRepoIdToEncodedAuthorityId(repoId);
+        String repoAuthority = roleMappingService.repositoryIdToAuthority(repoId).getAuthority();
         return SecurityContextHolder.getContext().getAuthentication().getAuthorities()
-                .stream().anyMatch(authority -> authority.toString().equals(repoRole));
+                .stream().anyMatch(authority -> authority.toString().equals(repoAuthority));
     }
 
     @Override
@@ -74,7 +79,7 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     public List<User> getAdminsOfRepo(String repoId) {
 
         // find couId by role name
-        String role = roleMappingService.getRoleIdByRepoId(repoId);
+        String role = roleMappingService.getRole(repoId);
         Integer couId = aaiRegistryService.getCouId(role);
         return aaiRegistryService.getUsers(couId);
     }
@@ -82,26 +87,29 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 
     @Override
     public void addAdmin(String resourceId, String email) throws ResourceNotFoundException {
-        String role = roleMappingService.getRoleIdByRepoId(resourceId);
+        String role = roleMappingService.getRole(resourceId);
         Integer couId = aaiRegistryService.getCouId(role);
         if (couId == null) {
             throw new ResourceNotFoundException("Cannot find CouId for role: " + role);
         }
         List<Integer> coPersonIds = aaiRegistryService.getCoPersonIdsByEmail(email);
+        if (coPersonIds.isEmpty()) {
+            throw new ResourceNotFoundException("User with email '%s' could not be found..");
+        }
         for (Integer coPersonId : coPersonIds) {
             assert coPersonId != null;
             aaiRegistryService.assignMemberRole(coPersonId, couId);
 
             // Add role to user current authorities
             for (String userId : aaiRegistryService.getUserIdentifiersByEmail(email)) {
-                authoritiesUpdater.addRole(userId, roleMappingService.convertRepoIdToAuthority(resourceId));
+                authoritiesUpdater.addRole(userId, roleMappingService.repositoryIdToAuthority(resourceId));
             }
         }
     }
 
     @Override
     public void removeAdmin(String resourceId, String email) throws ResourceNotFoundException {
-        String role = roleMappingService.getRoleIdByRepoId(resourceId);
+        String role = roleMappingService.getRole(resourceId);
         Integer couId = aaiRegistryService.getCouId(role);
         if (couId == null) {
             throw new ResourceNotFoundException("Cannot find CouId for role: " + role);
@@ -115,7 +123,7 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 
                 // Remove role from user current authorities
                 for (String userId : aaiRegistryService.getUserIdentifiersByEmail(email)) {
-                    authoritiesUpdater.removeRole(userId, roleMappingService.convertRepoIdToAuthority(resourceId));
+                    authoritiesUpdater.removeRole(userId, roleMappingService.repositoryIdToAuthority(resourceId));
                 }
             } else {
                 logger.error("Cannot find RoleId for role: {}", role);
@@ -126,7 +134,7 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     @Override
     public void createAndAssignRoleToAuthenticatedUser(String resourceId, String roleDescription) {
         // Create new role
-        String newRoleName = roleMappingService.getRoleIdByRepoId(resourceId);
+        String newRoleName = roleMappingService.getRole(resourceId);
         Role newRole = new Role(newRoleName, roleDescription);
 
         Integer couId;
@@ -145,10 +153,15 @@ public class AuthorizationServiceImpl implements AuthorizationService {
         // Assign new role to the current authenticated user
         Integer coPersonId = aaiRegistryService.getCoPersonIdByIdentifier();
         if (couId != null) {
-            aaiRegistryService.assignMemberRole(coPersonId, couId);
+
+            try {
+                aaiRegistryService.assignMemberRole(coPersonId, couId);
+            } catch (Exception e) {
+                pendingUserRoleRepository.save(new PendingUserRole(coPersonId, couId));
+            }
 
             // Add role to current user authorities
-            authoritiesUpdater.addRole(roleMappingService.convertRepoIdToAuthority(resourceId));
+            authoritiesUpdater.addRole(roleMappingService.repositoryIdToAuthority(resourceId));
         }
     }
 

@@ -39,7 +39,9 @@ public class InterfaceComplianceService {
     @Scheduled(cron = "0 0 0 * * *") // every day at 00:00
     public void cleanUp() {
         Set<InterfaceComplianceRequest> requests = getOutdated();
-        for ( InterfaceComplianceRequest request : requests )
+
+        // TODO - In case we want to send the emails, uncomment the following code.
+        /*for ( InterfaceComplianceRequest request : requests )
         {
             String repoId = request.getRepositoryId();
             String interfaceId = request.getInterfaceId();
@@ -59,7 +61,8 @@ public class InterfaceComplianceService {
             } catch (ResourceNotFoundException e) {
                 logger.error("Error for request with \"repoId\": \"" + repoId + "\" and \"interfaceId\": \"" + interfaceId + "\"", e);
             }   // Continue to the next request.
-        }
+        }*/
+
         repository.deleteAll(requests);
     }
 

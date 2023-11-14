@@ -17,7 +17,7 @@
 
 
 ## Introduction
-## Arcihtecture
+## Architecture
 ## Bulding
 ## Deployment
 ## Installation

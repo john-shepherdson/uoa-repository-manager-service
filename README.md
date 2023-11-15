@@ -66,9 +66,6 @@ Install all software found in the list of [Prerequisites](#Prerequisites) using 
 #### PostgreSQL - Configuration
 [...]
 
-### Installation
-No additional installation steps are needed.
-
 
 ## Configuration
 

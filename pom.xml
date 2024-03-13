@@ -76,21 +76,16 @@
         </dependency>
 
         <dependency>
-            <groupId>org.apache.solr</groupId>
-            <artifactId>solr-solrj</artifactId>
-            <version>9.4.0</version>
+            <groupId>eu.dnetlib.dhp</groupId>
+            <artifactId>dnet-exporter-model</artifactId>
+            <version>3.5.0</version>
         </dependency>
 
+        <!-- https://mvnrepository.com/artifact/io.micrometer/micrometer-registry-prometheus -->
         <dependency>
-            <groupId>eu.dnetlib.dhp</groupId>
-            <artifactId>dnet-exporter-api</artifactId>
-            <version>[3.3.3-SNAPSHOT, )</version>
-            <exclusions>
-            <exclusion>
-                <groupId>eu.dnetlib</groupId>
-                <artifactId>dnet-index-solr-common</artifactId>
-            </exclusion>
-            </exclusions>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+            <version>1.12.4</version>
         </dependency>
 
         <dependency>

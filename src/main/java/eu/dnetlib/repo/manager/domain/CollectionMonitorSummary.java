@@ -1,7 +1,5 @@
 package eu.dnetlib.repo.manager.domain;
 
-import eu.dnetlib.enabling.datasources.common.AggregationInfo;
-
 import java.util.List;
 
 public class CollectionMonitorSummary {

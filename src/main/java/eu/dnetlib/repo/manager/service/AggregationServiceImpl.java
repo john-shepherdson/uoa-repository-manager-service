@@ -1,7 +1,7 @@
 package eu.dnetlib.repo.manager.service;
 
-import eu.dnetlib.repo.manager.domain.AggregationHistoryResponse;
-import eu.dnetlib.repo.manager.domain.AggregationInfo;
+import eu.dnetlib.openaire.exporter.model.dsm.AggregationHistoryResponseV2;
+import eu.dnetlib.openaire.exporter.model.dsm.AggregationInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,7 +41,7 @@ public class AggregationServiceImpl implements AggregationService {
         logger.debug("Retrieving aggregations for repository with id : " + id);
         UriComponents uriComponents = getAggregationHistory(id);
 
-        AggregationHistoryResponse rs = restTemplate.getForObject(uriComponents.toUri(), AggregationHistoryResponse.class);
+        AggregationHistoryResponseV2 rs = restTemplate.getForObject(uriComponents.toUri(), AggregationHistoryResponseV2.class);
 
         return rs != null ? (List<T>) rs.getAggregationInfo() : null;
     }
@@ -73,7 +73,7 @@ public class AggregationServiceImpl implements AggregationService {
 
     private UriComponents getAggregationHistory(String repoId) {
         return UriComponentsBuilder
-                .fromHttpUrl(baseAddress + "/ds/aggregationhistory/")
+                .fromHttpUrl(baseAddress + "/dsm/2.0/aggregationhistory/")
                 .path(repoId)
                 .build().expand(repoId).encode();
     }

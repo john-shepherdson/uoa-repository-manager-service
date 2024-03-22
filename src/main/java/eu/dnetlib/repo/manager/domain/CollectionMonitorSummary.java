@@ -1,5 +1,7 @@
 package eu.dnetlib.repo.manager.domain;
 
+import eu.dnetlib.openaire.exporter.model.dsm.AggregationInfo;
+
 import java.util.List;
 
 public class CollectionMonitorSummary {

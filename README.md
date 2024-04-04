@@ -5,7 +5,7 @@ OpenAIRE PROVIDE is the content gateway service of OpenAIRE, where data provider
 OpenAIRE PROVIDE allows repositories, data archives, journals, aggregators, CRIS systems, to enter the OpenAIRE and European Open Science (EOSC) ecosystem and be accessible by millions of researchers, research institutes and networks, research funders, policy makers and citizens.<br>
 OpenAIRE PROVIDE lowers any technological barriers, by supporting a series of integrations, therefore, enabling its users to visually access OpenAIRE's services that are responsible for the data harvesting process.
 <br><br>
-There are four distinctive steps from the initial express of interest for OpenAIRE PROVIDE to the actual content availability on OpenAIRE and EOSC.
+There are four distinctive steps from the initial express of interest for OpenAIRE PROVIDE to the actual content availability on OpenAIRE and EOSC. 
 <br>
 The steps indicate the important subservices of OpenAIRE that perform the following functionalities:
 - Validation of data sources with the OpenAIRE guidelines (via the OpenAIRE Validator)

@@ -1,6 +1,6 @@
 package eu.dnetlib.repo.manager.domain;
 
-import eu.dnetlib.enabling.datasources.common.AggregationInfo;
+import eu.dnetlib.openaire.exporter.model.dsm.AggregationInfo;
 
 import java.util.List;
 

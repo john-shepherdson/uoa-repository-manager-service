@@ -34,8 +34,7 @@ import java.util.Map;
 @Service("brokerService")
 public class BrokerServiceImpl implements BrokerService {
 
-    @Autowired
-    private RepositoryServiceImpl repoAPI;
+
     @Value("${services.provide.broker.url}:${services.provide.broker.port}/${services.provide.broker.api}${services.provide.broker.openaire}")
     private String openairePath;
     @Value("${services.provide.broker.url}:${services.provide.broker.port}/${services.provide.broker.api}")
@@ -45,12 +44,18 @@ public class BrokerServiceImpl implements BrokerService {
 
     private static final Logger logger = LoggerFactory.getLogger(BrokerServiceImpl.class);
 
-    @Autowired
-    RestTemplate restTemplate;
+    private final RepositoryService repoAPI;
+    private final RestTemplate restTemplate;
 
     private HttpHeaders httpHeaders;
 
     private final HashMap<String, Term> topics = new HashMap<>();
+
+    public BrokerServiceImpl(RepositoryService repositoryService, RestTemplate restTemplate) {
+        logger.info("init broker service");
+        this.repoAPI = repositoryService;
+        this.restTemplate = restTemplate;
+    }
 
     @PostConstruct
     private void initDnetTopicsMap() {

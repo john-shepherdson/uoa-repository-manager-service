@@ -106,38 +106,42 @@ public class RepositoryServiceImpl implements RepositoryService {
     private void init() {
         logger.debug("Initialization method of repository api! Updated version!");
 
-        for (String key : this.getVocabulary("dnet:datasource_typologies").getAsMap().keySet()) {
-            if (key.contains("aggregator")) {
-                dataSourceClass.putIfAbsent("aggregator", new ArrayList<>());
-                dataSourceClass.get("aggregator").add(key);
-            } else if (key.contains("crissystem")) {
-                dataSourceClass.putIfAbsent("dris", new ArrayList<>());
-                dataSourceClass.get("dris").add(key);
-            } else if (key.contains("pubsrepository::journal")) { // do not change order -->
-                dataSourceClass.putIfAbsent("journal", Collections.singletonList("pubsrepository::journal"));
-            } else if (key.contains("pubsrepository")) { // do not change order <--
-                dataSourceClass.putIfAbsent("opendoar", new ArrayList<>());
-                dataSourceClass.get("opendoar").add(key);
-            } else if (key.contains("datarepository")) {
-                dataSourceClass.putIfAbsent("re3data", Collections.singletonList("datarepository::unknown"));
+        try {
+            for (String key : this.getVocabulary("dnet:datasource_typologies").getAsMap().keySet()) {
+                if (key.contains("aggregator")) {
+                    dataSourceClass.putIfAbsent("aggregator", new ArrayList<>());
+                    dataSourceClass.get("aggregator").add(key);
+                } else if (key.contains("crissystem")) {
+                    dataSourceClass.putIfAbsent("dris", new ArrayList<>());
+                    dataSourceClass.get("dris").add(key);
+                } else if (key.contains("pubsrepository::journal")) { // do not change order -->
+                    dataSourceClass.putIfAbsent("journal", Collections.singletonList("pubsrepository::journal"));
+                } else if (key.contains("pubsrepository")) { // do not change order <--
+                    dataSourceClass.putIfAbsent("opendoar", new ArrayList<>());
+                    dataSourceClass.get("opendoar").add(key);
+                } else if (key.contains("datarepository")) {
+                    dataSourceClass.putIfAbsent("re3data", Collections.singletonList("datarepository::unknown"));
+                }
             }
-        }
 
-        for (Map.Entry<String, List<String>> entry : dataSourceClass.entrySet()) {
-            entry.getValue().forEach(v -> invertedDataSourceClass.put(v, entry.getKey()));
-        }
+            for (Map.Entry<String, List<String>> entry : dataSourceClass.entrySet()) {
+                entry.getValue().forEach(v -> invertedDataSourceClass.put(v, entry.getKey()));
+            }
 
-        httpHeaders = new HttpHeaders();
-        httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+            httpHeaders = new HttpHeaders();
+            httpHeaders.setContentType(MediaType.APPLICATION_JSON);
 
-        for (String vocName : vocabularyNames) {
-            vocabularyMap.put(vocName, vocabularyLoader.getVocabulary(vocName, Locale.ENGLISH, Locale.ROOT));
-        }
+            for (String vocName : vocabularyNames) {
+                this.getVocabulary(vocName);
+            }
 
-        Country[] countries = getCountries();
-        for (Country c : countries) {
-            countriesMap.put(c.getName(), c.getCode());
-            inverseCountriesMap.put(c.getCode(), c.getName());
+            Country[] countries = getCountries();
+            for (Country c : countries) {
+                countriesMap.put(c.getName(), c.getCode());
+                inverseCountriesMap.put(c.getCode(), c.getName());
+            }
+        } catch (Exception e) {
+            logger.error("Could not retrieve vocabularies", e);
         }
     }
 

@@ -59,6 +59,9 @@ public class CrisValidatorUtils {
 
     public static List<JobResultEntry> crisResultsToJobEntries(Job crisJob) {
         List<JobResultEntry> jobResultEntries = new ArrayList<>();
+        if (crisJob.getRuleResults() == null) {
+            crisJob.setRuleResults(new ArrayList<>());
+        }
         for (RuleResults ruleResults : crisJob.getRuleResults()) {
             Rule rule = ruleResults.getRule();
             JobResultEntry jobResultEntry = new JobResultEntry();

@@ -1,7 +1,7 @@
 package eu.dnetlib.repo.manager.service.vocabulary;
 
-import eu.dnetlib.domain.enabling.Vocabulary;
-import gr.uoa.di.driver.enabling.vocabulary.VocabularyLoader;
+import eu.dnetlib.repo.manager.domain.Vocabulary;
+import eu.dnetlib.repo.manager.service.VocabularyLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

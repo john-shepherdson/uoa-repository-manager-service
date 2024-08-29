@@ -8,16 +8,13 @@ import org.springframework.web.client.ResponseErrorHandler;
 
 import java.io.IOException;
 
-import static org.springframework.http.HttpStatus.Series.CLIENT_ERROR;
-import static org.springframework.http.HttpStatus.Series.SERVER_ERROR;
-
 @Component
 public class RestTemplateResponseErrorHandler implements ResponseErrorHandler {
 
     @Override
     public boolean hasError(ClientHttpResponse httpResponse) throws IOException {
-        HttpStatus.Series seriesError = httpResponse.getStatusCode().series();
-        return ( (seriesError == CLIENT_ERROR) || (seriesError == SERVER_ERROR) );
+        HttpStatus statusCode = httpResponse.getStatusCode();
+        return ( (statusCode.is4xxClientError()) || (statusCode.is5xxServerError()) );
     }
 
     @Override
@@ -26,7 +23,7 @@ public class RestTemplateResponseErrorHandler implements ResponseErrorHandler {
         HttpStatus statusCode = httpResponse.getStatusCode();
         if ( statusCode == HttpStatus.NOT_FOUND )
             throw new IOException();
-        else if (statusCode.series() == SERVER_ERROR)
+        else if (statusCode.is5xxServerError())
             throw new EndPointException();
     }
 }

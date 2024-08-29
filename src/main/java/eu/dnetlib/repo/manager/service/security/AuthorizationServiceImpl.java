@@ -11,7 +11,7 @@ import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.mitre.openid.connect.model.UserInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -34,10 +34,9 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     private final AuthoritiesUpdater authoritiesUpdater;
     private final PendingUserRoleRepository pendingUserRoleRepository;
 
-    @Autowired
     AuthorizationServiceImpl(RoleMappingService roleMappingService, AaiRegistryService aaiRegistryService,
                              AuthoritiesUpdater authoritiesUpdater,
-                             PendingUserRoleRepository pendingUserRoleRepository) {
+                             @Lazy PendingUserRoleRepository pendingUserRoleRepository) {
         this.roleMappingService = roleMappingService;
         this.aaiRegistryService = aaiRegistryService;
         this.authoritiesUpdater = authoritiesUpdater;

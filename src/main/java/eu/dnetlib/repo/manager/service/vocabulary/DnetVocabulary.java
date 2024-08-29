@@ -1,6 +1,7 @@
 package eu.dnetlib.repo.manager.service.vocabulary;
 
 import eu.dnetlib.repo.manager.domain.Term;
+import eu.dnetlib.repo.manager.domain.Vocabulary;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,14 +18,14 @@ public class DnetVocabulary {
     public DnetVocabulary() {
     }
 
-    public static eu.dnetlib.domain.enabling.Vocabulary toVocabulary(DnetVocabulary vocabulary) {
+    public static Vocabulary toVocabulary(DnetVocabulary vocabulary) {
         Map<String, String> nameMap = new TreeMap<>();
         Map<String, String> encodingMap = new TreeMap<>();
         for (Term term : vocabulary.getTerms()) {
             nameMap.put(term.getEnglishName(), term.getCode());
             encodingMap.put(term.getCode(), term.getEnglishName());
         }
-        return new eu.dnetlib.domain.enabling.Vocabulary(vocabulary.getName(), nameMap, encodingMap);
+        return new Vocabulary(vocabulary.getName(), nameMap, encodingMap);
     }
 
     public String getId() {

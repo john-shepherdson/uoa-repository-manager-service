@@ -11,8 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
 import java.util.Collection;
 
 //@RestController
@@ -40,9 +38,9 @@ public class UserRoleController {
      **/
     @RequestMapping(method = RequestMethod.GET, path = "/role/{id}")
 //    @PreAuthorize("hasAnyAuthority('REGISTERED_USER', 'SUPER_ADMINISTRATOR', 'CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR')")
-    public Response getRole(@RequestParam(value = "type", defaultValue = "datasource") String type, @PathVariable("id") String id) {
+    public ResponseEntity<?> getRole(@RequestParam(value = "type", defaultValue = "datasource") String type, @PathVariable("id") String id) {
         int roleId = aaiRegistryService.getCouId(type, id);
-        return Response.status(HttpStatus.OK.value()).entity(JsonUtils.createResponse("Role id is: " + roleId).toString()).type(MediaType.APPLICATION_JSON).build();
+        return ResponseEntity.ok(JsonUtils.createResponse("Role id is: " + roleId).toString());
     }
 
     /**
@@ -50,9 +48,9 @@ public class UserRoleController {
      **/
     @RequestMapping(method = RequestMethod.POST, path = "/role")
     @PreAuthorize("hasAnyAuthority('SUPER_ADMINISTRATOR')")
-    public Response createRole(@RequestBody Role role) {
+    public ResponseEntity<?> createRole(@RequestBody Role role) {
         aaiRegistryService.createRole(role);
-        return Response.status(HttpStatus.OK.value()).entity(JsonUtils.createResponse("Role has been created").toString()).type(MediaType.APPLICATION_JSON).build();
+        return ResponseEntity.ok(JsonUtils.createResponse("Role has been created").toString());
     }
 
     /**
@@ -60,7 +58,7 @@ public class UserRoleController {
      */
     @RequestMapping(method = RequestMethod.POST, path = "/subscribe/{type}/{id}")
     @PreAuthorize("hasAnyAuthority('SUPER_ADMINISTRATOR', 'CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR')")
-    public Response subscribe(@PathVariable("type") String type, @PathVariable("id") String id) {
+    public ResponseEntity<?> subscribe(@PathVariable("type") String type, @PathVariable("id") String id) {
         Integer coPersonId = aaiRegistryService.getCoPersonIdByIdentifier();
         if (coPersonId == null) {
             coPersonId = aaiRegistryService.getCoPersonIdsByEmail().get(0);
@@ -72,9 +70,10 @@ public class UserRoleController {
             // Add role to current authorities
             authoritiesUpdater.addRole(roleMappingService.repositoryIdToAuthority(id));
 
-            return Response.status(HttpStatus.OK.value()).entity(JsonUtils.createResponse("Role has been assigned").toString()).type(MediaType.APPLICATION_JSON).build();
+            return ResponseEntity.ok(JsonUtils.createResponse("Role has been assigned").toString());
         } else {
-            return Response.status(HttpStatus.NOT_FOUND.value()).entity(JsonUtils.createResponse("Role has not been found").toString()).type(MediaType.APPLICATION_JSON).build();
+
+            return new ResponseEntity<>(JsonUtils.createResponse("Role has not been found").toString(), HttpStatus.NOT_FOUND);
         }
     }
     /////////////////////////////////////////////////////////////////////////////////////////////

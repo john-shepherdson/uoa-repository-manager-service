@@ -208,9 +208,9 @@ public class ValidatorServiceImpl implements ValidatorService {
     }
 
     @Override
-    public List<String> getSetsOfRepository(String url) {
+    public List<se.kb.oai.pmh.Set> getSetsOfRepository(String url) {
         logger.debug("Getting sets of repository with url : {}", url);
-        List<String> sets = null;
+        List<se.kb.oai.pmh.Set> sets = null;
         try {
             sets = OaiTools.getSetsOfRepo(url);
         } catch (Exception e) {

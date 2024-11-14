@@ -15,7 +15,7 @@ import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 
@@ -27,7 +27,7 @@ public class OaiTools {
 
 	private static final Logger logger = LoggerFactory.getLogger(OaiTools.class);
 
-	public static List<String> getSetsOfRepo(String baseUrl) throws Exception {
+	public static List<se.kb.oai.pmh.Set> getSetsOfRepo(String baseUrl) throws Exception {
 		try {
 			logger.debug("Getting sets of repository: {}", baseUrl);
 			OaiPmhServer harvester = new OaiPmhServer(baseUrl);
@@ -40,18 +40,12 @@ public class OaiTools {
 				token = setList.getResumptionToken();
 			}
 
-			List<String> ret = new ArrayList<String>();
-			for (Set set : sets) {
-				ret.add(set.getSpec().trim());
-			}
-			if (ret.size() > 0 )
-				Collections.sort(ret);
-			return ret;
+			sets.sort(Comparator.comparing(Set::getName));
+			return sets;
 
 		} catch (Exception e) {
 			logger.error("Error getting sets of repository " + baseUrl, e);
-			return new ArrayList<String>();
-			//throw e;
+			return new ArrayList<>();
 		}
 	}
 

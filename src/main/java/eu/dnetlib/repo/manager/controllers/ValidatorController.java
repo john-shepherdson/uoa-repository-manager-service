@@ -60,7 +60,7 @@ public class ValidatorController {
 
     @RequestMapping(value = "/getSetsOfRepository" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public List<String> getSetsOfRepository(@RequestParam(value = "url", required = true) String url) {
+    public List<se.kb.oai.pmh.Set> getSetsOfRepository(@RequestParam(value = "url") String url) {
         return validatorService.getSetsOfRepository(url);
     }
 

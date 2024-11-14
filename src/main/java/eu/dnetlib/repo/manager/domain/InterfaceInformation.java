@@ -9,7 +9,7 @@ import java.util.List;
 public class InterfaceInformation{
 
     private boolean identified;
-    private List<String> sets;
+    private List<se.kb.oai.pmh.Set> sets;
     private List<String> adminEmails;
 
     public InterfaceInformation() {
@@ -23,11 +23,11 @@ public class InterfaceInformation{
         this.identified = identified;
     }
 
-    public List<String> getSets() {
+    public List<se.kb.oai.pmh.Set> getSets() {
         return sets;
     }
 
-    public void setSets(List<String> sets) {
+    public void setSets(List<se.kb.oai.pmh.Set> sets) {
         this.sets = sets;
     }
 

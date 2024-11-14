@@ -41,6 +41,11 @@ public class CrisValidatorUtils {
         sj.setGuidelinesShortName("For CRIS Managers 1.1");
         sj.setValidationSet("-");
 
+        job.getRuleResults()
+                .stream()
+                .findFirst()
+                .ifPresent(r -> sj.setMetadataPrefix(String.join(",", r.getMetadataPrefixSet())));
+
         // Set status
         sj.setValidationStatus(job.getStatus());
         sj.setUsageJobStatus(job.getUsageJobStatus());
@@ -79,7 +84,7 @@ public class CrisValidatorUtils {
             } else {
                 jobResultEntry.setSuccesses(countRuleResults - ruleResults.getFailed() + "/" + countRuleResults);
             }
-            List<String> errorMessages = ruleResults.getErrorMessages();
+            List<String> errorMessages = ruleResults.getFailedIds();
             if (errorMessages != null && !errorMessages.isEmpty()) {
                 jobResultEntry.setErrors(errorMessages);
                 jobResultEntry.setHasErrors(true);

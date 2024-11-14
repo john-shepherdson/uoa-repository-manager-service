@@ -34,18 +34,16 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
                 for ( Object sessionObject : map.values()) {
                     Session session = (Session) sessionObject;
                     logger.debug(session.getId());
-                    if (!session.isExpired()) {
-                        SecurityContext securityContext = session.getAttribute(SPRING_SECURITY_CONTEXT_KEY);
-                        Authentication authentication = securityContext.getAuthentication();
-                        if (authentication instanceof OIDCAuthenticationToken) {
-                            OIDCAuthenticationToken authOIDC = (OIDCAuthenticationToken) authentication;
-                            securityContext.setAuthentication(new OIDCAuthenticationToken(authOIDC.getSub(), authOIDC.getIssuer(),
-                                    authOIDC.getUserInfo(), update.authorities(authOIDC.getAuthorities()), authOIDC.getIdToken(),
-                                    authOIDC.getAccessTokenValue(), authOIDC.getRefreshTokenValue()));
-                            logger.debug("Update authorities");
-                            session.setAttribute(SPRING_SECURITY_CONTEXT_KEY, securityContext);
-                            sessions.save(session);
-                        }
+                    SecurityContext securityContext = session.getAttribute(SPRING_SECURITY_CONTEXT_KEY);
+                    Authentication authentication = securityContext.getAuthentication();
+                    if (authentication instanceof OIDCAuthenticationToken) {
+                        OIDCAuthenticationToken authOIDC = (OIDCAuthenticationToken) authentication;
+                        securityContext.setAuthentication(new OIDCAuthenticationToken(authOIDC.getSub(), authOIDC.getIssuer(),
+                                authOIDC.getUserInfo(), update.authorities(authOIDC.getAuthorities()), authOIDC.getIdToken(),
+                                authOIDC.getAccessTokenValue(), authOIDC.getRefreshTokenValue()));
+                        logger.debug("Update authorities");
+                        session.setAttribute(SPRING_SECURITY_CONTEXT_KEY, securityContext);
+                        sessions.save(session);
                     }
                 }
             }

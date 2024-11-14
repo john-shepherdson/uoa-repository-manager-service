@@ -21,7 +21,7 @@ The steps indicate the important subservices of OpenAIRE that perform the follow
 <br>
 
 ## Building
-The backend is a [Maven](https://maven.apache.org/index.html) project. It has been tested using Java 8.
+The backend is a [Maven](https://maven.apache.org/index.html) project. It has been tested using Java 11.
 <br>
 
 #### Manual Build Instructions
@@ -165,7 +165,7 @@ services:
 ### Redis's configuration
 ```
       redis:
-         host: vereniki.athenarc.gr
+         host: XX
          password: XX
          port: 6379
 ```

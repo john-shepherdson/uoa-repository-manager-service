@@ -23,7 +23,9 @@ public interface MonitorService {
                                          String validationStatus) throws JSONException;
 
 
-    StoredJob getJobSummary(String jobId,
-                            String groupBy) throws JSONException;
+    StoredJob getJobSummary(String jobId, String groupBy);
+
+
+    StoredJob getCrisJobSummary(String jobId);
 
 }

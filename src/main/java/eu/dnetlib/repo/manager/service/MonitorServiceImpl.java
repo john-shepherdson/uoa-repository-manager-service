@@ -150,7 +150,7 @@ public class MonitorServiceImpl implements MonitorService {
     public int getJobsOfUserPerValidationStatus(String user,
                                                 String jobType,
                                                 String validationStatus) throws JSONException {
-        logger.debug("Getting job with validation status : " + validationStatus);
+        logger.debug("Getting job with validation status : {}", validationStatus);
 
         if (jobType.equalsIgnoreCase("cris")) {
             return crisJobs.getJobs(user, validationStatus).size();
@@ -166,12 +166,12 @@ public class MonitorServiceImpl implements MonitorService {
 
     @Override
     public StoredJob getJobSummary(String jobId, String groupBy) {
-        logger.debug("Getting job summary with id : " + jobId);
+        logger.debug("Getting job summary with id : {}", jobId);
         StoredJob job = null;
         try {
             job = getValidationService().getStoredJob(Integer.parseInt(jobId), groupBy);
         } catch (Exception e) {
-            if (e.getMessage() == null) {
+            if (e.getMessage().equals("eu.dnetlib.validator.engine.ValidatorException: eu.dnetlib.validator.commons.dao.DaoException: java.lang.NullPointerException")) {
                 logger.warn("Job with id '{}' not found in Validator. Trying CRIS...", jobId);
             } else {
                 logger.error(e.getMessage(), e);
@@ -181,14 +181,22 @@ public class MonitorServiceImpl implements MonitorService {
         // FIXME: this is a hack for CRIS Jan Dvorak Validator, should be implemented properly //
         /////////////////////////////////////////////////////////////////////////////////////////
         if (job == null) {
-            // not a good way to do it but Job id field is string
-            Optional<Job> cJob = crisJobs.get(jobId);
-            if (cJob.isPresent()) {
-                job = CrisValidatorUtils.convertJobToStoredJob(cJob.get());
-            }
+            logger.warn("getJobSummary() should not be used to return cris jobs. Use getCrisJobSummary() method instead.");
+            job = getCrisJobSummary(jobId);
         }
         /////////////////////////////////////////////////////////////////////////////////////////
         /////////////////////////////////////////////////////////////////////////////////////////
+        return job;
+    }
+
+    @Override
+    public StoredJob getCrisJobSummary(String jobId) {
+        StoredJob job = null;
+        logger.debug("Getting CRIS job summary with id : {}", jobId);
+        Optional<Job> cJob = crisJobs.get(jobId);
+        if (cJob.isPresent()) {
+            job = CrisValidatorUtils.convertJobToStoredJob(cJob.get());
+        }
         return job;
     }
 

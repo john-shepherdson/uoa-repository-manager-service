@@ -56,4 +56,10 @@ public class MonitorController {
         return monitorService.getJobSummary(jobId, groupBy);
     }
 
+    @RequestMapping(value = "/cris/job" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public StoredJob getCrisJobSummary(@RequestParam String jobId) {
+        return monitorService.getCrisJobSummary(jobId);
+    }
+
 }

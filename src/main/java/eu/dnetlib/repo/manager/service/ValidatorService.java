@@ -23,7 +23,7 @@ public interface ValidatorService {
 
     List<RuleSet> getRuleSets(String mode);
 
-    List<String> getSetsOfRepository(String url);
+    List<se.kb.oai.pmh.Set> getSetsOfRepository(String url);
 
     boolean identifyRepo(String url);
 

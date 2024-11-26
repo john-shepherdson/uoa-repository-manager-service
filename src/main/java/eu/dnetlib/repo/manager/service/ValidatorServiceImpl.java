@@ -10,7 +10,7 @@ import eu.dnetlib.repo.manager.exception.ValidationServiceException;
 import eu.dnetlib.repo.manager.utils.CrisValidatorUtils;
 import eu.dnetlib.repo.manager.utils.OaiTools;
 import gr.uoa.di.driver.util.ServiceLocator;
-import org.eurocris.openaire.cris.validator.model.Job;
+import org.eurocris.openaire.cris.validator.model.CrisJob;
 import org.eurocris.openaire.cris.validator.service.JobExecutor;
 import org.eurocris.openaire.cris.validator.service.MapJobDao;
 import org.json.JSONException;
@@ -269,9 +269,9 @@ public class ValidatorServiceImpl implements ValidatorService {
         if (jobs == null) {
             jobs = new ArrayList<>();
         }
-        List<Job> cj = crisJobs.getJobs(user);
-        for (Job job : cj) {
-            jobs.add(CrisValidatorUtils.convertJobToStoredJob(job));
+        List<CrisJob> cj = crisJobs.getJobs(user);
+        for (CrisJob crisJob : cj) {
+            jobs.add(CrisValidatorUtils.convertJobToStoredJob(crisJob));
         }
         /////////////////////////////////////////////////////////////////////////////////////////
         /////////////////////////////////////////////////////////////////////////////////////////

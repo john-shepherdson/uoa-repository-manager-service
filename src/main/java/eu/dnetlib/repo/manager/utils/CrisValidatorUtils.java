@@ -2,9 +2,8 @@ package eu.dnetlib.repo.manager.utils;
 
 import eu.dnetlib.domain.functionality.validator.JobResultEntry;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
-import org.eurocris.openaire.cris.validator.model.Job;
-import org.eurocris.openaire.cris.validator.model.Rule;
-import org.eurocris.openaire.cris.validator.model.RuleResults;
+import org.eurocris.openaire.cris.validator.model.CrisJob;
+import org.eurocris.openaire.cris.validator.model.ValidationResults;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -16,14 +15,14 @@ public class CrisValidatorUtils {
     private static final DateFormat DATE_FORMATTER = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     private static final DateFormat DURATION_FORMATTER = new SimpleDateFormat("HH 'hours' mm 'min' ss 'sec'");
 
-    public static StoredJob convertJobToStoredJob(Job job) {
+    public static StoredJob convertJobToStoredJob(CrisJob crisJob) {
         DURATION_FORMATTER.setTimeZone(TimeZone.getTimeZone("UTC"));
         StoredJob sj = new StoredJob();
-        sj.setId(job.getId());
-        sj.setValidationStatus(job.getStatus());
+        sj.setId(crisJob.getId().intValue());
+        sj.setValidationStatus(crisJob.getStatus());
 
-        Date dateFinished = job.getDateFinished();
-        Date dateStarted = job.getDateStarted();
+        Date dateFinished = crisJob.getDateFinished();
+        Date dateStarted = crisJob.getDateStarted();
         if (dateFinished != null) {
             sj.setEnded(DATE_FORMATTER.format(dateFinished));
             sj.setDuration(DURATION_FORMATTER.format(new Date(dateFinished.getTime() - dateStarted.getTime())));
@@ -33,58 +32,61 @@ public class CrisValidatorUtils {
         }
         sj.setStarted(DATE_FORMATTER.format(dateStarted));
 
-        sj.setUserEmail(job.getUser());
+        sj.setUserEmail(crisJob.getAdmin());
         sj.setCris(true);
-        sj.setBaseUrl(job.getUrl());
+        sj.setBaseUrl(crisJob.getUrl());
         sj.setValidationType("CU");
         sj.setJobType("CRIS Validation");
-        sj.setGuidelinesShortName("For CRIS Managers 1.1");
+        sj.setGuidelinesShortName("For CRIS Managers 1.2");
         sj.setValidationSet("-");
 
-        job.getRuleResults()
-                .stream()
-                .findFirst()
-                .ifPresent(r -> sj.setMetadataPrefix(String.join(",", r.getMetadataPrefixSet())));
+        if (crisJob.getRuleResults() != null) {
+            crisJob.getRuleResults()
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .ifPresent(r -> sj.setMetadataPrefix(r.getMetadataPrefix()));
+        }
 
         // Set status
-        sj.setValidationStatus(job.getStatus());
-        sj.setUsageJobStatus(job.getUsageJobStatus());
-        sj.setContentJobStatus(job.getContentJobStatus());
+        sj.setValidationStatus(crisJob.getStatus());
+        sj.setUsageJobStatus(crisJob.getUsageJobStatus());
+        sj.setContentJobStatus(crisJob.getContentJobStatus());
 
         // Set scores
-        sj.setFilteredScores(Map.of("all", job.getContentScore())); // TODO what is this?
-        sj.setContentJobScore(job.getContentScore());
-        sj.setUsageJobScore(job.getUsageScore());
+        sj.setFilteredScores(Map.of("all", crisJob.getContentScore())); // TODO what is this?
+        sj.setContentJobScore(crisJob.getContentScore());
+        sj.setUsageJobScore(crisJob.getUsageScore());
 
-        sj.setRules(job.getRuleResults().stream().map(r -> r.getRule().getId()).collect(Collectors.toSet()));
-        sj.setResultEntries(CrisValidatorUtils.crisResultsToJobEntries(job));
-        sj.setRecordsTested(job.getRecordsTested());
+        sj.setRules(crisJob.getRuleResults().stream().map(r -> r.getSet().hashCode()).collect(Collectors.toSet()));
+        sj.setResultEntries(CrisValidatorUtils.crisResultsToJobEntries(crisJob));
+        sj.setRecordsTested(crisJob.getTotalRecords());
 
         return sj;
     }
 
-    public static List<JobResultEntry> crisResultsToJobEntries(Job crisJob) {
+    public static List<JobResultEntry> crisResultsToJobEntries(org.eurocris.openaire.cris.validator.model.CrisJob crisJob) {
         List<JobResultEntry> jobResultEntries = new ArrayList<>();
         if (crisJob.getRuleResults() == null) {
             crisJob.setRuleResults(new ArrayList<>());
         }
-        for (RuleResults ruleResults : crisJob.getRuleResults()) {
-            Rule rule = ruleResults.getRule();
+        for (ValidationResults validationResults : crisJob.getRuleResults()) {
+            String set = validationResults.getSet();
             JobResultEntry jobResultEntry = new JobResultEntry();
-            jobResultEntry.setName(rule.getName());
-            jobResultEntry.setRuleId(rule.getId());
-            jobResultEntry.setDescription(rule.getDescription());
+            jobResultEntry.setName(set);
+            jobResultEntry.setRuleId(set.hashCode());
+            jobResultEntry.setDescription(set);
             jobResultEntry.setMandatory(true);
-            jobResultEntry.setWeight(Math.round(rule.getWeight()));
-            jobResultEntry.setType(rule.getType());
+            jobResultEntry.setWeight(1);
+            jobResultEntry.setType(validationResults.getType());
             jobResultEntry.setHasErrors(false);
-            long countRuleResults = ruleResults.getCount();
+            long countRuleResults = validationResults.getCount();
             if (countRuleResults == 0) {
                 jobResultEntry.setSuccesses("-");
             } else {
-                jobResultEntry.setSuccesses(countRuleResults - ruleResults.getFailed() + "/" + countRuleResults);
+                jobResultEntry.setSuccesses(countRuleResults - validationResults.getFailed() + "/" + countRuleResults);
             }
-            List<String> errorMessages = ruleResults.getFailedIds();
+            List<String> errorMessages = validationResults.getFailedIds();
             if (errorMessages != null && !errorMessages.isEmpty()) {
                 jobResultEntry.setErrors(errorMessages);
                 jobResultEntry.setHasErrors(true);

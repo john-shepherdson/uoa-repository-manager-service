@@ -7,8 +7,8 @@ import eu.dnetlib.repo.manager.domain.Constants;
 import eu.dnetlib.repo.manager.domain.JobsOfUser;
 import eu.dnetlib.repo.manager.utils.CrisValidatorUtils;
 import gr.uoa.di.driver.util.ServiceLocator;
-import org.eurocris.openaire.cris.validator.model.Job;
-import org.eurocris.openaire.cris.validator.service.MapJobDao;
+import org.eurocris.openaire.cris.validator.model.CrisJob;
+import org.eurocris.openaire.cris.validator.service.JobDao;
 import org.json.JSONException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +19,7 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service("monitorService")
 public class MonitorServiceImpl implements MonitorService {
@@ -26,7 +27,7 @@ public class MonitorServiceImpl implements MonitorService {
     private static final Logger logger = LoggerFactory.getLogger(MonitorServiceImpl.class);
 
     @Autowired
-    private MapJobDao crisJobs;
+    private JobDao crisJobs;
 
     @Resource(name = "validatorServiceLocator")
     private ServiceLocator<ValidatorService> validatorServiceLocator;
@@ -105,9 +106,9 @@ public class MonitorServiceImpl implements MonitorService {
         if (crisOffset == 0) {
             List<StoredJob> jobs = new ArrayList<>();
 
-            List<Job> cj = crisJobs.getJobs(user, validationStatus);
-            for (Job job : cj) {
-                StoredJob sj = CrisValidatorUtils.convertJobToStoredJob(job);
+            List<CrisJob> cj = crisJobs.getJobs(user, validationStatus);
+            for (CrisJob crisJob : cj) {
+                StoredJob sj = CrisValidatorUtils.convertJobToStoredJob(crisJob);
                 jobs.add(sj);
 
 //                // filter out entries based on 'validationStatus'
@@ -132,9 +133,9 @@ public class MonitorServiceImpl implements MonitorService {
         // fix number of jobs
         if (Boolean.parseBoolean(includeJobsTotal)) {
             retJobs.setTotalJobs(retJobs.getTotalJobs() + crisJobs.getJobs(user).size());
-            retJobs.setTotalJobsSuccessful(retJobs.getTotalJobsSuccessful() + crisJobs.getJobs(user, Job.Status.SUCCESSFUL.getKey()).size());
-            retJobs.setTotalJobsFailed(retJobs.getTotalJobsFailed() + crisJobs.getJobs(user, Job.Status.FAILED.getKey()).size());
-            retJobs.setTotalJobsOngoing(retJobs.getTotalJobsOngoing() + crisJobs.getJobs(user, Job.Status.ONGOING.getKey()).size());
+            retJobs.setTotalJobsSuccessful(retJobs.getTotalJobsSuccessful() + crisJobs.getJobs(user, CrisJob.Status.SUCCESSFUL.getKey()).size());
+            retJobs.setTotalJobsFailed(retJobs.getTotalJobsFailed() + crisJobs.getJobs(user, CrisJob.Status.FAILED.getKey()).size());
+            retJobs.setTotalJobsOngoing(retJobs.getTotalJobsOngoing() + crisJobs.getJobs(user, CrisJob.Status.ONGOING.getKey()).size());
         }
         /////////////////////////////////////////////////////////////////////////////////////////
         /////////////////////////////////////////////////////////////////////////////////////////
@@ -182,7 +183,7 @@ public class MonitorServiceImpl implements MonitorService {
         /////////////////////////////////////////////////////////////////////////////////////////
         if (job == null) {
             logger.warn("getJobSummary() should not be used to return cris jobs. Use getCrisJobSummary() method instead.");
-            job = getCrisJobSummary(jobId);
+            job = CrisValidatorUtils.convertJobToStoredJob(getCrisJobSummary(jobId));
         }
         /////////////////////////////////////////////////////////////////////////////////////////
         /////////////////////////////////////////////////////////////////////////////////////////
@@ -190,14 +191,14 @@ public class MonitorServiceImpl implements MonitorService {
     }
 
     @Override
-    public StoredJob getCrisJobSummary(String jobId) {
-        StoredJob job = null;
+    public CrisJob getCrisJobSummary(String jobId) {
+        CrisJob crisJob = null;
         logger.debug("Getting CRIS job summary with id : {}", jobId);
-        Optional<Job> cJob = crisJobs.get(jobId);
+        Optional<CrisJob> cJob = crisJobs.get(Long.parseLong(jobId));
         if (cJob.isPresent()) {
-            job = CrisValidatorUtils.convertJobToStoredJob(cJob.get());
+            crisJob = cJob.get();
         }
-        return job;
+        return crisJob;
     }
 
 }

@@ -6,6 +6,7 @@ import eu.dnetlib.repo.manager.domain.JobsOfUser;
 import eu.dnetlib.repo.manager.service.MonitorServiceImpl;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.eurocris.openaire.cris.validator.model.CrisJob;
 import org.json.JSONException;
 import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.slf4j.Logger;
@@ -58,7 +59,7 @@ public class MonitorController {
 
     @RequestMapping(value = "/cris/job" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public StoredJob getCrisJobSummary(@RequestParam String jobId) {
+    public CrisJob getCrisJobSummary(@RequestParam String jobId) {
         return monitorService.getCrisJobSummary(jobId);
     }
 

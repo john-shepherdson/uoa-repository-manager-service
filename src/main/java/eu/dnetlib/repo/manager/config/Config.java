@@ -14,7 +14,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@ComponentScan(basePackages = {"org.eurocris.openaire.cris.validator.service"})
+@ComponentScan(basePackages = {"org.eurocris.openaire.cris.validator"})
 public class Config {
 
     private static final Logger logger = LoggerFactory.getLogger(Config.class);

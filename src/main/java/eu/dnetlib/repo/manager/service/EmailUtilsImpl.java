@@ -39,6 +39,9 @@ public class EmailUtilsImpl implements EmailUtils {
     @Value("${services.provide.usagestats.adminEmail}")
     private String usageStatsAdminEmail;
 
+    @Value("${services.provide.helpdeskEmail}")
+    private String helpdeskEmail;
+
     @Value("${services.provide.adminEmail}")
     private String provideAdminEmail;
 
@@ -67,7 +70,7 @@ public class EmailUtilsImpl implements EmailUtils {
                         this.baseUrl + "/admin/metrics";
         message = createAdminMail(message);
 
-        this.sendMail(this.usageStatsAdminEmail, subject, message);
+        this.sendMail(List.of(this.usageStatsAdminEmail, helpdeskEmail), subject, message);
     }
 
     @Override

@@ -43,6 +43,7 @@ services:
                 production: false
                 url: ${services.provide.aai.baseURL}/registry/
         adminEmail: XX
+        helpdeskEmail: helpdesk@openaire.eu
         analyticsURL: https://analytics.openaire.eu/addsite.php?
         baseUrl: ${services.openaireServicesBaseUrl}/openaire
         broker:

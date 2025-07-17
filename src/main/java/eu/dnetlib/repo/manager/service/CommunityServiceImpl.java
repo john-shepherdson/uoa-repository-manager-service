@@ -16,12 +16,12 @@
 
 package eu.dnetlib.repo.manager.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
 
@@ -31,7 +31,8 @@ public class CommunityServiceImpl implements CommunityService {
     private final RestTemplate restTemplate;
     private final String baseAddress;
 
-    public CommunityServiceImpl(RestTemplate restTemplate, String baseAddress) {
+    public CommunityServiceImpl(RestTemplate restTemplate,
+                                @Value("${services.community.baseURL:}") String baseAddress) {
         this.restTemplate = restTemplate;
         this.baseAddress = baseAddress;
     }

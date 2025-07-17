@@ -998,4 +998,15 @@ public class RepositoryServiceImpl implements RepositoryService {
         }
         return roleIds;
     }
+
+    public List<Repository> getRepositoriesByGateway(String primaryGateway, String[] affiliatedGateways, String page, String size) throws RepositoryServiceException {
+        UriComponents uriComponents = searchDatasourceUri(page, size);
+
+        RequestFilter requestFilter = new RequestFilter();
+
+        requestFilter.setPrimaryCommunity(primaryGateway);
+        requestFilter.setAffiliatedCommunities(affiliatedGateways);
+
+        return searchDatasource(uriComponents, requestFilter, Repository.class).getResults();
+    }
 }

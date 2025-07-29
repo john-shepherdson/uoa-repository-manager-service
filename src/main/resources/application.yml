@@ -74,7 +74,7 @@ services:
             replyTo: XX
             username: XX
         redis:
-            host: vereniki.athenarc.gr
+            host: XX
             password: XX
             port: 6379
         topic_types:

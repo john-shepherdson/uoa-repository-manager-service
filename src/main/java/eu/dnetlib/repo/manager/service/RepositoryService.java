@@ -84,4 +84,6 @@ public interface RepositoryService {
     RepositoryInterface updateRepositoryInterface(String repoId, String comment, RepositoryInterface repositoryInterface, String desiredCompatibilityLevel) throws ResourceNotFoundException, ValidatorServiceException;
 
     void updateInterfaceCompliance(String repositoryId, String repositoryInterfaceId, String compliance);
+
+    List<Repository> getRepositoriesByGateway(String primaryGateway, String[] affiliatedGateways, String page, String size) throws RepositoryServiceException;
 }

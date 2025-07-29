@@ -13,6 +13,8 @@ public class RequestFilter{
     private String officialname = null;
     private String englishname = null;
     private String collectedfrom = null;
+    private String primaryCommunity = null;
+    private String[] affiliatedCommunities = null;
 
 
 
@@ -83,5 +85,21 @@ public class RequestFilter{
 
     public void setEnglishname(String englishname) {
         this.englishname = englishname;
+    }
+
+    public String getPrimaryCommunity() {
+        return primaryCommunity;
+    }
+
+    public void setPrimaryCommunity(String primaryCommunity) {
+        this.primaryCommunity = primaryCommunity;
+    }
+
+    public String[] getAffiliatedCommunities() {
+        return affiliatedCommunities;
+    }
+
+    public void setAffiliatedCommunities(String[] affiliatedCommunities) {
+        this.affiliatedCommunities = affiliatedCommunities;
     }
 }

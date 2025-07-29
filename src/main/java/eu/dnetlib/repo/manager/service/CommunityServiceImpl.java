@@ -22,6 +22,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponents;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
 
@@ -32,20 +34,27 @@ public class CommunityServiceImpl implements CommunityService {
     private final String baseAddress;
 
     public CommunityServiceImpl(RestTemplate restTemplate,
-                                @Value("${services.community.baseURL:}") String baseAddress) {
+                                @Value("${services.community.baseUrl}") String baseAddress) {
         this.restTemplate = restTemplate;
         this.baseAddress = baseAddress;
     }
 
     @Override
     public Object getCommunity(String communityId) {
-        return restTemplate.getForObject(baseAddress + "/community/" + communityId, Object.class);
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(baseAddress)
+                .path("/community/{communityId}")
+                .buildAndExpand(communityId);
+        return restTemplate.getForObject(uriComponents.toString(), Object.class);
     }
 
     @Override
     public List<?> getCommunities() {
-
-        return fetchList(baseAddress + "/communities", new ParameterizedTypeReference<List<Object>>() {});
+        UriComponents uriComponents = UriComponentsBuilder
+                .fromHttpUrl(baseAddress)
+                .path("/community/communities")
+                .build();
+        return fetchList(uriComponents.toString(), new ParameterizedTypeReference<List<Object>>() {});
     }
 
     private  <T> List<T> fetchList(String url, ParameterizedTypeReference<List<T>> typeRef) {

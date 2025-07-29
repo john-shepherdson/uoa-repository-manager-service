@@ -25,6 +25,7 @@ spring:
 
 services:
     openaireServicesBaseUrl: https://beta.services.openaire.eu  # dev-openaire.d4science.org
+    community.baseUrl: ${services.openaireServicesBaseUrl}/openaire
     provide:
         dev-machine: 88.197.53.71   # VM-71
         aai:

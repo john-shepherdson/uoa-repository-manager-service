@@ -1,4 +1,7 @@
 # Ignore directories
 .idea
 target
+logs
 
+gc*
+application.yml

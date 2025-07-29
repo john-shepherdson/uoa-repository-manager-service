@@ -38,7 +38,7 @@ public class OpenAIREAuthoritiesMapper implements OIDCAuthoritiesMapper {
 
             // FIXME: delete this if statement when super administrators are set
             if (userInfo.getEmail() != null && userInfo.getEmail().equals(adminEmail)) {
-                authorities.add(new SimpleGrantedAuthority("SUPER_ADMINISTRATOR"));
+                authorities.add(new SimpleGrantedAuthority("Super_Administrator"));
             }
 
             authorities.addAll(AuthoritiesMapper.map(entitlements));

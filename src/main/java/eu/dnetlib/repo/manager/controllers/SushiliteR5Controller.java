@@ -28,7 +28,7 @@ public class SushiliteR5Controller {
 
     @RequestMapping(value = "/getReportResults", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasAuthority('REGISTERED_USER')")
+    @PreAuthorize("hasAuthority('Registered_User')")
     public ResponseEntity<?> getReportResults(@RequestParam(value = "Report") String report,
                                            @RequestParam(value = "Release", required=false, defaultValue="5") String release,
                                            @RequestParam(value = "RequestorID",required=false, defaultValue="anonymous") String requestorID,

@@ -139,7 +139,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     }
 
     @Override
-    @PreAuthorize("hasAuthority('REGISTERED_USER')")
+    @PreAuthorize("hasAuthority('Registered_User')")
     public JobForValidation submitJobForValidation(JobForValidation jobForValidation) throws ValidatorServiceException {
         logger.debug("Submit job for validation with id : {}", jobForValidation.getDatasourceId());
         try {
@@ -253,7 +253,7 @@ public class ValidatorServiceImpl implements ValidatorService {
     }
 
     @Override
-    @PreAuthorize("hasAuthority('REGISTERED_USER')")
+    @PreAuthorize("hasAuthority('Registered_User')")
     public List<StoredJob> getStoredJobsNew(String user,
                                             String jobType,
                                             String offset,

@@ -36,11 +36,11 @@ public class AuthoritiesMapper {
                 if (matcher.find()) {
                     StringBuilder sb = new StringBuilder();
                     String group1 = matcher.group(1);
-                    if (group1 != null && group1.length() > 0) {
+                    if (group1 != null && !group1.isEmpty()) {
                         sb.append(group1);
                     }
                     String group2 = matcher.group(2);
-                    if (group2.length() > 0) {
+                    if (!group2.isEmpty()) {
                         sb.append(":");
                         sb.append(group2);
                     }
@@ -59,16 +59,16 @@ public class AuthoritiesMapper {
                 if (matcher.find()) {
                     StringBuilder sb = new StringBuilder();
                     String group1 = matcher.group(1);
-                    if (group1 != null && group1.length() > 0) {
-                        sb.append(group1.replace("+-+", "_").replaceAll("[+.]", "_").toUpperCase());
+                    if (group1 != null && !group1.isEmpty()) {
+                        sb.append(group1.replace("+-+", "_").replaceAll("[+.]", "_"));
                     }
                     String group2 = matcher.group(2);
-                    if (group2.length() > 0) {
+                    if (!group2.isEmpty()) {
                         sb.append("_");
                         if (group2.equals("admins")) {
                             sb.append("MANAGER");
                         } else {
-                            sb.append(group2.toUpperCase());
+                            sb.append(group2);
                         }
                     }
                     authorities.add(new SimpleGrantedAuthority(sb.toString()));

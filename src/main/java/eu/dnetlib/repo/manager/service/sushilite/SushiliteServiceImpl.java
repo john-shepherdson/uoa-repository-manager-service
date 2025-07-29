@@ -31,7 +31,7 @@ public class SushiliteServiceImpl implements SushiliteService {
 
 
     @Override
-    @PreAuthorize("hasAuthority('REGISTERED_USER')")
+    @PreAuthorize("hasAuthority('Registered_User')")
     public ReportResponseWrapper getReportResults(String page,
                                                   String pageSize,
                                                   String Report,

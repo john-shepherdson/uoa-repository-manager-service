@@ -63,7 +63,7 @@ public class AaiRoleMappingService implements RoleMappingService {
         String repo = null;
         String auth = null;
         try {
-            auth = URLDecoder.decode(authority.getAuthority(), "UTF-8").toLowerCase();
+            auth = URLDecoder.decode(authority.getAuthority(), "UTF-8");
         } catch (UnsupportedEncodingException e) {
             logger.error("", e);
         }
@@ -71,8 +71,7 @@ public class AaiRoleMappingService implements RoleMappingService {
         if (auth != null && roleActive(auth)) {
             repo = auth
                     .replaceFirst(".*datasource\\_", "")
-                    .replace("$", ":")
-                    .toLowerCase();
+                    .replace("$", ":");
         }
         return repo;
     }
@@ -104,7 +103,7 @@ public class AaiRoleMappingService implements RoleMappingService {
             roleBuilder.append(production ? "" : "beta.");
             roleBuilder.append("datasource.");
             roleBuilder.append(repoId.replace(":", "$"));
-            role = roleBuilder.toString().replace(".", "_").toUpperCase();
+            role = roleBuilder.toString().replace(".", "_");
         }
         return role;
     }

@@ -18,7 +18,7 @@ public class UserController {
     private UserServiceImpl userService;
 
     @RequestMapping(value = "/login" , method = RequestMethod.GET)
-    @PreAuthorize("hasAuthority('REGISTERED_USER')")
+    @PreAuthorize("hasAuthority('Registered_User')")
     public ResponseEntity<Object> login() {
         return userService.login();
     }

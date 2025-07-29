@@ -81,7 +81,7 @@ public class PiWikServiceImpl implements PiWikService {
     }
 
     @Override
-    @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or (hasAuthority('REGISTERED_USER') and #piwikInfo.requestorEmail == authentication.userInfo.email)")
+    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or (hasAuthority('Registered_User') and #piwikInfo.requestorEmail == authentication.userInfo.email)")
     public PiwikInfo savePiwikInfo(PiwikInfo piwikInfo) {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         if (getPiwikSiteForRepo(piwikInfo.getRepositoryId()) == null) {
@@ -156,7 +156,7 @@ public class PiWikServiceImpl implements PiWikService {
     }
 
     @Override
-    @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR')")
+    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator')")
     public ResponseEntity<Object> approvePiwikSite(String repositoryId) {
         new JdbcTemplate(dataSource).update(APPROVE_PIWIK_SITE, new Object[]{repositoryId}, new int[]{Types.VARCHAR});
         return new ResponseEntity<>("OK", HttpStatus.OK);
@@ -170,7 +170,7 @@ public class PiWikServiceImpl implements PiWikService {
     }
 
     @Override
-    @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR')")
+    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator')")
     public ResponseEntity<Object> markPiwikSiteAsValidated(String repositoryId) throws RepositoryServiceException {
         try {
             approvePiwikSite(repositoryId);
@@ -186,7 +186,7 @@ public class PiWikServiceImpl implements PiWikService {
     }
 
     @Override
-    @PreAuthorize("hasAuthority('SUPER_ADMINISTRATOR') or hasAuthority('CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR') or (hasAuthority('REGISTERED_USER') and #piwikInfo.requestorEmail == authentication.userInfo.email)")
+    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or (hasAuthority('Registered_User') and #piwikInfo.requestorEmail == authentication.userInfo.email)")
     public PiwikInfo enableMetricsForRepository(String officialName,
                                                 String repoWebsite,
                                                 PiwikInfo piwikInfo) throws RepositoryServiceException {

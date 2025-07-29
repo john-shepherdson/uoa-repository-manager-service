@@ -25,9 +25,9 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthorizationServiceImpl.class);
 
-    public static final String SUPER_ADMINISTRATOR = "SUPER_ADMINISTRATOR";
-    public static final String CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR = "CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR";
-    public static final String REGISTERED_USER = "REGISTERED_USER";
+    public static final String SUPER_ADMINISTRATOR = "Super_Administrator";
+    public static final String CONTENT_PROVIDER_DASHBOARD_ADMINISTRATOR = "Content_Provider_Dashboard_Administrator";
+    public static final String REGISTERED_USER = "Registered_User";
 
     private final RoleMappingService roleMappingService;
     private final AaiRegistryService aaiRegistryService;
@@ -55,7 +55,7 @@ public class AuthorizationServiceImpl implements AuthorizationService {
      */
     @Override
     public String member(String type, String id) {
-        return mapType(type).toUpperCase() + "_" + id.toUpperCase();
+        return mapType(type) + "_" + id;
     }
 
     @Override

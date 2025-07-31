@@ -24,7 +24,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -991,8 +990,8 @@ public class RepositoryServiceImpl implements RepositoryService {
         return roleIds;
     }
 
-    public List<Repository> getRepositoriesByGateway(String primaryGateway, String[] affiliatedGateways, String page, String size) throws RepositoryServiceException {
-        UriComponents uriComponents = searchDatasourceUri(page, size);
+    public List<Repository> getRepositoriesByGateway(String primaryGateway, String[] affiliatedGateways, String page, String size, String sort, String order) throws RepositoryServiceException {
+        UriComponents uriComponents = searchRegisteredDatasourceUri(sort, order, page, size);
 
         RequestFilter requestFilter = new RequestFilter();
 

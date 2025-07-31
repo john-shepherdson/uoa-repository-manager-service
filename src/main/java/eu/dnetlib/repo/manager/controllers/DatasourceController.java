@@ -22,13 +22,16 @@ import eu.dnetlib.repo.manager.service.RepositoryService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
 @RequestMapping(value = "/datasources")
-@Tag(name="datasources", description="Datasource API")
+@Tag(name = "datasources", description = "Datasource API")
 public class DatasourceController {
 
     private static final Logger logger = LoggerFactory.getLogger(DatasourceController.class);
@@ -41,13 +44,15 @@ public class DatasourceController {
     }
 
     @GetMapping()
-    public List<Repository> getDatasources (
-            @RequestParam(name="primaryGateway", required = false) String primaryCommunity,
-            @RequestParam(name="affiliatedGateway", required = false) String[] affiliatedCommunity,
-            @RequestParam("page") String page,
-            @RequestParam("size") String size) throws RepositoryServiceException {
+    public List<Repository> getDatasources(
+            @RequestParam(name = "primaryGateway", required = false) String primaryCommunity,
+            @RequestParam(name = "affiliatedGateway", required = false) String[] affiliatedCommunity,
+            @RequestParam(name = "page") String page,
+            @RequestParam(name = "size") String size,
+            @RequestParam(name = "sort") String sort,
+            @RequestParam(name = "order") String order) throws RepositoryServiceException {
         logger.info("Fetching datasources with primaryCommunity: {}, affiliatedCommunity: {}", primaryCommunity, affiliatedCommunity);
 
-        return repositoryService.getRepositoriesByGateway(primaryCommunity, affiliatedCommunity, page, size);
+        return repositoryService.getRepositoriesByGateway(primaryCommunity, affiliatedCommunity, page, size, sort, order);
     }
 }

@@ -85,5 +85,5 @@ public interface RepositoryService {
 
     void updateInterfaceCompliance(String repositoryId, String repositoryInterfaceId, String compliance);
 
-    List<Repository> getRepositoriesByGateway(String primaryGateway, String[] affiliatedGateways, String page, String size) throws RepositoryServiceException;
+    List<Repository> getRepositoriesByGateway(String primaryGateway, String[] affiliatedGateways, String page, String size, String sort, String order) throws RepositoryServiceException;
 }

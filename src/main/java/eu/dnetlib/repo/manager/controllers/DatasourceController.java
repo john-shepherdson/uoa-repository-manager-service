@@ -16,6 +16,7 @@
 
 package eu.dnetlib.repo.manager.controllers;
 
+import eu.dnetlib.repo.manager.domain.Paging;
 import eu.dnetlib.repo.manager.domain.Repository;
 import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
 import eu.dnetlib.repo.manager.service.RepositoryService;
@@ -26,8 +27,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping(value = "/datasources")
@@ -44,15 +43,16 @@ public class DatasourceController {
     }
 
     @GetMapping()
-    public List<Repository> getDatasources(
+    public Paging<Repository> getDatasources(
             @RequestParam(name = "primaryGateway", required = false) String primaryCommunity,
             @RequestParam(name = "affiliatedGateway", required = false) String[] affiliatedCommunity,
+            @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "page") String page,
             @RequestParam(name = "size") String size,
-            @RequestParam(name = "sort") String sort,
-            @RequestParam(name = "order") String order) throws RepositoryServiceException {
+            @RequestParam(name = "sort", defaultValue = "registrationdate") String sort,
+            @RequestParam(name = "order", defaultValue = "DESCENDING") String order) throws RepositoryServiceException {
         logger.info("Fetching datasources with primaryCommunity: {}, affiliatedCommunity: {}", primaryCommunity, affiliatedCommunity);
 
-        return repositoryService.getRepositoriesByGateway(primaryCommunity, affiliatedCommunity, page, size, sort, order);
+        return repositoryService.getRepositoriesByGateway(primaryCommunity, affiliatedCommunity, keyword, page, size, sort, order);
     }
 }

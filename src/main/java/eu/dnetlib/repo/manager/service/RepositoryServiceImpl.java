@@ -32,6 +32,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import javax.annotation.Nullable;
 import javax.annotation.PostConstruct;
 import java.sql.Timestamp;
 import java.util.*;
@@ -990,7 +991,8 @@ public class RepositoryServiceImpl implements RepositoryService {
         return roleIds;
     }
 
-    public List<Repository> getRepositoriesByGateway(String primaryGateway, String[] affiliatedGateways, String page, String size, String sort, String order) throws RepositoryServiceException {
+    @Override
+    public Paging<Repository> getRepositoriesByGateway(String primaryGateway, String[] affiliatedGateways, @Nullable String keyword, String page, String size, String sort, String order) throws RepositoryServiceException {
         UriComponents uriComponents = searchRegisteredDatasourceUri(sort, order, page, size);
 
         RequestFilter requestFilter = new RequestFilter();
@@ -998,6 +1000,10 @@ public class RepositoryServiceImpl implements RepositoryService {
         requestFilter.setPrimaryCommunity(primaryGateway);
         requestFilter.setAffiliatedCommunities(affiliatedGateways);
 
-        return searchDatasource(uriComponents, requestFilter, Repository.class).getResults();
+        // use keyword to search in official/english names
+        requestFilter.setOfficialname(keyword);
+        requestFilter.setEnglishname(keyword);
+
+        return searchDatasource(uriComponents, requestFilter, Repository.class);
     }
 }

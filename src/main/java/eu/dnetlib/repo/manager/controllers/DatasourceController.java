@@ -44,15 +44,15 @@ public class DatasourceController {
 
     @GetMapping()
     public Paging<Repository> getDatasources(
-            @RequestParam(name = "primaryGateway", required = false) String primaryCommunity,
-            @RequestParam(name = "affiliatedGateway", required = false) String[] affiliatedCommunity,
+            @RequestParam(name = "primaryGateway", required = false) String primaryGateway,
+            @RequestParam(name = "affiliatedGateway", required = false) String[] affiliatedGateway,
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "page") String page,
             @RequestParam(name = "size") String size,
             @RequestParam(name = "sort", defaultValue = "registrationdate") String sort,
             @RequestParam(name = "order", defaultValue = "DESCENDING") String order) throws RepositoryServiceException {
-        logger.info("Fetching datasources with primaryCommunity: {}, affiliatedCommunity: {}", primaryCommunity, affiliatedCommunity);
+        logger.info("Fetching datasources with primaryGateway: {}, affiliatedGateway: {}", primaryGateway, affiliatedGateway);
 
-        return repositoryService.getRepositoriesByGateway(primaryCommunity, affiliatedCommunity, keyword, page, size, sort, order);
+        return repositoryService.getRepositoriesByGateway(primaryGateway, affiliatedGateway, keyword, page, size, sort, order);
     }
 }

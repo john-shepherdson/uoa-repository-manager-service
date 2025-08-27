@@ -13,8 +13,8 @@ public class RequestFilter{
     private String officialname = null;
     private String englishname = null;
     private String collectedfrom = null;
-    private String primaryCommunity = null;
-    private String[] affiliatedCommunities = null;
+    private String primaryGateway = null;
+    private String[] affiliatedGateway = null;
 
 
 
@@ -87,19 +87,19 @@ public class RequestFilter{
         this.englishname = englishname;
     }
 
-    public String getPrimaryCommunity() {
-        return primaryCommunity;
+    public String getPrimaryGateway() {
+        return primaryGateway;
     }
 
-    public void setPrimaryCommunity(String primaryCommunity) {
-        this.primaryCommunity = primaryCommunity;
+    public void setPrimaryGateway(String primaryGateway) {
+        this.primaryGateway = primaryGateway;
     }
 
-    public String[] getAffiliatedCommunities() {
-        return affiliatedCommunities;
+    public String[] getAffiliatedGateways() {
+        return affiliatedGateway;
     }
 
-    public void setAffiliatedCommunities(String[] affiliatedCommunities) {
-        this.affiliatedCommunities = affiliatedCommunities;
+    public void setAffiliatedGateways(String[] affiliatedGateway) {
+        this.affiliatedGateway = affiliatedGateway;
     }
 }

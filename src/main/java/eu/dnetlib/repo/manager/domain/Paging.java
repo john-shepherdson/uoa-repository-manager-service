@@ -47,6 +47,7 @@ public class Paging<T> {
         Paging<K> paging = new Paging<>();
         paging.setFrom(header.getPage() * header.getSize());
         paging.setTo(paging.getFrom() + header.getSize() - 1);
+        if (header.getTotal() == 0) paging.setTo(0);
         if (paging.getTo() > header.getTotal()) {
             paging.setTo((int) header.getTotal() - 1);
         }

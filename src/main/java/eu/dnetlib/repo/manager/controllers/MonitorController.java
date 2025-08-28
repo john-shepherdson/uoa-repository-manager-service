@@ -3,12 +3,12 @@ package eu.dnetlib.repo.manager.controllers;
 import eu.dnetlib.api.functionality.ValidatorServiceException;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
 import eu.dnetlib.repo.manager.domain.JobsOfUser;
+import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.service.MonitorServiceImpl;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.eurocris.openaire.cris.validator.model.CrisJob;
 import org.json.JSONException;
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +39,7 @@ public class MonitorController {
                                     @RequestParam(value = "dateTo", required = false) @Parameter(description = "Null value") String dateTo,
                                     @RequestParam("validationStatus") @Parameter(description = "Equals to filter validation jobs", required = false) String validationStatus,
                                     @RequestParam("includeJobsTotal") @Parameter(description = "Always true", required = true) String includeJobsTotal) throws JSONException, ValidatorServiceException {
-        return monitorService.getJobsOfUser(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail(), jobType, offset, limit, dateFrom, dateTo, validationStatus, includeJobsTotal);
+        return monitorService.getJobsOfUser(User.from(SecurityContextHolder.getContext().getAuthentication()).getEmail(), jobType, offset, limit, dateFrom, dateTo, validationStatus, includeJobsTotal);
     }
 
     @RequestMapping(value = "/getJobsOfUserPerValidationStatus" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)
@@ -47,7 +47,7 @@ public class MonitorController {
     @PreAuthorize("hasAuthority('Registered_User')")
     public int getJobsOfUserPerValidationStatus(@RequestBody String jobType,
                                                 @RequestBody String validationStatus) throws JSONException {
-        return monitorService.getJobsOfUserPerValidationStatus(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail(), jobType, validationStatus);
+        return monitorService.getJobsOfUserPerValidationStatus(User.from(SecurityContextHolder.getContext().getAuthentication()).getEmail(), jobType, validationStatus);
     }
 
     @RequestMapping(value = "/getJobSummary" , method = RequestMethod.GET,produces = MediaType.APPLICATION_JSON_VALUE)

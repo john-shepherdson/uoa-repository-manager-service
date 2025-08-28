@@ -16,7 +16,6 @@ import eu.dnetlib.repo.manager.service.security.RoleMappingService;
 import eu.dnetlib.repo.manager.utils.Converter;
 import eu.dnetlib.repo.manager.utils.DateUtils;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +26,7 @@ import org.springframework.http.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponents;
@@ -287,7 +287,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     @Override
     public List<Repository> getRepositoriesOfUser(String page, String size) {
         logger.debug("Retrieving repositories of authenticated user : {}",
-                ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail());
+                User.from(SecurityContextHolder.getContext().getAuthentication()).getEmail());
         Collection<String> repoIds = roleMappingService.getRepositoryIds(authorizationService.getUserRoles());
         return getRepositories(new ArrayList<>(repoIds));
     }
@@ -579,7 +579,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     private User getAuthenticatedUser() {
-        return User.from(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo());
+        return User.from(((OidcUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal()));
     }
 
     private void submitInterfaceValidation(Repository repo, String userEmail, RepositoryInterface iFace, boolean updateExisting, String desiredCompatibilityLevel) throws ValidatorServiceException {

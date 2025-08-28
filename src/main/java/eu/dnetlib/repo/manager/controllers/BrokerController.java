@@ -2,12 +2,12 @@ package eu.dnetlib.repo.manager.controllers;
 
 import eu.dnetlib.repo.manager.domain.Term;
 import eu.dnetlib.repo.manager.domain.broker.*;
+import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.BrokerException;
 import eu.dnetlib.repo.manager.service.BrokerServiceImpl;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.json.JSONException;
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -36,7 +36,7 @@ public class BrokerController{
                                            @Parameter(description = "Include shared datasources (default = false)", required = true) String includeShared,
                                            @RequestParam("includeByOthers")
                                            @Parameter(description = "Include datasources of other (default = false)", required = true) String includeByOthers) throws JSONException {
-        return brokerService.getDatasourcesOfUser(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail(), includeShared, includeByOthers);
+        return brokerService.getDatasourcesOfUser(User.from(SecurityContextHolder.getContext().getAuthentication()).getEmail(), includeShared, includeByOthers);
     }
 
     @RequestMapping(value = "/getTopicsForDatasource/{datasourceName:.+}" ,
@@ -76,7 +76,7 @@ public class BrokerController{
     @ResponseBody
     @PreAuthorize("hasAuthority('Registered_User')")
     public Map<String, List<SimpleSubscriptionDesc>> getSimpleSubscriptionsOfUser() throws BrokerException{
-        return brokerService.getSimpleSubscriptionsOfUser(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail());
+        return brokerService.getSimpleSubscriptionsOfUser(User.from(SecurityContextHolder.getContext().getAuthentication()).getEmail());
     }
 
     @RequestMapping(value = "/subscribe" , method = RequestMethod.POST,

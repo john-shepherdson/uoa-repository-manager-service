@@ -1,13 +1,14 @@
 package eu.dnetlib.repo.manager.service;
 
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
-import org.mitre.openid.connect.model.UserInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.oidc.OidcUserInfo;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -22,13 +23,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseEntity<Object> login() {
-        OIDCAuthenticationToken authentication = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-        logger.debug("User authentication : " + authentication);
+        OidcUser authentication = (OidcUser) ((OAuth2AuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
+        logger.debug("User authentication : {}", authentication);
         Map<String,Object> body = new HashMap<>();
-        body.put("sub",authentication.getSub());
+        body.put("sub",authentication.getSubject());
 
-        UserInfo userInfo = authentication.getUserInfo();
-        String userName = userInfo.getName();
+        OidcUserInfo userInfo = authentication.getUserInfo();
+        String userName = userInfo.getFullName();
 
         if ( userName == null || userName.isEmpty() )
             body.put("name", userInfo.getGivenName() + " " + userInfo.getFamilyName());

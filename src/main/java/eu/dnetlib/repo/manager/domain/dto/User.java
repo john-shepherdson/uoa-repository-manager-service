@@ -1,6 +1,8 @@
 package eu.dnetlib.repo.manager.domain.dto;
 
-import org.mitre.openid.connect.model.UserInfo;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
 public class User {
 
@@ -18,9 +20,16 @@ public class User {
         this.email = email;
     }
 
-    public static User from(UserInfo userInfo) {
+    public static User from(Authentication authentication) {
+        if (authentication instanceof OAuth2AuthenticationToken) {
+            return User.from((OidcUser) ((OAuth2AuthenticationToken) authentication).getPrincipal());
+        }
+        return null;
+    }
+
+    public static User from(OidcUser userInfo) {
         User user = new User();
-        user.setSub(user.getSub());
+        user.setSub(userInfo.getSubject());
         user.setFirstName(userInfo.getGivenName());
         user.setLastName(userInfo.getFamilyName());
         user.setEmail(userInfo.getEmail());
@@ -41,6 +50,10 @@ public class User {
 
     public void setFirstName(String firstName) {
         this.firstName = firstName;
+    }
+
+    public String getFullName() {
+        return String.join(" ", firstName, lastName);
     }
 
     public String getLastName() {

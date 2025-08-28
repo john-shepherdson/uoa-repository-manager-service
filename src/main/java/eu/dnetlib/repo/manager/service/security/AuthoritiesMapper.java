@@ -22,7 +22,7 @@ public class AuthoritiesMapper {
     private AuthoritiesMapper() {
     }
 
-    public static Collection<GrantedAuthority> map(JsonArray entitlements) {
+    public static Collection<GrantedAuthority> map(List<String> entitlements) {
         HashSet<GrantedAuthority> authorities = new HashSet<>();
         entityRoles(entitlements, authorities);
         return authorities;
@@ -52,10 +52,10 @@ public class AuthoritiesMapper {
         return roles;
     }
 
-    private static void entityRoles(JsonArray entitlements, Set<GrantedAuthority> authorities) {
+    private static void entityRoles(List<String> entitlements, Set<GrantedAuthority> authorities) {
         if (entitlements != null) {
-            for (JsonElement obj : entitlements) {
-                Matcher matcher = ENTITLEMENT_REGEX.matcher(obj.getAsString());
+            for (String obj : entitlements) {
+                Matcher matcher = ENTITLEMENT_REGEX.matcher(obj);
                 if (matcher.find()) {
                     StringBuilder sb = new StringBuilder();
                     String group1 = matcher.group(1);

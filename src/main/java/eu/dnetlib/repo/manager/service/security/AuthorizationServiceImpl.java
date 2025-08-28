@@ -7,12 +7,11 @@ import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.repository.PendingUserRoleRepository;
 import eu.dnetlib.repo.manager.service.aai.registry.AaiRegistryService;
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
-import org.mitre.openid.connect.model.UserInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -167,8 +166,8 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     @Override
     public Collection<String> getUserRoles() {
         Collection<String> roles;
-        UserInfo userInfo = ((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo();
-        roles = getUserRolesByEmail(userInfo.getEmail());
+        String email = User.from(SecurityContextHolder.getContext().getAuthentication()).getEmail();
+        roles = getUserRolesByEmail(email);
 
         if (logger.isTraceEnabled()) {
             logger.trace("User Roles: {}", String.join(",", roles));

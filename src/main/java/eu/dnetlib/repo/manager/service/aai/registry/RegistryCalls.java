@@ -8,12 +8,13 @@ import eu.dnetlib.repo.manager.domain.dto.Role;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.service.aai.registry.utils.HttpUtils;
 import eu.dnetlib.repo.manager.service.aai.registry.utils.RegistryUtils;
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 
@@ -77,7 +78,7 @@ public class RegistryCalls implements AaiRegistryService {
     @Override
     public List<Integer> getCoPersonIdsByEmail() {
         try {
-            OIDCAuthenticationToken authentication = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+            OidcUser authentication = (OidcUser) ((OAuth2AuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
             String email = authentication.getUserInfo().getEmail();
             return getCoPersonIdsByEmail(email);
         } catch (Exception e) {
@@ -105,8 +106,8 @@ public class RegistryCalls implements AaiRegistryService {
     @Override
     public Integer getCoPersonIdByIdentifier() {
         try {
-            OIDCAuthenticationToken authentication = (OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-            String sub = authentication.getUserInfo().getSub();
+            OidcUser authentication = (OidcUser) ((OAuth2AuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
+            String sub = authentication.getUserInfo().getSubject();
             return getCoPersonIdByIdentifier(sub);
         } catch (Exception e) {
             logger.error("Get User info: An error occurred ", e);

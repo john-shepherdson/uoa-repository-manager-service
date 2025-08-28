@@ -1,94 +1,111 @@
 server:
-    port: 8480
-    servlet:
-        context-path: /uoa-repository-manager-service
+  port: 8480
+  servlet:
+    context-path: /uoa-repository-manager-service
 
 springdoc:
-    swagger-ui:
-        disable-swagger-default-url: true
-        path: /swagger-ui.html
-        displayRequestDuration: true
-    api-docs:
-        path: /api-docs
-    show-actuator: true
+  swagger-ui:
+    disable-swagger-default-url: true
+    path: /swagger-ui.html
+    displayRequestDuration: true
+  api-docs:
+    path: /api-docs
+  show-actuator: true
 
 spring:
-    jpa:
-        hibernate:
-            ddl-auto: update
+  jpa:
+    hibernate:
+      ddl-auto: update
 
-    datasource:
-        url: ${services.provide.db.url}
-        username: ${services.provide.db.username}
-        password: ${services.provide.db.password}
-        driverClassName: ${services.provide.db.driverClassName}
+  datasource:
+    url: ${services.provide.db.url}
+    username: ${services.provide.db.username}
+    password: ${services.provide.db.password}
+    driverClassName: ${services.provide.db.driverClassName}
+  security:
+    oauth2:
+      client:
+        registration:
+          openaire:
+            client-id: ${services.provide.aai.oidc.id}
+            client-secret: ${services.provide.aai.oidc.secret}
+#            redirect-uri: ${services.provide.aai.oidc.redirectURL}
+            scope:
+              - openid
+              - email
+              - profile
+              - eduperson_entitlement
+
+        provider:
+          openaire:
+            issuer-uri: ${services.provide.aai.oidc.issuer}
 
 services:
-    openaireServicesBaseUrl: https://beta.services.openaire.eu  # dev-openaire.d4science.org
-    community.baseUrl: ${services.openaireServicesBaseUrl}/openaire
-    provide:
-        dev-machine: 88.197.53.71   # VM-71
-        aai:
-            baseURL: https://aai.openaire.eu
-            oidc:
-                domain: .openaire.eu # use empty value for local, otherwise: ".openaire.eu"
-                id: XX
-                issuer: ${services.provide.aai.baseURL}/oidc/
-                redirectURL: http://localhost:${server.port}${server.servlet.context-path}/openid_connect_login
-                secret: XX
-                webURL: http://localhost:4200/join
-            registry:
-                coid: XX
-                username: XX
-                password: XX
-                production: false
-                url: ${services.provide.aai.baseURL}/registry/
-        adminEmail: XX
-        helpdeskEmail: helpdesk@openaire.eu
-        analyticsURL: https://analytics.openaire.eu/addsite.php?
-        baseUrl: ${services.openaireServicesBaseUrl}/openaire
-        broker:
-            api: api/
-            openaire: openaireBroker
-            port: 443
-            url: https://beta.broker.openaire.eu
-        clients:
-            dsm: ${services.provide.baseUrl}
-            search: ${services.openaireServicesBaseUrl}/search/v2/api
-            usageEvents: http://beta.lbs.openaire.eu:8080/ajax/summary
-            usagestats: ${services.openaireServicesBaseUrl}/usagestats
-        db:
-            driverClassName: org.postgresql.Driver
-            password: dnetPwd
-            url: jdbc:postgresql://${services.provide.dev-machine}:5432/repomanager
-            username: dnet
-        iSLookUpService:
-            url: https://dev-openaire.d4science.org:443/is/services/isLookUp
-        mail:
-            authenticate: true
-            debug: false
-            from: XX
-            host: smtp.gmail.com
-            mode: ssl
-            password: XX
-            port: 465
-            replyTo: XX
-            username: XX
-        redis:
-            host: XX
-            password: XX
-            port: 6379
-        topic_types:
-            url: ${services.openaireServicesBaseUrl}/provision/mvc/vocabularies/dnet:topic_types.json   # TODO - Check this! The requested json file does not exist in the DEV-url below)
-            # https://dev-openaire.d4science.org/provision/mvc/vocabularies/
-        usageStatisticsDiagramsBaseURL: https://beta.openaire.eu/stats3/
-        usageStatisticsNumbersBaseURL: ${services.openaireServicesBaseUrl}/usagestats/datasources/
-        usagestats:
-            adminEmail: XX
-            sushiliteEndpoint: ${services.openaireServicesBaseUrl}/usagestats/sushilite/
-            sushiliteR5Endpoint: ${services.openaireServicesBaseUrl}/usagestats_r5/sushilite/r5/
-        validator:
-            results:
-                url: https://beta.provide.openaire.eu/compatibility/browseHistory/
-        validatorService:
-            url: http://${services.provide.dev-machine}:8080/uoa-validator-service/services/validatorWebService
+  openaireServicesBaseUrl: https://beta.services.openaire.eu  # dev-openaire.d4science.org
+  community.baseUrl: ${services.openaireServicesBaseUrl}/openaire
+  provide:
+    dev-machine: 88.197.53.71   # VM-71
+    aai:
+      baseURL: https://aai.openaire.eu
+      oidc:
+        domain: .openaire.eu # use empty value for local, otherwise: ".openaire.eu"
+        id: XX
+        issuer: ${services.provide.aai.baseURL}/oidc/
+        redirectURL: http://localhost:${server.port}${server.servlet.context-path}/openid_connect_login
+        secret: XX
+        webURL: http://localhost:4200/join
+      registry:
+        coid: XX
+        username: XX
+        password: XX
+        production: false
+        url: ${services.provide.aai.baseURL}/registry/
+    adminEmail: XX
+    helpdeskEmail: helpdesk@openaire.eu
+    analyticsURL: https://analytics.openaire.eu/addsite.php?
+    baseUrl: ${services.openaireServicesBaseUrl}/openaire
+    broker:
+      api: api/
+      openaire: openaireBroker
+      port: 443
+      url: https://beta.broker.openaire.eu
+    clients:
+      dsm: ${services.provide.baseUrl}
+      search: ${services.openaireServicesBaseUrl}/search/v2/api
+      usageEvents: http://beta.lbs.openaire.eu:8080/ajax/summary
+      usagestats: ${services.openaireServicesBaseUrl}/usagestats
+    db:
+      driverClassName: org.postgresql.Driver
+      password: dnetPwd
+      url: jdbc:postgresql://${services.provide.dev-machine}:5432/repomanager
+      username: dnet
+    iSLookUpService:
+      url: https://dev-openaire.d4science.org:443/is/services/isLookUp
+    mail:
+      authenticate: true
+      debug: false
+      from: XX
+      host: smtp.gmail.com
+      mode: ssl
+      password: XX
+      port: 465
+      replyTo: XX
+      username: XX
+    redis:
+      host: XX
+      password: XX
+      port: 6379
+    topic_types:
+      url: ${services.openaireServicesBaseUrl}/provision/mvc/vocabularies/dnet:topic_types.json   # TODO - Check this! The requested json file does not exist in the DEV-url below)
+      # https://dev-openaire.d4science.org/provision/mvc/vocabularies/
+    usageStatisticsDiagramsBaseURL: https://beta.openaire.eu/stats3/
+    usageStatisticsNumbersBaseURL: ${services.openaireServicesBaseUrl}/usagestats/datasources/
+    usagestats:
+      adminEmail: XX
+      sushiliteEndpoint: ${services.openaireServicesBaseUrl}/usagestats/sushilite/
+      sushiliteR5Endpoint: ${services.openaireServicesBaseUrl}/usagestats_r5/sushilite/r5/
+    validator:
+      results:
+        url: https://beta.provide.openaire.eu/compatibility/browseHistory/
+    validatorService:
+      url: http://${services.provide.dev-machine}:8080/uoa-validator-service/services/validatorWebService

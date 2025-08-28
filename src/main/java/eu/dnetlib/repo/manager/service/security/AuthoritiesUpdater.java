@@ -1,14 +1,16 @@
 package eu.dnetlib.repo.manager.service.security;
 
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.common.exceptions.UnauthorizedClientException;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
@@ -24,8 +26,11 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthoritiesUpdater.class);
 
-    @Autowired
-    FindByIndexNameSessionRepository sessions;
+    private final FindByIndexNameSessionRepository<?> sessions;
+
+    public AuthoritiesUpdater(FindByIndexNameSessionRepository<?> sessions) {
+        this.sessions = sessions;
+    }
 
     public void update(String id, Update update) {
         if (sessions != null) {
@@ -36,14 +41,14 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
                     logger.debug(session.getId());
                     SecurityContext securityContext = session.getAttribute(SPRING_SECURITY_CONTEXT_KEY);
                     Authentication authentication = securityContext.getAuthentication();
-                    if (authentication instanceof OIDCAuthenticationToken) {
-                        OIDCAuthenticationToken authOIDC = (OIDCAuthenticationToken) authentication;
-                        securityContext.setAuthentication(new OIDCAuthenticationToken(authOIDC.getSub(), authOIDC.getIssuer(),
-                                authOIDC.getUserInfo(), update.authorities(authOIDC.getAuthorities()), authOIDC.getIdToken(),
-                                authOIDC.getAccessTokenValue(), authOIDC.getRefreshTokenValue()));
-                        logger.debug("Update authorities");
-                        session.setAttribute(SPRING_SECURITY_CONTEXT_KEY, securityContext);
-                        sessions.save(session);
+                    if (authentication instanceof OAuth2AuthenticationToken) {
+                        OAuth2AuthenticationToken o = (OAuth2AuthenticationToken) authentication;
+                        OAuth2User principal = o.getPrincipal();
+
+                        Authentication updatedAuth;
+                        updatedAuth = new OAuth2AuthenticationToken(
+                                principal, update.authorities(principal.getAuthorities()), o.getAuthorizedClientRegistrationId());
+                        ((AbstractAuthenticationToken) updatedAuth).setDetails(authentication.getDetails());
                     }
                 }
             }
@@ -60,11 +65,11 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
 
     public void addRole(GrantedAuthority role) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth instanceof OIDCAuthenticationToken) {
-            OIDCAuthenticationToken oidcAuth = (OIDCAuthenticationToken) auth;
-            this.addRole(oidcAuth.getUserInfo().getSub(), role);
+        if (auth instanceof OidcUser) {
+            OidcUser oidcAuth = (OidcUser) auth;
+            this.addRole(oidcAuth.getUserInfo().getSubject(), role);
         } else {
-            throw new UnauthorizedClientException("User auth is not instance of OIDCAuthenticationToken");
+            throw new InsufficientAuthenticationException("User auth is not instance of OidcUser");
         }
     }
 
@@ -78,9 +83,9 @@ public class AuthoritiesUpdater extends HttpSessionSecurityContextRepository {
 
     public void removeRole(GrantedAuthority role) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth instanceof OIDCAuthenticationToken) {
-            OIDCAuthenticationToken oidcAuth = (OIDCAuthenticationToken) auth;
-            this.removeRole(oidcAuth.getUserInfo().getSub(), role);
+        if (auth instanceof OidcUser) {
+            OidcUser oidcAuth = (OidcUser) auth;
+            this.removeRole(oidcAuth.getUserInfo().getSubject(), role);
         }
     }
 

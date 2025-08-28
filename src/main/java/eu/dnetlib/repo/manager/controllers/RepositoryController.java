@@ -14,7 +14,6 @@ import eu.dnetlib.repo.manager.service.security.AuthorizationService;
 import eu.dnetlib.repo.manager.utils.JsonUtils;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.json.JSONException;
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +24,7 @@ import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
@@ -238,7 +238,8 @@ public class RepositoryController {
     @ResponseBody
     @PreAuthorize("hasAuthority('Registered_User')")
     public List<String> getUrlsOfUserRepos(@PathVariable("page") String page, @PathVariable("size") String size) {
-        return repositoryService.getUrlsOfUserRepos(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail(), page, size);
+        User user = User.from((OidcUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal());
+        return repositoryService.getUrlsOfUserRepos(User.from(SecurityContextHolder.getContext().getAuthentication()).getEmail(), page, size);
     }
 
     @RequestMapping(value = "/getCompatibilityClasses/{mode}", method = RequestMethod.GET,

@@ -8,7 +8,6 @@ import eu.dnetlib.repo.manager.domain.RepositoryInterface;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.exception.ValidationServiceException;
 import eu.dnetlib.utils.MailLibrary;
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +15,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -146,12 +146,13 @@ public class EmailUtilsImpl implements EmailUtils {
         String subject = "OpenAIRE content provider registration for " +
                 repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]";
 
+        User user = User.from(authentication);
         String message =
                 "We received a request to register the " + repository.getEoscDatasourceType() + "[" + repository.getOfficialname() + "]" +
                         " to the OpenAIRE compliant list of content providers. " +
                         "\n\n" +
-                        "User Contact: " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() +
-                        " (" + ((OIDCAuthenticationToken) authentication).getUserInfo().getEmail() + ")" +
+                        "User Contact: " + user.getFullName() +
+                        " (" + user.getEmail() + ")" +
                         "\n\n" +
                         "Please do not reply to this message\n" +
                         "This message has been generated automatically.";
@@ -178,7 +179,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OIDCAuthenticationToken) authentication).getUserInfo()).getEmail());
+        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -197,11 +198,12 @@ public class EmailUtilsImpl implements EmailUtils {
         if (comment != null)
             message += "\nThe users comment was '" + comment + "'\n";
 
+        User user = User.from(authentication);
         message += "A validation process for this interface against the OpenAIRE guidelines compatibility " +
                 "has been started. You will be informed in another message once the process is finished." +
                 "\n\n" +
-                "User Contact: " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() +
-                " (" + ((OIDCAuthenticationToken) authentication).getUserInfo().getEmail() + ")" +
+                "User Contact: " + user.getFullName() +
+                " (" + user.getEmail() + ")" +
                 "\n\n" +
                 "Please do not reply to this message\n" +
                 "This message has been generated automatically.";
@@ -236,7 +238,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OIDCAuthenticationToken) authentication).getUserInfo()).getEmail());
+        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -265,7 +267,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OIDCAuthenticationToken) authentication).getUserInfo()).getEmail());
+        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -318,7 +320,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OIDCAuthenticationToken) authentication).getUserInfo()).getEmail());
+        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -502,7 +504,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OIDCAuthenticationToken) authentication).getUserInfo()).getEmail());
+        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -567,7 +569,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OIDCAuthenticationToken) authentication).getUserInfo()).getEmail());
+        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -586,9 +588,10 @@ public class EmailUtilsImpl implements EmailUtils {
         if (comment != null)
             message += "\nThe users comment was '" + comment + "'\n";
 
+        User user = User.from(authentication);
         message += "A new iteration process of the validation against the OpenAIRE guidelines compatibility has been started.\n\n" +
-                "User Contact: " + ((OIDCAuthenticationToken) authentication).getUserInfo().getName() +
-                " (" + ((OIDCAuthenticationToken) authentication).getUserInfo().getEmail() + ")" +
+                "User Contact: " + user.getFullName() +
+                " (" + user.getEmail() + ")" +
                 "\n\n" +
                 "Please do not reply to this message\n" +
                 "This message has been generated automatically.";
@@ -623,7 +626,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OIDCAuthenticationToken) authentication).getUserInfo()).getEmail());
+        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -720,12 +723,12 @@ public class EmailUtilsImpl implements EmailUtils {
 
     private String getUserName(Authentication authentication) {
         String user = "user";
-        if (authentication != null) {
-            try {
-                user = ((OIDCAuthenticationToken) authentication).getUserInfo().getName();
-            } catch (NullPointerException ex) {
-            }
+
+        try {
+            user = User.from(authentication).getFullName();
+        } catch (NullPointerException ex) {
         }
+
         return user;    // It may be just "user". TODO - Wouldn't be better if it was null?
     }
 

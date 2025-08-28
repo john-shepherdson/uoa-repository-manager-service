@@ -10,7 +10,7 @@ import eu.dnetlib.repo.manager.exception.RepositoryServiceException;
 import eu.dnetlib.repo.manager.service.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.json.JSONException;
-import org.mitre.openid.connect.model.OIDCAuthenticationToken;
+import eu.dnetlib.repo.manager.domain.dto.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -46,7 +46,7 @@ public class DashboardController {
     public List<RepositorySummaryInfo> getRepositoriesSummaryInfo(
             @PathVariable("page") String page,
             @PathVariable("size") String size) throws JSONException {
-        return dashboardService.getRepositoriesSummaryInfo(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail(), page, size);
+        return dashboardService.getRepositoriesSummaryInfo(User.from(SecurityContextHolder.getContext().getAuthentication()).getEmail(), page, size);
     }
 
     @RequestMapping(value = "/collectionMonitorSummary/{repoId}", method = RequestMethod.GET,
@@ -90,7 +90,7 @@ public class DashboardController {
     @PreAuthorize("hasAuthority('Registered_User')")
     public BrokerSummary getBrokerSummary(
             @PathVariable("ds_name") String datasourceName) throws BrokerException {
-        return new BrokerSummary(brokerService.getSimpleSubscriptionsOfUser(((OIDCAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getUserInfo().getEmail()), brokerService.getTopicsForDatasource(datasourceName));
+        return new BrokerSummary(brokerService.getSimpleSubscriptionsOfUser(User.from(SecurityContextHolder.getContext().getAuthentication()).getEmail()), brokerService.getTopicsForDatasource(datasourceName));
     }
 
 }

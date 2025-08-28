@@ -65,6 +65,7 @@ public class AaiSecurityConfiguration extends WebSecurityConfigurerAdapter {
                     .regexMatchers("/actuator/.*").permitAll()
                     .regexMatchers("/repositories/.*/metrics/?.*").permitAll()
                     .regexMatchers("/metrics").permitAll()
+                    .regexMatchers("/communities.*").permitAll()
                     .antMatchers("/api-docs/**","/swagger-ui/**").permitAll()
                     .anyRequest().authenticated()
                 .and()

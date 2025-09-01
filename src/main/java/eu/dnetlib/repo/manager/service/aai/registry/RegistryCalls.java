@@ -78,8 +78,8 @@ public class RegistryCalls implements AaiRegistryService {
     @Override
     public List<Integer> getCoPersonIdsByEmail() {
         try {
-            OidcUser authentication = (OidcUser) ((OAuth2AuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
-            String email = authentication.getUserInfo().getEmail();
+            OAuth2AuthenticationToken authentication = (OAuth2AuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+            String email = User.from(authentication).getEmail();
             return getCoPersonIdsByEmail(email);
         } catch (Exception e) {
             logger.error("Get User info: An error occurred ", e);
@@ -106,8 +106,8 @@ public class RegistryCalls implements AaiRegistryService {
     @Override
     public Integer getCoPersonIdByIdentifier() {
         try {
-            OidcUser authentication = (OidcUser) ((OAuth2AuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
-            String sub = authentication.getUserInfo().getSubject();
+            OAuth2AuthenticationToken authentication = (OAuth2AuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+            String sub = User.from(authentication).getSub();
             return getCoPersonIdByIdentifier(sub);
         } catch (Exception e) {
             logger.error("Get User info: An error occurred ", e);

@@ -17,8 +17,6 @@ public class RequestFilter{
     private String[] affiliatedGateway = null;
 
 
-
-
     public RequestFilter() {
 
     }
@@ -95,11 +93,11 @@ public class RequestFilter{
         this.primaryGateway = primaryGateway;
     }
 
-    public String[] getAffiliatedGateways() {
+    public String[] getAffiliatedGateway() {
         return affiliatedGateway;
     }
 
-    public void setAffiliatedGateways(String[] affiliatedGateway) {
+    public void setAffiliatedGateway(String[] affiliatedGateway) {
         this.affiliatedGateway = affiliatedGateway;
     }
 }

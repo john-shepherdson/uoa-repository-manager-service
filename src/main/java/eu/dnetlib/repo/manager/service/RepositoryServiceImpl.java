@@ -998,7 +998,7 @@ public class RepositoryServiceImpl implements RepositoryService {
         RequestFilter requestFilter = new RequestFilter();
 
         requestFilter.setPrimaryGateway(primaryGateway);
-        requestFilter.setAffiliatedGateways(affiliatedGateways);
+        requestFilter.setAffiliatedGateway(affiliatedGateways);
 
         // use keyword to search in official/english names
         requestFilter.setOfficialname(keyword);

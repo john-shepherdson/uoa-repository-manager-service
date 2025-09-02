@@ -40,6 +40,8 @@ public class DatasourceDetails {
     protected Set<OrganizationDetails> organizations;
     protected Set<IdentitiesDetails> identities;
     protected String status;
+    protected String primaryProvideGateway;
+    protected Set<String> affiliatedProvideGateways;
     protected String typology;
     protected Date registrationdate;
 
@@ -301,6 +303,22 @@ public class DatasourceDetails {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getPrimaryProvideGateway() {
+        return primaryProvideGateway;
+    }
+
+    public void setPrimaryProvideGateway(String primaryProvideGateway) {
+        this.primaryProvideGateway = primaryProvideGateway;
+    }
+
+    public Set<String> getAffiliatedProvideGateways() {
+        return affiliatedProvideGateways;
+    }
+
+    public void setAffiliatedProvideGateways(Set<String> affiliatedProvideGateways) {
+        this.affiliatedProvideGateways = affiliatedProvideGateways;
     }
 
     public String getTypology() {

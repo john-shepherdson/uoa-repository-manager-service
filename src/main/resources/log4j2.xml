@@ -21,11 +21,5 @@
             <AppenderRef ref="Console"/>
             <AppenderRef ref="RollingFile"/>
         </Root>
-        <Logger name="eu.dnetlib.repo.manager" level="info"> <!-- Make this "debug", to see debug-logs during development. -->
-            <AppenderRef ref="Console"/>
-        </Logger>
-        <Logger name="org.springframework.boot" level="info">
-            <AppenderRef ref="Console"/>
-        </Logger>
     </Loggers>
 </Configuration>

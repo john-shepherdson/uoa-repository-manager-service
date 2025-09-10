@@ -2,7 +2,8 @@ package eu.dnetlib.repo.manager.domain.dto;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 
 public class User {
 
@@ -11,7 +12,8 @@ public class User {
     private String lastName;
     private String email;
 
-    public User() {}
+    public User() {
+    }
 
     public User(String sub, String firstName, String lastName, String email) {
         this.sub = sub;
@@ -21,19 +23,16 @@ public class User {
     }
 
     public static User from(Authentication authentication) {
-        if (authentication instanceof OAuth2AuthenticationToken) {
-            return User.from((OidcUser) ((OAuth2AuthenticationToken) authentication).getPrincipal());
+        if (authentication instanceof OAuth2AuthenticationToken token) {
+            OAuth2User oAuth2User = token.getPrincipal();
+            User user = new User();
+            user.setSub(oAuth2User.getAttribute(StandardClaimNames.SUB));
+            user.setFirstName(oAuth2User.getAttribute(StandardClaimNames.GIVEN_NAME));
+            user.setLastName(oAuth2User.getAttribute(StandardClaimNames.FAMILY_NAME));
+            user.setEmail(oAuth2User.getAttribute(StandardClaimNames.EMAIL));
+            return user;
         }
         return null;
-    }
-
-    public static User from(OidcUser userInfo) {
-        User user = new User();
-        user.setSub(userInfo.getSubject());
-        user.setFirstName(userInfo.getGivenName());
-        user.setLastName(userInfo.getFamilyName());
-        user.setEmail(userInfo.getEmail());
-        return user;
     }
 
     public String getSub() {

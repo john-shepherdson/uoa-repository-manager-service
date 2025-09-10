@@ -179,7 +179,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
+        emailTo.add(User.from(authentication).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -238,7 +238,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
+        emailTo.add(User.from(authentication).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -267,7 +267,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
+        emailTo.add(User.from(authentication).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -320,7 +320,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
+        emailTo.add(User.from(authentication).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -504,7 +504,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
+        emailTo.add(User.from(authentication).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -569,7 +569,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
+        emailTo.add(User.from(authentication).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 
@@ -626,7 +626,7 @@ public class EmailUtilsImpl implements EmailUtils {
         if (repository.getRegisteredby() != null) {
             emailTo.add(repository.getRegisteredby());
         }
-        emailTo.add(User.from(((OidcUser) authentication)).getEmail());
+        emailTo.add(User.from(authentication).getEmail());
         this.sendMail(emailTo, subject, message);
     }
 

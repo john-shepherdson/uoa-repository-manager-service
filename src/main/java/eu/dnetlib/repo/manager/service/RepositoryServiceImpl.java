@@ -579,7 +579,7 @@ public class RepositoryServiceImpl implements RepositoryService {
     }
 
     private User getAuthenticatedUser() {
-        return User.from(((OidcUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal()));
+        return User.from(SecurityContextHolder.getContext().getAuthentication());
     }
 
     private void submitInterfaceValidation(Repository repo, String userEmail, RepositoryInterface iFace, boolean updateExisting, String desiredCompatibilityLevel) throws ValidatorServiceException {

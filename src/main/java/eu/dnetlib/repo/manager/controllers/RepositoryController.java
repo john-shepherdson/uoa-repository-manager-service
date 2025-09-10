@@ -238,8 +238,8 @@ public class RepositoryController {
     @ResponseBody
     @PreAuthorize("hasAuthority('Registered_User')")
     public List<String> getUrlsOfUserRepos(@PathVariable("page") String page, @PathVariable("size") String size) {
-        User user = User.from((OidcUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal());
-        return repositoryService.getUrlsOfUserRepos(User.from(SecurityContextHolder.getContext().getAuthentication()).getEmail(), page, size);
+        User user = User.from(SecurityContextHolder.getContext().getAuthentication());
+        return repositoryService.getUrlsOfUserRepos(user.getEmail(), page, size);
     }
 
     @RequestMapping(value = "/getCompatibilityClasses/{mode}", method = RequestMethod.GET,

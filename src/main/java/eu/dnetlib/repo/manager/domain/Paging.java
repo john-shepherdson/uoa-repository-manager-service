@@ -1,6 +1,8 @@
 package eu.dnetlib.repo.manager.domain;
 
 
+import org.springframework.data.domain.Page;
+
 import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +45,7 @@ public class Paging<T> {
         this.results = new ArrayList<>();
     }
 
-    public static  <K> Paging<K> of(Header header, List<K> results) {
+    public static <K> Paging<K> of(Header header, List<K> results) {
         Paging<K> paging = new Paging<>();
         paging.setFrom(header.getPage() * header.getSize());
         paging.setTo(paging.getFrom() + header.getSize() - 1);
@@ -53,6 +55,15 @@ public class Paging<T> {
         }
         paging.setTotal((int) header.getTotal());
         paging.setResults(results);
+        return paging;
+    }
+
+    public static <K> Paging<K> of(Page<K> page) {
+        Paging<K> paging = new Paging<>();
+        paging.setFrom(page.getNumber() * page.getSize());
+        paging.setTo(paging.from + page.getNumberOfElements());
+        paging.setTotal((int) page.getTotalElements());
+        paging.setResults(page.getContent());
         return paging;
     }
 

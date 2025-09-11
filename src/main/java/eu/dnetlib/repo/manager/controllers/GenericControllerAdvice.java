@@ -2,10 +2,7 @@ package eu.dnetlib.repo.manager.controllers;
 
 
 import eu.dnetlib.api.functionality.ValidatorServiceException;
-import eu.dnetlib.repo.manager.exception.BrokerException;
-import eu.dnetlib.repo.manager.exception.EndPointException;
-import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
-import eu.dnetlib.repo.manager.exception.ServerError;
+import eu.dnetlib.repo.manager.exception.*;
 import org.json.JSONException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,40 +25,39 @@ public class GenericControllerAdvice {
 
     private Logger logger = LoggerFactory.getLogger(GenericControllerAdvice.class);
 
-
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    @ExceptionHandler(ResourceNotFoundException.class)
+    @ExceptionHandler({ResourceNotFoundException.class, UnknownHostException.class})
     @ResponseBody
-    public ServerError securityException(HttpServletRequest req, Exception ex) {
-        return new ServerError(req.getRequestURL().toString(), ex);
+    public ServerError notFoundException(HttpServletRequest req, Exception ex) {
+        return new ServerError(HttpStatus.NOT_FOUND, req, ex);
     }
 
     @ResponseStatus(HttpStatus.FORBIDDEN)
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseBody
     public ServerError accessDeniedException(HttpServletRequest req, Exception ex) {
-        return new ServerError(req.getRequestURL().toString(), ex);
-    }
-
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    @ExceptionHandler(UnknownHostException.class)
-    @ResponseBody
-    public ServerError unknownHostException(HttpServletRequest req, Exception ex) {
-        return new ServerError(req.getRequestURL().toString(), ex);
+        return new ServerError(HttpStatus.FORBIDDEN, req, ex);
     }
 
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler({JSONException.class, BrokerException.class, ValidatorServiceException.class})
     @ResponseBody
     public ServerError internalException(HttpServletRequest req, Exception ex) {
-        return new ServerError(req.getRequestURL().toString(), ex);
+        return new ServerError(HttpStatus.INTERNAL_SERVER_ERROR, req, ex);
     }
 
     @ResponseStatus(HttpStatus.GATEWAY_TIMEOUT)
     @ExceptionHandler(EndPointException.class)
     @ResponseBody
     public ServerError endPointException(HttpServletRequest req, Exception ex) {
-        return new ServerError(req.getRequestURL().toString(), ex);
+        return new ServerError(HttpStatus.GATEWAY_TIMEOUT, req, ex);
+    }
+
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(ResourceConflictException.class)
+    @ResponseBody
+    public ServerError conflictException(HttpServletRequest req, Exception ex) {
+        return new ServerError(HttpStatus.CONFLICT, req, ex);
     }
 
 }

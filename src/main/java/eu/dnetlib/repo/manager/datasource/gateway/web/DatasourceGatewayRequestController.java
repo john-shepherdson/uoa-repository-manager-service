@@ -1,0 +1,77 @@
+package eu.dnetlib.repo.manager.datasource.gateway.web;
+
+import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
+import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestService;
+import eu.dnetlib.repo.manager.datasource.gateway.application.command.CreateGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.application.command.UpdateGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.web.dto.CreateDatasourceGatewayRequestDto;
+import eu.dnetlib.repo.manager.datasource.gateway.web.dto.DatasourceGatewayRequestDto;
+import eu.dnetlib.repo.manager.datasource.gateway.web.dto.UpdateDatasourceGatewayRequestDto;
+import eu.dnetlib.repo.manager.datasource.gateway.web.mapper.GatewayRequestMapper;
+import eu.dnetlib.repo.manager.domain.Paging;
+import eu.dnetlib.repo.manager.domain.dto.User;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/datasource-gateway-requests")
+public class DatasourceGatewayRequestController {
+
+    private final DatasourceGatewayRequestService service;
+    //    private final ApproverRoleResolver roleResolver;
+    private final GatewayRequestMapper requestMapper;
+
+    public DatasourceGatewayRequestController(DatasourceGatewayRequestService service,
+                                              GatewayRequestMapper requestMapper) {
+        this.service = service;
+        this.requestMapper = requestMapper;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public DatasourceGatewayRequestDto create(@RequestBody CreateDatasourceGatewayRequestDto request,
+                                              @RequestParam DatasourceGatewayRequestRole role,
+                                              Authentication auth) {
+        CreateGatewayRequest createGatewayRequest = requestMapper.toCreateRequest(request);
+        createGatewayRequest.setRole(role);
+        createGatewayRequest.setActorId(User.from(auth).getEmail());
+        return requestMapper.toRequestDto(service.create(createGatewayRequest));
+    }
+
+    @GetMapping
+    public Paging<DatasourceGatewayRequestDto> getAll(@RequestParam(required = false) String datasourceId,
+                                                      @RequestParam(defaultValue = "0") int page,
+                                                      @RequestParam(defaultValue = "10") int size,
+                                                      @RequestParam(defaultValue = "status") String sort,
+                                                      @RequestParam(defaultValue = "ASC") Sort.Direction order) {
+        return Paging.of(
+                service.getAll(datasourceId, PageRequest.of(page, size, order, sort))
+                        .map(requestMapper::toRequestDto)
+        );
+    }
+
+    @PutMapping
+    public DatasourceGatewayRequestDto update(@RequestBody UpdateDatasourceGatewayRequestDto request,
+                                               @RequestParam DatasourceGatewayRequestRole role,
+                                               Authentication auth) {
+//        var eligible = roleResolver.eligibleRoles(auth, id); // e.g., {SOURCE_GATEWAY_ADMIN, TARGET_GATEWAY_ADMIN}
+//        TransferRequestRole role = pickRole(eligible, body == null ? null : body.role());
+//        return service.approve(id, role, auth.getName(), body == null ? null : body.comment());
+        UpdateGatewayRequest updateGatewayRequest = requestMapper.toUpdateRequest(request);
+        updateGatewayRequest.setRole(role);
+        return requestMapper.toRequestDto(service.update(updateGatewayRequest));
+    }
+//
+//    private TransferRequestRole pickRole(Set<TransferRequestRole> eligible, TransferRequestRole requested) {
+//        if (requested != null) {
+//            if (!eligible.contains(requested)) throw new ForbiddenException("Role not allowed");
+//            return requested;
+//        }
+//        if (eligible.size() == 1) return eligible.iterator().next();
+//        throw new UnprocessableEntityException("Multiple eligible roles; specify 'role' in body");
+//    }
+
+}

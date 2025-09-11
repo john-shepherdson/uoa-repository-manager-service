@@ -4,6 +4,7 @@ package eu.dnetlib.repo.manager.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
@@ -15,8 +16,9 @@ import javax.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
 
 @Configuration
-@EnableJpaRepositories(basePackages = "eu.dnetlib.repo.manager.repository")
+@EnableJpaRepositories(basePackages = {"eu.dnetlib.repo.manager.repository", "eu.dnetlib.repo.manager.datasource.gateway"})
 @EnableTransactionManagement
+@EnableJpaAuditing(auditorAwareRef = "securityAuditorAware")
 public class JPAConfig {
 
     @Bean
@@ -27,7 +29,7 @@ public class JPAConfig {
 
         LocalContainerEntityManagerFactoryBean factory = new LocalContainerEntityManagerFactoryBean();
         factory.setJpaVendorAdapter(vendorAdapter);
-        factory.setPackagesToScan("eu.dnetlib.repo.manager.domain");
+        factory.setPackagesToScan("eu.dnetlib.repo.manager.domain", "eu.dnetlib.repo.manager.datasource.gateway.domain");
         factory.setDataSource(dataSource);
         return factory;
     }

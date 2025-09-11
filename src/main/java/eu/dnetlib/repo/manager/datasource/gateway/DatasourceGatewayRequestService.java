@@ -2,6 +2,7 @@ package eu.dnetlib.repo.manager.datasource.gateway;
 
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.CreateGatewayRequest;
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.UpdateGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.domain.Approval;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
 import eu.dnetlib.repo.manager.domain.DatasourceDetails;
 import eu.dnetlib.repo.manager.exception.ResourceConflictException;
@@ -39,7 +40,7 @@ public class DatasourceGatewayRequestService {
             checkRequestEligibility(reqCommand);
             DatasourceDetails datasourceDetails = repositoryService.getRepositoryById(reqCommand.getDatasourceId());
             DatasourceGatewayRequest request = new DatasourceGatewayRequest(datasourceDetails, reqCommand.getGatewayId(), reqCommand.getRequestType());
-            request.approve(reqCommand.getRole(), reqCommand.getActorId(), reqCommand.getComment());
+            request.updateDecision(reqCommand.getRole(), reqCommand.getActorId(), Approval.Decision.APPROVED, reqCommand.getComment());
 
             return requestRepository.save(request);
         } catch (ResourceNotFoundException e) {

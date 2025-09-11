@@ -36,8 +36,8 @@ public class DatasourcePrimaryGatewayRequestProcessor implements DatasourceGatew
         logger.info("Primary Gateway change request of datasource '{}' has been approved by {}\nComment: {}", request.getDatasourceId(), updateRequest.getActorId(), updateRequest.getComment());
 
         // register approval
-        request.approve(updateRequest.getRole(), updateRequest.getActorId(), updateRequest.getComment());
-        mailer.approveDatasourcePrimaryGatewayChange(null, null);
+        request.updateDecision(updateRequest.getRole(), updateRequest.getActorId(), updateRequest.getDecision(), updateRequest.getComment());
+        mailer.datasourcePrimaryGatewayRequestDecision(null, null);
 
         // check for request completion
         var approvals = List.of(

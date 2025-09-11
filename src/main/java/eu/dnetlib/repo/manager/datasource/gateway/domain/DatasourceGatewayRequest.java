@@ -3,6 +3,7 @@ package eu.dnetlib.repo.manager.datasource.gateway.domain;
 import com.unboundid.util.NotNull;
 import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.domain.DatasourceDetails;
+import eu.dnetlib.repo.manager.exception.ResourceConflictException;
 import org.hibernate.annotations.Comment;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
@@ -167,74 +168,24 @@ public class DatasourceGatewayRequest {
                 .reduce(true, Boolean::logicalAnd);
     }
 
-    public void approve(DatasourceGatewayRequestRole role, String actorId, String comment) {
+    public void updateDecision(DatasourceGatewayRequestRole role, String actorId, Approval.Decision decision, String comment) {
+        ensureActive();
+        Approval approval = Approval.of(actorId, decision, comment);
         switch (role) {
-            case DATASOURCE_ADMIN -> approveOwner(actorId, comment);
-            case SOURCE_GATEWAY_ADMIN ->  approveSource(actorId, comment);
-            case TARGET_GATEWAY_ADMIN ->  approveTarget(actorId, comment);
+            case DATASOURCE_ADMIN -> this.ownerApproval = approval;
+            case SOURCE_GATEWAY_ADMIN -> this.sourceGatewayApproval = approval;
+            case TARGET_GATEWAY_ADMIN -> this.targetGatewayApproval = approval;
             default -> throw new IllegalStateException("unhandled role: " + role);
         }
-    }
-
-    // business methods
-    public void approveOwner(String actorId, String comment) {
-        ensureActive();
-        this.ownerApproval = Approval.approve(actorId, comment);
-    }
-
-    public void rejectOwner(String actorId, String comment) {
-        ensureActive();
-        this.ownerApproval = Approval.reject(actorId, comment);
-        this.status = Status.REJECTED;
-    }
-
-    public void approveSource(String actorId, String comment) {
-        ensureActive();
-        this.sourceGatewayApproval = Approval.approve(actorId, comment);
-    }
-
-    public void rejectSource(String actorId, String comment) {
-        ensureActive();
-        this.sourceGatewayApproval = Approval.reject(actorId, comment);
-        this.status = Status.REJECTED;
-    }
-
-    public void approveTarget(String actorId, String comment) {
-        ensureActive();
-        this.targetGatewayApproval = Approval.approve(actorId, comment);
-    }
-
-    public void rejectTarget(String actorId, String comment) {
-        ensureActive();
-        this.targetGatewayApproval = Approval.reject(actorId, comment);
-        this.status = Status.REJECTED;
-    }
-
-    public void reject(DatasourceGatewayRequestRole role, String actorId, String comment) {
-        switch (role) {
-            case DATASOURCE_ADMIN -> rejectOwner(actorId, comment);
-            case SOURCE_GATEWAY_ADMIN -> rejectSource(actorId, comment);
-            case TARGET_GATEWAY_ADMIN -> rejectTarget(actorId, comment);
-            default -> throw new IllegalStateException("unhandled role: " + role);
+        if (decision == Approval.Decision.REJECTED) {
+            this.status = Status.REJECTED;
         }
-        syncActiveFlag();
-    }
-
-    public void cancel() {
-        ensureActive();
-        this.status = Status.CANCELLED;
-        syncActiveFlag();
-    }
-
-    public void expire() {
-        ensureActive();
-        this.status = Status.EXPIRED;
         syncActiveFlag();
     }
 
     private void ensureActive() {
         if (!this.status.isActive()) {
-            throw new IllegalStateException("Request is not active");
+            throw new ResourceConflictException("Request is not active");
         }
     }
 

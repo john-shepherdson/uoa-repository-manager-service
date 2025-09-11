@@ -16,20 +16,12 @@ public class DatasourceGatewayRequestMailer {
         this.mailLibrary = mailLibrary;
     }
 
-    public void requestDatasourcePrimaryGatewayChange(Authentication authentication, String datasourceId) {
-        logger.debug("requestDatasourcePrimaryGatewayChange");
+    public void datasourcePrimaryGatewayRequestDecision(Authentication authentication, String datasourceId) {
+        logger.debug("datasourcePrimaryGatewayRequestDecision");
     }
 
-    public void requestDatasourceAffiliatedGateway(Authentication authentication, String datasourceId) {
-        logger.debug("requestDatasourceAffiliatedGateway");
-    }
-
-    public void approveDatasourcePrimaryGatewayChange(Authentication authentication, String datasourceId) {
-        logger.debug("approveDatasourcePrimaryGatewayChange");
-    }
-
-    public void approveDatasourceAffiliatedGateway(Authentication authentication, String datasourceId) {
-        logger.debug("approveDatasourceAffiliatedGateway");
+    public void datasourceAffiliatedGatewayRequestDecision(Authentication authentication, String datasourceId) {
+        logger.debug("datasourceAffiliatedGatewayRequestDecision");
     }
 
     public void completeDatasourcePrimaryGatewayChange(Authentication authentication, String datasourceId) {

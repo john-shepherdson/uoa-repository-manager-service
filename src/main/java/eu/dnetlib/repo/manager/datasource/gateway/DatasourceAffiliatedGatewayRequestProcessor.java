@@ -33,11 +33,11 @@ public class DatasourceAffiliatedGatewayRequestProcessor implements DatasourceGa
 
     @Override
     public void process(DatasourceGatewayRequest request, UpdateGatewayRequest updateRequest) {
-        logger.info("Affiliated Gateway request of datasource '{}' has been approved by {}%nComment: {}", request.getDatasourceId(), updateRequest.getActorId(), updateRequest.getComment());
+        logger.info("Affiliated Gateway request of datasource '{}' has been {} by {}\nComment: {}", request.getDatasourceId(), updateRequest.getDecision(), updateRequest.getActorId(), updateRequest.getComment());
 
-        // register approval
-        request.approve(updateRequest.getRole(), updateRequest.getActorId(), updateRequest.getComment());
-        mailer.approveDatasourceAffiliatedGateway(null, null);
+        // register decision
+        request.updateDecision(updateRequest.getRole(), updateRequest.getActorId(), updateRequest.getDecision(), updateRequest.getComment());
+        mailer.datasourceAffiliatedGatewayRequestDecision(null, null);
 
         // check for request completion
         var approvals = List.of(
@@ -45,7 +45,7 @@ public class DatasourceAffiliatedGatewayRequestProcessor implements DatasourceGa
                 Optional.ofNullable(request.getTargetGatewayApproval())
         );
 
-        if (request.evaluateApproval(approvals)) {
+        if (!request.getStatus().isActive() && request.evaluateApproval(approvals)) {
             logger.info("Affiliated Gateway Change has been approved. Adding...");
 
             // update Datasource

@@ -61,6 +61,7 @@ public class DatasourceGatewayRequestController {
 //        TransferRequestRole role = pickRole(eligible, body == null ? null : body.role());
 //        return service.approve(id, role, auth.getName(), body == null ? null : body.comment());
         UpdateGatewayRequest updateGatewayRequest = requestMapper.toUpdateRequest(request);
+        updateGatewayRequest.setActorId(User.from(auth).getEmail());
         updateGatewayRequest.setRole(role);
         return requestMapper.toRequestDto(service.update(updateGatewayRequest));
     }

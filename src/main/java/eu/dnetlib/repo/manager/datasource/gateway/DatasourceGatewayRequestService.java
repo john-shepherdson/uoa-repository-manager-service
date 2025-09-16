@@ -61,7 +61,7 @@ public class DatasourceGatewayRequestService {
                     reqCommand.getRequestType(),
                     reqCommand.getRole()
             );
-            request.updateDecision(reqCommand.getRole(), reqCommand.getActorId(), Approval.Decision.APPROVED, reqCommand.getComment());
+            request.updateDecision(reqCommand.getRole(), reqCommand.getActor(), Approval.Decision.APPROVED, reqCommand.getComment());
 
             return requestRepository.save(request);
         } catch (ResourceNotFoundException e) {

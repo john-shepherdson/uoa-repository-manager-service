@@ -72,7 +72,8 @@ public class DatasourceGatewayRequest {
 
     @Embedded
     @AttributeOverrides({
-            @AttributeOverride(name = "actorId", column = @Column(name = "owner_actor_id")),
+            @AttributeOverride(name = "decidedBy.id", column = @Column(name = "owner_actor_id")),
+            @AttributeOverride(name = "decidedBy.label", column = @Column(name = "owner_actor_label")),
             @AttributeOverride(name = "decision", column = @Column(name = "owner_decision")),
             @AttributeOverride(name = "decidedAt", column = @Column(name = "owner_decided_at")),
             @AttributeOverride(name = "comment", column = @Column(name = "owner_comment"))
@@ -81,7 +82,8 @@ public class DatasourceGatewayRequest {
 
     @Embedded
     @AttributeOverrides({
-            @AttributeOverride(name = "actorId", column = @Column(name = "source_gateway_actor_id")),
+            @AttributeOverride(name = "decidedBy.id", column = @Column(name = "source_gateway_actor_id")),
+            @AttributeOverride(name = "decidedBy.label", column = @Column(name = "source_gateway_actor_label")),
             @AttributeOverride(name = "decision", column = @Column(name = "source_gateway_decision")),
             @AttributeOverride(name = "decidedAt", column = @Column(name = "source_gateway_decided_at")),
             @AttributeOverride(name = "comment", column = @Column(name = "source_gateway_comment"))
@@ -90,7 +92,8 @@ public class DatasourceGatewayRequest {
 
     @Embedded
     @AttributeOverrides({
-            @AttributeOverride(name = "actorId", column = @Column(name = "target_gateway_actor_id")),
+            @AttributeOverride(name = "decidedBy.id", column = @Column(name = "target_gateway_actor_id")),
+            @AttributeOverride(name = "decidedBy.label", column = @Column(name = "target_gateway_actor_label")),
             @AttributeOverride(name = "decision", column = @Column(name = "target_gateway_decision")),
             @AttributeOverride(name = "decidedAt", column = @Column(name = "target_gateway_decided_at")),
             @AttributeOverride(name = "comment", column = @Column(name = "target_gateway_comment"))
@@ -179,9 +182,9 @@ public class DatasourceGatewayRequest {
                 .reduce(true, Boolean::logicalAnd);
     }
 
-    public void updateDecision(DatasourceGatewayRequestRole role, String actorId, Approval.Decision decision, String comment) {
+    public void updateDecision(DatasourceGatewayRequestRole role, IdLabel decidedBy, Approval.Decision decision, String comment) {
         ensureActive();
-        Approval approval = Approval.of(actorId, decision, comment);
+        Approval approval = Approval.of(decidedBy, decision, comment);
         switch (role) {
             case DATASOURCE_ADMIN -> this.ownerApproval = approval;
             case SOURCE_GATEWAY_ADMIN -> this.sourceGatewayApproval = approval;

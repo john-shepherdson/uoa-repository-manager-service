@@ -4,6 +4,7 @@ import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestService;
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.CreateGatewayRequest;
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.UpdateGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.domain.IdLabel;
 import eu.dnetlib.repo.manager.datasource.gateway.web.dto.CreateDatasourceGatewayRequestDto;
 import eu.dnetlib.repo.manager.datasource.gateway.web.dto.DatasourceGatewayRequestDto;
 import eu.dnetlib.repo.manager.datasource.gateway.web.dto.UpdateDatasourceGatewayRequestDto;
@@ -40,7 +41,8 @@ public class DatasourceGatewayRequestController {
                                               Authentication auth) {
         CreateGatewayRequest createGatewayRequest = requestMapper.toCreateRequest(request);
         createGatewayRequest.setRole(role);
-        createGatewayRequest.setActorId(User.from(auth).getEmail());
+        User user = User.from(auth);
+        createGatewayRequest.setActor(new IdLabel(user.getEmail(), user.getFullName()));
         return requestMapper.toRequestDto(service.create(createGatewayRequest));
     }
 
@@ -74,7 +76,8 @@ public class DatasourceGatewayRequestController {
 //        TransferRequestRole role = pickRole(eligible, body == null ? null : body.role());
 //        return service.approve(id, role, auth.getName(), body == null ? null : body.comment());
         UpdateGatewayRequest updateGatewayRequest = requestMapper.toUpdateRequest(request);
-        updateGatewayRequest.setActorId(User.from(auth).getEmail());
+        User user = User.from(auth);
+        updateGatewayRequest.setActorId(new IdLabel(user.getEmail(), user.getFullName()));
         updateGatewayRequest.setRole(role);
         return requestMapper.toRequestDto(service.update(updateGatewayRequest));
     }

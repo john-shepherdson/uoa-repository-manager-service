@@ -2,13 +2,14 @@ package eu.dnetlib.repo.manager.datasource.gateway.application.command;
 
 import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.domain.IdLabel;
 
 public class CreateGatewayRequest {
 
     private String datasourceId;
     private String gatewayId;
     private DatasourceGatewayRequest.RequestType requestType;
-    private String actorId;
+    private IdLabel actor;
     private DatasourceGatewayRequestRole role;
     private String comment;
 
@@ -39,12 +40,12 @@ public class CreateGatewayRequest {
         this.requestType = requestType;
     }
 
-    public String getActorId() {
-        return actorId;
+    public IdLabel getActor() {
+        return actor;
     }
 
-    public void setActorId(String actorId) {
-        this.actorId = actorId;
+    public void setActor(IdLabel actor) {
+        this.actor = actor;
     }
 
     public DatasourceGatewayRequestRole getRole() {

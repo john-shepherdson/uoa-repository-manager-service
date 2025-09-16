@@ -33,10 +33,10 @@ public class DatasourceAffiliatedGatewayRequestProcessor implements DatasourceGa
 
     @Override
     public void process(DatasourceGatewayRequest request, UpdateGatewayRequest updateRequest) {
-        logger.info("Affiliated Gateway request of datasource '{}' has been {} by {}\nComment: {}", request.getDatasource(), updateRequest.getDecision(), updateRequest.getActorId(), updateRequest.getComment());
+        logger.info("Affiliated Gateway request of datasource '{}' has been {} by {}\nComment: {}", request.getDatasource(), updateRequest.getDecision(), updateRequest.getActor(), updateRequest.getComment());
 
         // register decision
-        request.updateDecision(updateRequest.getRole(), updateRequest.getActorId(), updateRequest.getDecision(), updateRequest.getComment());
+        request.updateDecision(updateRequest.getRole(), updateRequest.getActor(), updateRequest.getDecision(), updateRequest.getComment());
         mailer.datasourceAffiliatedGatewayRequestDecision(null, null);
 
         // check for request completion

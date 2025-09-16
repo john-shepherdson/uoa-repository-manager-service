@@ -2,11 +2,12 @@ package eu.dnetlib.repo.manager.datasource.gateway.application.command;
 
 import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.Approval;
+import eu.dnetlib.repo.manager.datasource.gateway.domain.IdLabel;
 
 public class UpdateGatewayRequest {
 
     private Long id;
-    private String actorId;
+    private IdLabel actor;
     private DatasourceGatewayRequestRole role;
     private Approval.Decision decision;
     private String comment;
@@ -22,12 +23,12 @@ public class UpdateGatewayRequest {
         this.id = id;
     }
 
-    public String getActorId() {
-        return actorId;
+    public IdLabel getActor() {
+        return actor;
     }
 
-    public void setActorId(String actorId) {
-        this.actorId = actorId;
+    public void setActorId(IdLabel actor) {
+        this.actor = actor;
     }
 
     public DatasourceGatewayRequestRole getRole() {

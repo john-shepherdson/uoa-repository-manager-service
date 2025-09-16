@@ -1,20 +1,22 @@
 package eu.dnetlib.repo.manager.datasource.gateway.web.dto;
 
-import eu.dnetlib.repo.manager.datasource.gateway.domain.Approval;
+import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.domain.IdLabel;
 
 import java.time.Instant;
 
 public record DatasourceGatewayRequestDto(
         Long id,
         DatasourceGatewayRequest.RequestType requestType,
-        String datasourceId,
-        String sourceGatewayId,
-        String targetGatewayId,
+        DatasourceGatewayRequestRole requestBy,
+        IdLabel datasource,
+        IdLabel sourceGateway,
+        IdLabel targetGateway,
         DatasourceGatewayRequest.Status status,
-        Approval ownerApproval,
-        Approval sourceGatewayApproval,
-        Approval targetGatewayApproval,
+        ApprovalDto ownerApproval,
+        ApprovalDto sourceGatewayApproval,
+        ApprovalDto targetGatewayApproval,
         Instant createdAt,
         String createdBy,
         Instant updatedAt,

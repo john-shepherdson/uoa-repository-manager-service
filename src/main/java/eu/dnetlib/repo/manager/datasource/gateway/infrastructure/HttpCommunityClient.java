@@ -1,5 +1,6 @@
 package eu.dnetlib.repo.manager.datasource.gateway.infrastructure;
 
+import eu.dnetlib.domain.functionality.Community;
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.AddDatasourceToCommunity;
 import eu.dnetlib.repo.manager.datasource.gateway.application.port.CommunityClient;
 import eu.dnetlib.repo.manager.service.RepositoryService;
@@ -9,6 +10,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+
+import java.util.Optional;
 
 @Component
 public class HttpCommunityClient implements CommunityClient {
@@ -21,6 +24,18 @@ public class HttpCommunityClient implements CommunityClient {
                                @Value("${services.provide.clients.dsm}")
                                String baseAddress) {
         this.webClient = builder.baseUrl(baseAddress).build();
+    }
+
+    @Override
+    public Optional<Community> getCommunity(String communityId) {
+        Community response = webClient.get()
+                .uri("/community/{id}", communityId)
+                .retrieve()
+                .bodyToMono(Community.class)
+                .doOnError(throwable -> logger.warn("error retrieving community '{}'", communityId, throwable))
+                .onErrorComplete()
+                .block();
+        return Optional.ofNullable(response);
     }
 
     @Override

@@ -33,7 +33,7 @@ public class DatasourcePrimaryGatewayRequestProcessor implements DatasourceGatew
 
     @Override
     public void process(DatasourceGatewayRequest request, UpdateGatewayRequest updateRequest) {
-        logger.info("Primary Gateway change request of datasource '{}' has been approved by {}\nComment: {}", request.getDatasourceId(), updateRequest.getActorId(), updateRequest.getComment());
+        logger.info("Primary Gateway change request of datasource '{}' has been approved by {}\nComment: {}", request.getDatasource(), updateRequest.getActorId(), updateRequest.getComment());
 
         // register approval
         request.updateDecision(updateRequest.getRole(), updateRequest.getActorId(), updateRequest.getDecision(), updateRequest.getComment());
@@ -49,14 +49,14 @@ public class DatasourcePrimaryGatewayRequestProcessor implements DatasourceGatew
             logger.info("Primary Gateway Change has been approved by all parties. Transferring...");
 
             // update Datasource
-            Repository ds = repositoryService.getRepositoryById(request.getDatasourceId());
+            Repository ds = repositoryService.getRepositoryById(request.getDatasource().getId());
             ds.getAffiliatedProvideGateways().add(ds.getPrimaryProvideGateway());
-            ds.setPrimaryProvideGateway(request.getTargetGatewayId());
+            ds.setPrimaryProvideGateway(request.getTargetGateway().getId());
             repositoryService.updateRepository(ds, SecurityContextHolder.getContext().getAuthentication());
 
             // update Community
             var req = AddDatasourceToCommunity.of(ds);
-            communityClient.addDatasource(request.getTargetGatewayId(), req);
+            communityClient.addDatasource(request.getTargetGateway().getId(), req);
 
             // send emails
             mailer.completeDatasourcePrimaryGatewayChange(null, null);

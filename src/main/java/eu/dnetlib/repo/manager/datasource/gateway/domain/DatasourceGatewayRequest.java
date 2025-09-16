@@ -2,7 +2,6 @@ package eu.dnetlib.repo.manager.datasource.gateway.domain;
 
 import com.unboundid.util.NotNull;
 import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
-import eu.dnetlib.repo.manager.domain.DatasourceDetails;
 import eu.dnetlib.repo.manager.exception.ResourceConflictException;
 import org.hibernate.annotations.Comment;
 import org.springframework.data.annotation.CreatedBy;
@@ -24,7 +23,8 @@ import java.util.Optional;
                 @Index(name = "idx_dgr_source_gateway", columnList = "source_gateway_id"),
                 @Index(name = "idx_dgr_target_gateway", columnList = "target_gateway_id"),
                 @Index(name = "idx_dgr_status", columnList = "status"),
-                @Index(name = "idx_dgr_request_type", columnList = "request_type")
+                @Index(name = "idx_dgr_request_type", columnList = "request_type"),
+                @Index(name = "idx_dgr_request_by", columnList = "request_by")
         }
 )
 @EntityListeners(AuditingEntityListener.class)
@@ -40,15 +40,30 @@ public class DatasourceGatewayRequest {
     private RequestType requestType;
 
     @NotNull
-    @Column(name = "datasource_id", nullable = false)
-    private String datasourceId;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "request_by", nullable = false)
+    private DatasourceGatewayRequestRole requestBy;
 
-    @Column(name = "source_gateway_id", nullable = true)
-    private String sourceGatewayId;
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "id", column = @Column(name = "datasource_id")),
+            @AttributeOverride(name = "label", column = @Column(name = "datasource_label"))
+    })
+    private IdLabel datasource;
 
-    @NotNull
-    @Column(name = "target_gateway_id", nullable = false)
-    private String targetGatewayId;
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "id", column = @Column(name = "source_gateway_id")),
+            @AttributeOverride(name = "label", column = @Column(name = "source_gateway_label"))
+    })
+    private IdLabel sourceGateway;
+
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "id", column = @Column(name = "target_gateway_id")),
+            @AttributeOverride(name = "label", column = @Column(name = "target_gateway_label"))
+    })
+    private IdLabel targetGateway;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -131,21 +146,17 @@ public class DatasourceGatewayRequest {
     public DatasourceGatewayRequest() {
     }
 
-    public DatasourceGatewayRequest(String datasourceId, String sourceGatewayId, String targetGatewayId, RequestType requestType) {
-        this.datasourceId = datasourceId;
-        this.sourceGatewayId = sourceGatewayId;
-        this.targetGatewayId = targetGatewayId;
+    public DatasourceGatewayRequest(IdLabel datasource,
+                                    IdLabel sourceGateway,
+                                    IdLabel targetGateway,
+                                    RequestType requestType,
+                                    DatasourceGatewayRequestRole requestBy) {
+        this.datasource = datasource;
+        this.sourceGateway = sourceGateway;
+        this.targetGateway = targetGateway;
         this.status = Status.PENDING;
         this.requestType = requestType;
-        syncActiveFlag();
-    }
-
-    public DatasourceGatewayRequest(DatasourceDetails datasource, String targetGatewayId, RequestType requestType) {
-        this.datasourceId = datasource.getId();
-        this.sourceGatewayId = datasource.getPrimaryProvideGateway();
-        this.targetGatewayId = targetGatewayId;
-        this.status = Status.PENDING;
-        this.requestType = requestType;
+        this.requestBy = requestBy;
         syncActiveFlag();
     }
 
@@ -197,16 +208,20 @@ public class DatasourceGatewayRequest {
         return requestType;
     }
 
-    public String getDatasourceId() {
-        return datasourceId;
+    public DatasourceGatewayRequestRole getRequestBy() {
+        return requestBy;
     }
 
-    public String getSourceGatewayId() {
-        return sourceGatewayId;
+    public IdLabel getDatasource() {
+        return datasource;
     }
 
-    public String getTargetGatewayId() {
-        return targetGatewayId;
+    public IdLabel getSourceGateway() {
+        return sourceGateway;
+    }
+
+    public IdLabel getTargetGateway() {
+        return targetGateway;
     }
 
     public Status getStatus() {

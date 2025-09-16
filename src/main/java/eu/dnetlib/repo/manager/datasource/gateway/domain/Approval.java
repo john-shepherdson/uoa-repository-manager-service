@@ -26,7 +26,7 @@ public class Approval {
         // Required by JPA (must be protected or private)
     }
 
-    private Approval(String actorId, Decision decision, Instant decidedAt, String comment) {
+    public Approval(String actorId, Decision decision, Instant decidedAt, String comment) {
         this.actorId = actorId;
         this.decision = decision;
         this.decidedAt = decidedAt;

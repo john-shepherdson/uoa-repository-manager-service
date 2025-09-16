@@ -1,9 +1,13 @@
 package eu.dnetlib.repo.manager.datasource.gateway;
 
+import eu.dnetlib.domain.functionality.Community;
+import eu.dnetlib.repo.manager.datasource.gateway.application.DatasourceGatewayRequestCriteria;
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.CreateGatewayRequest;
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.UpdateGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.application.port.CommunityClient;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.Approval;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.domain.IdLabel;
 import eu.dnetlib.repo.manager.domain.DatasourceDetails;
 import eu.dnetlib.repo.manager.exception.ResourceConflictException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
@@ -25,21 +29,38 @@ public class DatasourceGatewayRequestService {
     private final DatasourceGatewayRequestRepository requestRepository;
     private final List<DatasourceGatewayRequestProcessor> strategies;
     private final RepositoryService repositoryService;
+    private final CommunityClient communityClient;
 
 
     public DatasourceGatewayRequestService(DatasourceGatewayRequestRepository requestRepository,
                                            List<DatasourceGatewayRequestProcessor> strategies,
-                                           RepositoryService repositoryService) {
+                                           RepositoryService repositoryService,
+                                           CommunityClient communityClient) {
         this.requestRepository = requestRepository;
         this.strategies = strategies;
         this.repositoryService = repositoryService;
+        this.communityClient = communityClient;
     }
 
     public DatasourceGatewayRequest create(CreateGatewayRequest reqCommand) {
         try {
             checkRequestEligibility(reqCommand);
             DatasourceDetails datasourceDetails = repositoryService.getRepositoryById(reqCommand.getDatasourceId());
-            DatasourceGatewayRequest request = new DatasourceGatewayRequest(datasourceDetails, reqCommand.getGatewayId(), reqCommand.getRequestType());
+
+            String primaryCommunityName = communityClient.getCommunity(datasourceDetails.getPrimaryProvideGateway())
+                    .map(Community::getName)
+                    .orElse(datasourceDetails.getPrimaryProvideGateway());
+            String targetGatewayName = communityClient.getCommunity(reqCommand.getGatewayId())
+                    .map(Community::getName)
+                    .orElse(reqCommand.getGatewayId());
+
+            DatasourceGatewayRequest request = new DatasourceGatewayRequest(
+                    new IdLabel(datasourceDetails.getId(), datasourceDetails.getEnglishname()),
+                    new IdLabel(datasourceDetails.getPrimaryProvideGateway(), primaryCommunityName),
+                    new IdLabel(reqCommand.getGatewayId(), targetGatewayName),
+                    reqCommand.getRequestType(),
+                    reqCommand.getRole()
+            );
             request.updateDecision(reqCommand.getRole(), reqCommand.getActorId(), Approval.Decision.APPROVED, reqCommand.getComment());
 
             return requestRepository.save(request);
@@ -61,11 +82,8 @@ public class DatasourceGatewayRequestService {
         return request;
     }
 
-    public Page<DatasourceGatewayRequest> getAll(String datasourceId, Pageable pageable) {
-        if (datasourceId != null) {
-            return requestRepository.findAllByDatasourceId(datasourceId, pageable);
-        }
-        return requestRepository.findAll(pageable);
+    public Page<DatasourceGatewayRequest> getAll(DatasourceGatewayRequestCriteria criteria, Pageable pageable) {
+        return requestRepository.findAll(criteria.toSpecification(), pageable);
     }
 
     private void checkRequestEligibility(CreateGatewayRequest reqCommand) {

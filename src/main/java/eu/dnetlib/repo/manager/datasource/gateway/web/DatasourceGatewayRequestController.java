@@ -10,8 +10,11 @@ import eu.dnetlib.repo.manager.datasource.gateway.web.dto.UpdateDatasourceGatewa
 import eu.dnetlib.repo.manager.datasource.gateway.web.mapper.GatewayRequestMapper;
 import eu.dnetlib.repo.manager.domain.Paging;
 import eu.dnetlib.repo.manager.domain.dto.User;
-import org.springframework.data.domain.PageRequest;
+import org.springdoc.api.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -41,14 +44,24 @@ public class DatasourceGatewayRequestController {
         return requestMapper.toRequestDto(service.create(createGatewayRequest));
     }
 
+    /*
+     * TODO:
+     *  Gateway Admin Page
+     *  - getMyRequests()
+     *  - getRequestedForApproval()
+     *  Datasource Admin Page
+     *  - getRequests(@Nullable Type)
+     */
+
     @GetMapping
-    public Paging<DatasourceGatewayRequestDto> getAll(@RequestParam(required = false) String datasourceId,
-                                                      @RequestParam(defaultValue = "0") int page,
-                                                      @RequestParam(defaultValue = "10") int size,
-                                                      @RequestParam(defaultValue = "status") String sort,
-                                                      @RequestParam(defaultValue = "ASC") Sort.Direction order) {
+    public Paging<DatasourceGatewayRequestDto> getAll(@ParameterObject DatasourceGatewayRequestCriteriaDto criteria,
+                                                      @PageableDefault(size = 10)
+                                                          @SortDefault.SortDefaults({
+                                                                  @SortDefault(sort = "status", direction = Sort.Direction.ASC)
+                                                          })
+                                                      @ParameterObject Pageable pageable) {
         return Paging.of(
-                service.getAll(datasourceId, PageRequest.of(page, size, order, sort))
+                service.getAll(requestMapper.toCriteria(criteria), pageable)
                         .map(requestMapper::toRequestDto)
         );
     }

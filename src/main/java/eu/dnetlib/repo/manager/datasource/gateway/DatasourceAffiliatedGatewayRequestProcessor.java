@@ -33,7 +33,7 @@ public class DatasourceAffiliatedGatewayRequestProcessor implements DatasourceGa
 
     @Override
     public void process(DatasourceGatewayRequest request, UpdateGatewayRequest updateRequest) {
-        logger.info("Affiliated Gateway request of datasource '{}' has been {} by {}\nComment: {}", request.getDatasourceId(), updateRequest.getDecision(), updateRequest.getActorId(), updateRequest.getComment());
+        logger.info("Affiliated Gateway request of datasource '{}' has been {} by {}\nComment: {}", request.getDatasource(), updateRequest.getDecision(), updateRequest.getActorId(), updateRequest.getComment());
 
         // register decision
         request.updateDecision(updateRequest.getRole(), updateRequest.getActorId(), updateRequest.getDecision(), updateRequest.getComment());
@@ -49,14 +49,14 @@ public class DatasourceAffiliatedGatewayRequestProcessor implements DatasourceGa
             logger.info("Affiliated Gateway Change has been approved. Adding...");
 
             // update Datasource
-            Repository ds = repositoryService.getRepositoryById(request.getDatasourceId());
-            ds.getAffiliatedProvideGateways().add(request.getTargetGatewayId());
+            Repository ds = repositoryService.getRepositoryById(request.getDatasource().getId());
+            ds.getAffiliatedProvideGateways().add(request.getTargetGateway().getId());
             repositoryService.updateRepository(ds, SecurityContextHolder.getContext().getAuthentication());
 
 
             // update Community
             var req = AddDatasourceToCommunity.of(ds);
-            communityClient.addDatasource(request.getTargetGatewayId(), req);
+            communityClient.addDatasource(request.getTargetGateway().getId(), req);
 
             // send emails
             mailer.completeDatasourceAffiliatedGateway(null, null);

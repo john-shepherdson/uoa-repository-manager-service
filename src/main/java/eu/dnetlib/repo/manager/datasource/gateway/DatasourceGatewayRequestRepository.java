@@ -3,13 +3,16 @@ package eu.dnetlib.repo.manager.datasource.gateway;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface DatasourceGatewayRequestRepository extends CrudRepository<DatasourceGatewayRequest, Long> {
+public interface DatasourceGatewayRequestRepository extends CrudRepository<DatasourceGatewayRequest, Long>, JpaSpecificationExecutor<DatasourceGatewayRequest> {
 
     List<DatasourceGatewayRequest> findAllByDatasourceIdAndStatus(String datasourceId, DatasourceGatewayRequest.Status status);
 
@@ -18,4 +21,24 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
 
     Page<DatasourceGatewayRequest> findAll(Pageable pageable);
     Page<DatasourceGatewayRequest> findAllByDatasourceId(String datasourceId, Pageable pageable);
+
+    @Query("""
+    select r from DatasourceGatewayRequest r
+    where (:datasourceId is null or r.datasource.id = :datasourceId)
+      and (:sourceGatewayId is null or r.sourceGateway.id = :sourceGatewayId)
+      and (:targetGatewayId is null or r.targetGateway.id = :targetGatewayId)
+      and (:requestType is null or r.requestType = :requestType)
+      and (:requestBy is null or r.requestBy = :requestBy)
+      and (:status is null or r.status = :status)
+  """)
+    Page<DatasourceGatewayRequest> search(
+            @Param("datasourceId") String datasourceId,
+            @Param("sourceGatewayId") String sourceGatewayId,
+            @Param("targetGatewayId") String targetGatewayId,
+            @Param("requestType") DatasourceGatewayRequest.RequestType requestType,
+            @Param("requestBy") DatasourceGatewayRequestRole requestBy,
+            @Param("status") DatasourceGatewayRequest.Status status,
+            Pageable pageable
+    );
+
 }

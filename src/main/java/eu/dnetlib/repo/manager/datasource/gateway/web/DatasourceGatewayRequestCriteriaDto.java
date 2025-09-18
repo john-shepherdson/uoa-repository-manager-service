@@ -4,6 +4,7 @@ import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
 
 public record DatasourceGatewayRequestCriteriaDto(
+        String keyword,
         String datasourceId,
         String sourceGatewayId,
         String targetGatewayId,

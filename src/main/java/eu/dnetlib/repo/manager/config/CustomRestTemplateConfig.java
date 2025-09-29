@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
@@ -33,12 +32,12 @@ public class CustomRestTemplateConfig {
         return builder
                 .featuresToEnable(
                         // Do not fail when reading properties of different case
-                        MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES,
-                        // Do not fail when reading unknown properties
-                        DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES
+                        MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES
                 )
                 .featuresToDisable(
-                        SerializationFeature.WRITE_DATES_AS_TIMESTAMPS
+                        SerializationFeature.WRITE_DATES_AS_TIMESTAMPS,
+                        // Do not fail when reading unknown properties
+                        DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES
                 )
                 .build();
     }

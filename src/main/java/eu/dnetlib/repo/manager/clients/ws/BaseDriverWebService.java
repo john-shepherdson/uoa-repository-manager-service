@@ -3,11 +3,12 @@ package eu.dnetlib.repo.manager.clients.ws;
 import eu.dnetlib.api.DriverService;
 import eu.dnetlib.domain.ServiceIdentity;
 import eu.dnetlib.domain.enabling.Notification;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public abstract class BaseDriverWebService<S extends DriverService> implements
 		DriverWebService<S> {
-	private static Logger logger = Logger.getLogger(BaseDriverWebService.class);
+	private static final Logger logger = LoggerFactory.getLogger(BaseDriverWebService.class);
 
 	protected S service = null;
 

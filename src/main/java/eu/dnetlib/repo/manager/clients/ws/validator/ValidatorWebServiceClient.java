@@ -6,14 +6,15 @@ import eu.dnetlib.repo.manager.clients.ws.BaseWebServiceClient;
 import eu.dnetlib.domain.functionality.validator.JobForValidation;
 import eu.dnetlib.domain.functionality.validator.RuleSet;
 import eu.dnetlib.domain.functionality.validator.StoredJob;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 public class ValidatorWebServiceClient extends
 		BaseWebServiceClient<ValidatorWebService> implements ValidatorService {
 
-	private Logger logger = Logger.getLogger(ValidatorWebServiceClient.class);
+	private Logger logger = LoggerFactory.getLogger(ValidatorWebServiceClient.class);
 
 	@Override
 	public StoredJob getStoredJob(int jobId, String groupBy)

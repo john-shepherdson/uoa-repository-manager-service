@@ -13,6 +13,16 @@ springdoc:
   show-actuator: true
 
 spring:
+  redis:
+    host: ${services.provide.redis.host}
+    password: ${services.provide.redis.password}
+    port: ${services.provide.redis.port}
+  session:
+    store-type: redis
+    timeout: 30m
+    redis:
+      namespace: oa:provide
+      flush-mode: on_save
   jpa:
     hibernate:
       ddl-auto: update

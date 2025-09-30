@@ -39,6 +39,7 @@ public class SecurityConfig {
                 .regexMatchers("/actuator/.*").permitAll()
                 .regexMatchers("/repositories/.*/metrics/?.*").permitAll()
                 .regexMatchers("/metrics").permitAll()
+                .regexMatchers("/stats/.*").permitAll()
                 .regexMatchers("/communities.*").permitAll()
                 .antMatchers("/api-docs/**", "/swagger-ui/**").permitAll()
                 .anyRequest().authenticated()

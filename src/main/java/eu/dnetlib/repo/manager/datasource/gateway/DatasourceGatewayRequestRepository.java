@@ -22,15 +22,7 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
     Page<DatasourceGatewayRequest> findAll(Pageable pageable);
     Page<DatasourceGatewayRequest> findAllByDatasourceId(String datasourceId, Pageable pageable);
 
-    @Query("""
-    select r from DatasourceGatewayRequest r
-    where (:datasourceId is null or r.datasource.id = :datasourceId)
-      and (:sourceGatewayId is null or r.sourceGateway.id = :sourceGatewayId)
-      and (:targetGatewayId is null or r.targetGateway.id = :targetGatewayId)
-      and (:requestType is null or r.requestType = :requestType)
-      and (:requestedBy is null or r.requestedBy = :requestedBy)
-      and (:status is null or r.status = :status)
-  """)
+    @Query("select r from DatasourceGatewayRequest r where (:datasourceId is null or r.datasource.id = :datasourceId) and (:sourceGatewayId is null or r.sourceGateway.id = :sourceGatewayId) and (:targetGatewayId is null or r.targetGateway.id = :targetGatewayId) and (:requestType is null or r.requestType = :requestType) and (:requestedBy is null or r.requestedBy = :requestedBy) and (:status is null or r.status = :status)")
     Page<DatasourceGatewayRequest> search(
             @Param("datasourceId") String datasourceId,
             @Param("sourceGatewayId") String sourceGatewayId,

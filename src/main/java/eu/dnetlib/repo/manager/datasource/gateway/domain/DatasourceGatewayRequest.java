@@ -186,10 +186,17 @@ public class DatasourceGatewayRequest {
         ensureActive();
         Approval approval = Approval.of(decidedBy, decision, comment);
         switch (role) {
-            case DATASOURCE_ADMIN -> this.ownerApproval = approval;
-            case SOURCE_GATEWAY_ADMIN -> this.sourceGatewayApproval = approval;
-            case TARGET_GATEWAY_ADMIN -> this.targetGatewayApproval = approval;
-            default -> throw new IllegalStateException("unhandled role: " + role);
+            case DATASOURCE_ADMIN:
+                this.ownerApproval = approval;
+                break;
+            case SOURCE_GATEWAY_ADMIN:
+                this.sourceGatewayApproval = approval;
+                break;
+            case TARGET_GATEWAY_ADMIN:
+                this.targetGatewayApproval = approval;
+                break;
+            default:
+                throw new IllegalStateException("unhandled role: " + role);
         }
         if (decision == Approval.Decision.REJECTED) {
             this.status = Status.REJECTED;

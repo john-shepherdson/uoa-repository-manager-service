@@ -23,7 +23,8 @@ public class User {
     }
 
     public static User from(Authentication authentication) {
-        if (authentication instanceof OAuth2AuthenticationToken token) {
+        if (authentication instanceof OAuth2AuthenticationToken) {
+            OAuth2AuthenticationToken token =  (OAuth2AuthenticationToken) authentication;
             OAuth2User oAuth2User = token.getPrincipal();
             User user = new User();
             user.setSub(oAuth2User.getAttribute(StandardClaimNames.SUB));

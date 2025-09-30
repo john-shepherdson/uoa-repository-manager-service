@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.config;
+package eu.dnetlib.repo.manager.config.security;
 
 import eu.dnetlib.repo.manager.domain.dto.User;
 import org.springframework.data.domain.AuditorAware;

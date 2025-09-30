@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.config;
+package eu.dnetlib.repo.manager.config.security;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +21,7 @@ public class GlobalSecurityConfiguration {
     @Bean
     public CookieSerializer cookieSerializer() {
         DefaultCookieSerializer serializer = new DefaultCookieSerializer();
-        serializer.setCookieName("openAIRESession");
+        serializer.setCookieName("OA_PROVIDE_SESSION");
         serializer.setCookiePath("/");
         serializer.setDomainName(domain);
         logger.info("Cookie Serializer : {}", serializer);

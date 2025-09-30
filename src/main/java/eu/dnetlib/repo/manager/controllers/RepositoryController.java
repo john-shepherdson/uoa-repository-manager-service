@@ -24,7 +24,6 @@ import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
@@ -117,7 +116,7 @@ public class RepositoryController {
     @RequestMapping(value = "/getRepositoryById/{id}", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PostAuthorize("hasAnyAuthority('Super_Administrator', 'Content_Provider_Dashboard_Administrator') or @authorizationService.isMemberOf(#id) or (returnObject.registeredby==null and hasAuthority('Registered_User'))")
+    @PostAuthorize("hasAnyAuthority('Super_Administrator', 'Content_Provider_Dashboard_Administrator') or @authorizationService.isDatasourceMember(#id) or (returnObject.registeredby==null and hasAuthority('Registered_User'))")
     public Repository getRepositoryById(@PathVariable("id") String id) throws ResourceNotFoundException {
         Repository repo = repositoryService.getRepositoryById(id);
 
@@ -154,7 +153,7 @@ public class RepositoryController {
     @RequestMapping(value = "/getRepositoryInterface/{id}", method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PostAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or @authorizationService.isMemberOf(#id) or (@repositoryService.getRepositoryById(#id).registeredby==null and hasAuthority('Registered_User'))")
+    @PostAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or @authorizationService.isDatasourceMember(#id) or (@repositoryService.getRepositoryById(#id).registeredby==null and hasAuthority('Registered_User'))")
     public List<RepositoryInterface> getRepositoryInterface(@PathVariable("id") String id) {
         return repositoryService.getRepositoryInterface(id);
     }
@@ -197,13 +196,13 @@ public class RepositoryController {
     @RequestMapping(value = "/updateRepository", method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or @authorizationService.isMemberOf(#repository.id)")
+    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or @authorizationService.isDatasourceMember(#repository.id)")
     public Repository updateRepository(@RequestBody Repository repository, Authentication authentication) {
         return repositoryService.updateRepository(repository, authentication);
     }
 
     @RequestMapping(value = "/deleteInterface/", method = RequestMethod.DELETE)
-    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or @authorizationService.isMemberOfInterface(#id)")
+    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or @authorizationService.isInterfaceMember(#id)")
     public void deleteRepositoryInterface(@RequestParam("id") String id,
                                           @RequestParam("registeredBy") String registeredBy) {
 //        repositoryService.deleteRepositoryInterface(id, registeredBy);
@@ -213,7 +212,7 @@ public class RepositoryController {
     @RequestMapping(value = "/addInterface", method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or @authorizationService.isMemberOf(#id)")
+    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or @authorizationService.isDatasourceMember(#id)")
     public RepositoryInterface addRepositoryInterface(@RequestParam("datatype") String datatype,
                                                       @RequestParam("repoId") String id,
                                                       @RequestParam(required = false, name = "desiredCompatibilityLevel") String desiredCompatibilityLevel,
@@ -225,7 +224,7 @@ public class RepositoryController {
     @RequestMapping(value = "/updateRepositoryInterface", method = RequestMethod.POST,
             consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or @authorizationService.isMemberOf(#id)")
+    @PreAuthorize("hasAuthority('Super_Administrator') or hasAuthority('Content_Provider_Dashboard_Administrator') or @authorizationService.isDatasourceMember(#id)")
     public RepositoryInterface updateRepositoryInterface(@RequestParam("repoId") String id,
                                                          @RequestParam(required = false, name = "desiredCompatibilityLevel") String desiredCompatibilityLevel,
                                                          @RequestParam(value = "comment", required = false) String comment,
@@ -278,18 +277,18 @@ public class RepositoryController {
      * Get all the admins of the repository
      */
     @RequestMapping(method = RequestMethod.GET, path = "{id}/admins")
-    @PreAuthorize("hasAnyAuthority('Super_Administrator', 'Content_Provider_Dashboard_Administrator') or @authorizationService.isMemberOf(#id)")
+    @PreAuthorize("hasAnyAuthority('Super_Administrator', 'Content_Provider_Dashboard_Administrator') or @authorizationService.isDatasourceMember(#id)")
     public ResponseEntity<List<User>> getAdminsOfARepo(@PathVariable("id") String id) {
-        return new ResponseEntity<>(authorizationService.getAdminsOfRepo(id), HttpStatus.OK);
+        return new ResponseEntity<>(authorizationService.getDatasourceAdmins(id), HttpStatus.OK);
     }
 
     /**
      * Subscribe to repo by email
      */
     @RequestMapping(method = RequestMethod.POST, path = "{id}/admins", produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyAuthority('Super_Administrator', 'Content_Provider_Dashboard_Administrator') or @authorizationService.isMemberOf(#id)")
+    @PreAuthorize("hasAnyAuthority('Super_Administrator', 'Content_Provider_Dashboard_Administrator') or @authorizationService.isDatasourceMember(#id)")
     public ResponseEntity<?> subscribeByEmail(@PathVariable("id") String id, @RequestBody String email) throws ResourceNotFoundException {
-        authorizationService.addAdmin(id, email);
+        authorizationService.addDatasourceAdmin(id, email);
         return ResponseEntity.ok(JsonUtils.createResponse("Role has been assigned").toString());
     }
 
@@ -297,7 +296,7 @@ public class RepositoryController {
      * Unsubscribe from repo by email
      */
     @RequestMapping(method = RequestMethod.DELETE, path = "{id}/admins/{email:.+}")
-    @PreAuthorize("hasAnyAuthority('Super_Administrator', 'Content_Provider_Dashboard_Administrator') or @authorizationService.isMemberOf(#id)")
+    @PreAuthorize("hasAnyAuthority('Super_Administrator', 'Content_Provider_Dashboard_Administrator') or @authorizationService.isDatasourceMember(#id)")
     public ResponseEntity<Void> unsubscribeByEmail(@PathVariable("id") String id, @PathVariable("email") String email) throws ResourceNotFoundException {
         authorizationService.removeAdmin(id, email);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);

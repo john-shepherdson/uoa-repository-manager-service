@@ -19,13 +19,13 @@ public interface AuthorizationService {
      * @param id Resource Id to check.
      * @return Checks if a user is a member of a resource.
      */
-    boolean isMemberOf(String id);
+    boolean isDatasourceMember(String id);
 
     /**
      * @param id repository interface Id to check.
      * @return Checks if a user is a member of a repository interface.
      */
-    boolean isMemberOfInterface(String id);
+    boolean isInterfaceMember(String id);
 
     /**
      * Returns a list of admins of the resource.
@@ -33,7 +33,7 @@ public interface AuthorizationService {
      * @param repoId
      * @return
      */
-    List<User> getAdminsOfRepo(String repoId);
+    List<User> getDatasourceAdmins(String repoId);
 
     /**
      * Add a user as admin to a resource.
@@ -43,7 +43,7 @@ public interface AuthorizationService {
      * @return
      * @throws ResourceNotFoundException
      */
-    void addAdmin(String resourceId, String email) throws ResourceNotFoundException;
+    void addDatasourceAdmin(String resourceId, String email) throws ResourceNotFoundException;
 
     /**
      * Remove user from resource admins.

@@ -11,7 +11,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -58,23 +57,23 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     }
 
     @Override
-    public boolean isMemberOf(String repoId) {
+    public boolean isDatasourceMember(String repoId) {
         String repoAuthority = roleMappingService.repositoryIdToAuthority(repoId).getAuthority();
         return SecurityContextHolder.getContext().getAuthentication().getAuthorities()
                 .stream().anyMatch(authority -> authority.toString().equals(repoAuthority));
     }
 
     @Override
-    public boolean isMemberOfInterface(String interfaceId) {
+    public boolean isInterfaceMember(String interfaceId) {
 
         //TODO blame Konstantinos Spyrou. He forced my hand...
         String repoId = interfaceId.split("::")[1] + "::" + interfaceId.split("::")[2];
 
-        return isMemberOf(repoId);
+        return isDatasourceMember(repoId);
     }
 
     @Override
-    public List<User> getAdminsOfRepo(String repoId) {
+    public List<User> getDatasourceAdmins(String repoId) {
 
         // find couId by role name
         String role = roleMappingService.getRole(repoId);
@@ -84,7 +83,7 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 
 
     @Override
-    public void addAdmin(String resourceId, String email) throws ResourceNotFoundException {
+    public void addDatasourceAdmin(String resourceId, String email) throws ResourceNotFoundException {
         String role = roleMappingService.getRole(resourceId);
         Integer couId = aaiRegistryService.getCouId(role);
         if (couId == null) {

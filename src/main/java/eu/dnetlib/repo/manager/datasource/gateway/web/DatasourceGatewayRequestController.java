@@ -11,6 +11,7 @@ import eu.dnetlib.repo.manager.datasource.gateway.web.dto.UpdateDatasourceGatewa
 import eu.dnetlib.repo.manager.datasource.gateway.web.mapper.GatewayRequestMapper;
 import eu.dnetlib.repo.manager.domain.Paging;
 import eu.dnetlib.repo.manager.domain.dto.User;
+import eu.dnetlib.repo.manager.service.security.AuthorizationService;
 import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -25,12 +26,14 @@ import org.springframework.web.bind.annotation.*;
 public class DatasourceGatewayRequestController {
 
     private final DatasourceGatewayRequestService service;
-    //    private final ApproverRoleResolver roleResolver;
+    private final AuthorizationService authorizationService;
     private final GatewayRequestMapper requestMapper;
 
     public DatasourceGatewayRequestController(DatasourceGatewayRequestService service,
+                                              AuthorizationService authorizationService,
                                               GatewayRequestMapper requestMapper) {
         this.service = service;
+        this.authorizationService = authorizationService;
         this.requestMapper = requestMapper;
     }
 
@@ -56,6 +59,7 @@ public class DatasourceGatewayRequestController {
      */
 
     @GetMapping
+//    @PreAuthorize("hasAuthority('Super_Administrator') or @authorizationService.isGatewayManager()")
     public Paging<DatasourceGatewayRequestDto> getAll(@ParameterObject DatasourceGatewayRequestCriteriaDto criteria,
                                                       @PageableDefault(size = 10)
                                                           @SortDefault.SortDefaults({

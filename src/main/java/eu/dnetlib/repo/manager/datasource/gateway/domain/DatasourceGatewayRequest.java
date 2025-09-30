@@ -42,7 +42,7 @@ public class DatasourceGatewayRequest {
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(name = "request_by", nullable = false)
-    private DatasourceGatewayRequestRole requestBy;
+    private DatasourceGatewayRequestRole requestedBy;
 
     @Embedded
     @AttributeOverrides({
@@ -153,13 +153,13 @@ public class DatasourceGatewayRequest {
                                     IdLabel sourceGateway,
                                     IdLabel targetGateway,
                                     RequestType requestType,
-                                    DatasourceGatewayRequestRole requestBy) {
+                                    DatasourceGatewayRequestRole requestedBy) {
         this.datasource = datasource;
         this.sourceGateway = sourceGateway;
         this.targetGateway = targetGateway;
         this.status = Status.PENDING;
         this.requestType = requestType;
-        this.requestBy = requestBy;
+        this.requestedBy = requestedBy;
         syncActiveFlag();
     }
 
@@ -211,8 +211,8 @@ public class DatasourceGatewayRequest {
         return requestType;
     }
 
-    public DatasourceGatewayRequestRole getRequestBy() {
-        return requestBy;
+    public DatasourceGatewayRequestRole getRequestedBy() {
+        return requestedBy;
     }
 
     public IdLabel getDatasource() {

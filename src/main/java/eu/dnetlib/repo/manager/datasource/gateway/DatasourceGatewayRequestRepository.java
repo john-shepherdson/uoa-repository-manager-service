@@ -28,7 +28,7 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
       and (:sourceGatewayId is null or r.sourceGateway.id = :sourceGatewayId)
       and (:targetGatewayId is null or r.targetGateway.id = :targetGatewayId)
       and (:requestType is null or r.requestType = :requestType)
-      and (:requestBy is null or r.requestBy = :requestBy)
+      and (:requestedBy is null or r.requestedBy = :requestedBy)
       and (:status is null or r.status = :status)
   """)
     Page<DatasourceGatewayRequest> search(
@@ -36,7 +36,7 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
             @Param("sourceGatewayId") String sourceGatewayId,
             @Param("targetGatewayId") String targetGatewayId,
             @Param("requestType") DatasourceGatewayRequest.RequestType requestType,
-            @Param("requestBy") DatasourceGatewayRequestRole requestBy,
+            @Param("requestedBy") DatasourceGatewayRequestRole requestedBy,
             @Param("status") DatasourceGatewayRequest.Status status,
             Pageable pageable
     );

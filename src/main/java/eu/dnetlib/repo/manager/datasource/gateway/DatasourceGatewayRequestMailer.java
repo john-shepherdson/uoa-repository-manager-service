@@ -1,5 +1,6 @@
 package eu.dnetlib.repo.manager.datasource.gateway;
 
+import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
 import eu.dnetlib.utils.MailLibrary;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,5 +31,9 @@ public class DatasourceGatewayRequestMailer {
 
     public void completeDatasourceAffiliatedGateway(Authentication authentication, String datasourceId) {
         logger.debug("completeDatasourceAffiliatedGateway");
+    }
+
+    public void datasourceGatewayRequest(DatasourceGatewayRequest req) {
+        logger.debug("New '{}' DatasourceGatewayRequest for datasource with id: {}", req.getRequestType(), req.getId());
     }
 }

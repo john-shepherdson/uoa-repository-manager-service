@@ -30,16 +30,19 @@ public class DatasourceGatewayRequestService {
     private final List<DatasourceGatewayRequestProcessor> strategies;
     private final RepositoryService repositoryService;
     private final CommunityClient communityClient;
+    private final DatasourceGatewayRequestMailer mailer;
 
 
     public DatasourceGatewayRequestService(DatasourceGatewayRequestRepository requestRepository,
                                            List<DatasourceGatewayRequestProcessor> strategies,
                                            RepositoryService repositoryService,
-                                           CommunityClient communityClient) {
+                                           CommunityClient communityClient,
+                                           DatasourceGatewayRequestMailer mailer) {
         this.requestRepository = requestRepository;
         this.strategies = strategies;
         this.repositoryService = repositoryService;
         this.communityClient = communityClient;
+        this.mailer = mailer;
     }
 
     public DatasourceGatewayRequest create(CreateGatewayRequest reqCommand) {
@@ -63,7 +66,9 @@ public class DatasourceGatewayRequestService {
             );
             request.updateDecision(reqCommand.getRole(), reqCommand.getActor(), Approval.Decision.APPROVED, reqCommand.getComment());
 
-            return requestRepository.save(request);
+            DatasourceGatewayRequest req = requestRepository.save(request);
+            mailer.datasourceGatewayRequest(req);
+            return req;
         } catch (ResourceNotFoundException e) {
             throw new RuntimeException(e);
         }

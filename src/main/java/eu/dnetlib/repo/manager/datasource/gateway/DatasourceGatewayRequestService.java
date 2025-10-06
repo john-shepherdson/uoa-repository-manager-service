@@ -91,6 +91,22 @@ public class DatasourceGatewayRequestService {
         return requestRepository.findAll(criteria.toSpecification(), pageable);
     }
 
+    public Page<DatasourceGatewayRequest> getGatewayRequests(String gatewayId,
+                                                             DatasourceGatewayRequest.RequestType requestType,
+                                                             DatasourceGatewayRequest.Status status,
+                                                             String keyword,
+                                                             Pageable pageable) {
+        return requestRepository.finaAllGatewayRequests(gatewayId, requestType, status, keyword, pageable);
+    }
+
+    public Page<DatasourceGatewayRequest> getGatewayActions(String gatewayId,
+                                                            DatasourceGatewayRequest.RequestType requestType,
+                                                            DatasourceGatewayRequest.Status status,
+                                                            String keyword,
+                                                            Pageable pageable) {
+        return requestRepository.finaAllGatewayActions(gatewayId, requestType, status, keyword, pageable);
+    }
+
     private void checkRequestEligibility(CreateGatewayRequest reqCommand) {
         if (reqCommand.getRequestType() == DatasourceGatewayRequest.RequestType.PRIMARY) {
             boolean exists = requestRepository.existsByDatasourceIdAndRequestTypeAndStatus(

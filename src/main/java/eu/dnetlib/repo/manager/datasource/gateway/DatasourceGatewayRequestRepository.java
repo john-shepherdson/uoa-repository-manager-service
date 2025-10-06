@@ -17,10 +17,30 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
     List<DatasourceGatewayRequest> findAllByDatasourceIdAndStatus(String datasourceId, DatasourceGatewayRequest.Status status);
 
     boolean existsByDatasourceIdAndRequestTypeAndStatus(String datasourceId, DatasourceGatewayRequest.RequestType requestType, DatasourceGatewayRequest.Status status);
+
     List<DatasourceGatewayRequest> findAllByDatasourceIdAndRequestTypeAndStatus(String datasourceId, DatasourceGatewayRequest.RequestType requestType, DatasourceGatewayRequest.Status status);
 
     Page<DatasourceGatewayRequest> findAll(Pageable pageable);
+
     Page<DatasourceGatewayRequest> findAllByDatasourceId(String datasourceId, Pageable pageable);
+
+    @Query("select r from DatasourceGatewayRequest r where (r.sourceGateway.id = :gatewayId and r.requestedBy = 'DATASOURCE_ADMIN') or (r.sourceGateway.id = :gatewayId and r.requestedBy = 'TARGET_GATEWAY_ADMIN') or (r.targetGateway.id = :gatewayId and r.requestedBy = 'DATASOURCE_ADMIN') and (:requestType is null or r.requestType = :requestType) and (:status is null or r.status = :status) and (:keyword is null or (r.datasource.id like :keyword or r.datasource.label like :keyword or r.targetGateway.id like :keyword or r.targetGateway.label like :keyword))")
+    Page<DatasourceGatewayRequest> finaAllGatewayRequests(
+            @Param("gatewayId") String gatewayId,
+            @Param("requestType") DatasourceGatewayRequest.RequestType requestType,
+            @Param("status") DatasourceGatewayRequest.Status status,
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
+
+    @Query("select r from DatasourceGatewayRequest r where (r.targetGateway.id = :gatewayId and r.requestedBy = 'TARGET_GATEWAY_ADMIN') and (:requestType is null or r.requestType = :requestType) and (:status is null or r.status = :status) and (:keyword is null or (r.datasource.id like :keyword or r.datasource.label like :keyword or r.targetGateway.id like :keyword or r.targetGateway.label like :keyword))")
+    Page<DatasourceGatewayRequest> finaAllGatewayActions(
+            @Param("gatewayId") String gatewayId,
+            @Param("requestType") DatasourceGatewayRequest.RequestType requestType,
+            @Param("status") DatasourceGatewayRequest.Status status,
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
 
     @Query("select r from DatasourceGatewayRequest r where (:datasourceId is null or r.datasource.id = :datasourceId) and (:sourceGatewayId is null or r.sourceGateway.id = :sourceGatewayId) and (:targetGatewayId is null or r.targetGateway.id = :targetGatewayId) and (:requestType is null or r.requestType = :requestType) and (:requestedBy is null or r.requestedBy = :requestedBy) and (:status is null or r.status = :status)")
     Page<DatasourceGatewayRequest> search(

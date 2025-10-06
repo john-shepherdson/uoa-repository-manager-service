@@ -4,6 +4,7 @@ import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestService;
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.CreateGatewayRequest;
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.UpdateGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.IdLabel;
 import eu.dnetlib.repo.manager.datasource.gateway.web.dto.CreateDatasourceGatewayRequestDto;
 import eu.dnetlib.repo.manager.datasource.gateway.web.dto.DatasourceGatewayRequestDto;
@@ -22,7 +23,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/datasource-gateway-requests")
 public class DatasourceGatewayRequestController {
 
     private final DatasourceGatewayRequestService service;
@@ -37,13 +37,23 @@ public class DatasourceGatewayRequestController {
         this.requestMapper = requestMapper;
     }
 
-    @PostMapping
+    @PostMapping("/datasource-gateway-requests/datasources")
     @ResponseStatus(HttpStatus.CREATED)
-    public DatasourceGatewayRequestDto create(@RequestBody CreateDatasourceGatewayRequestDto request,
-                                              @RequestParam DatasourceGatewayRequestRole role,
+    public DatasourceGatewayRequestDto createDatasourceRequest(@RequestBody CreateDatasourceGatewayRequestDto request,
                                               Authentication auth) {
         CreateGatewayRequest createGatewayRequest = requestMapper.toCreateRequest(request);
-        createGatewayRequest.setRole(role);
+        createGatewayRequest.setRole(DatasourceGatewayRequestRole.DATASOURCE_ADMIN);
+        User user = User.from(auth);
+        createGatewayRequest.setActor(new IdLabel(user.getEmail(), user.getFullName()));
+        return requestMapper.toRequestDto(service.create(createGatewayRequest));
+    }
+
+    @PostMapping("/datasource-gateway-requests/gateways")
+    @ResponseStatus(HttpStatus.CREATED)
+    public DatasourceGatewayRequestDto createGatewayRequest(@RequestBody CreateDatasourceGatewayRequestDto request,
+                                              Authentication auth) {
+        CreateGatewayRequest createGatewayRequest = requestMapper.toCreateRequest(request);
+        createGatewayRequest.setRole(DatasourceGatewayRequestRole.TARGET_GATEWAY_ADMIN);
         User user = User.from(auth);
         createGatewayRequest.setActor(new IdLabel(user.getEmail(), user.getFullName()));
         return requestMapper.toRequestDto(service.create(createGatewayRequest));
@@ -58,13 +68,13 @@ public class DatasourceGatewayRequestController {
      *  - getRequests(@Nullable Type)
      */
 
-    @GetMapping
+    @GetMapping("/datasource-gateway-requests")
 //    @PreAuthorize("hasAuthority('Super_Administrator') or @authorizationService.isGatewayManager()")
     public Paging<DatasourceGatewayRequestDto> getAll(@ParameterObject DatasourceGatewayRequestCriteriaDto criteria,
                                                       @PageableDefault(size = 10)
-                                                          @SortDefault.SortDefaults({
-                                                                  @SortDefault(sort = "status", direction = Sort.Direction.ASC)
-                                                          })
+                                                      @SortDefault.SortDefaults({
+                                                              @SortDefault(sort = "status", direction = Sort.Direction.ASC)
+                                                      })
                                                       @ParameterObject Pageable pageable) {
         return Paging.of(
                 service.getAll(requestMapper.toCriteria(criteria), pageable)
@@ -72,10 +82,43 @@ public class DatasourceGatewayRequestController {
         );
     }
 
-    @PutMapping
-    public DatasourceGatewayRequestDto update(@RequestBody UpdateDatasourceGatewayRequestDto request,
-                                               @RequestParam DatasourceGatewayRequestRole role,
-                                               Authentication auth) {
+    @GetMapping("/gateways/{id}/requests")
+    public Paging<DatasourceGatewayRequestDto> getGatewayRequests(@PathVariable("id") String gatewayId,
+                                                                  @RequestParam(required = false) DatasourceGatewayRequest.RequestType requestType,
+                                                                  @RequestParam(required = false) DatasourceGatewayRequest.Status status,
+                                                                  @RequestParam(required = false) String keyword,
+                                                                  @PageableDefault(size = 10)
+                                                                  @SortDefault.SortDefaults({
+                                                                          @SortDefault(sort = "status", direction = Sort.Direction.ASC)
+                                                                  })
+                                                                  @ParameterObject Pageable pageable) {
+        return Paging.of(
+                service.getGatewayRequests(gatewayId, requestType, status, keyword, pageable)
+                        .map(requestMapper::toRequestDto)
+        );
+    }
+
+    @GetMapping("/gateways/{id}/actions")
+    public Paging<DatasourceGatewayRequestDto> getGatewayActions(@PathVariable("id") String gatewayId,
+                                                                 @RequestParam(required = false) DatasourceGatewayRequest.RequestType requestType,
+                                                                 @RequestParam(required = false) DatasourceGatewayRequest.Status status,
+                                                                 @RequestParam(required = false) String keyword,
+                                                                 @PageableDefault(size = 10)
+                                                                 @SortDefault.SortDefaults({
+                                                                         @SortDefault(sort = "status", direction = Sort.Direction.ASC)
+                                                                 })
+                                                                 @ParameterObject Pageable pageable) {
+        return Paging.of(
+                service.getGatewayActions(gatewayId, requestType, status, keyword, pageable)
+                        .map(requestMapper::toRequestDto)
+        );
+    }
+
+    @PutMapping("/datasource-gateway-requests/{id}")
+    public DatasourceGatewayRequestDto update(@PathVariable Long id,
+                                              @RequestBody UpdateDatasourceGatewayRequestDto request,
+                                              @RequestParam DatasourceGatewayRequestRole role,
+                                              Authentication auth) {
 //        var eligible = roleResolver.eligibleRoles(auth, id); // e.g., {SOURCE_GATEWAY_ADMIN, TARGET_GATEWAY_ADMIN}
 //        TransferRequestRole role = pickRole(eligible, body == null ? null : body.role());
 //        return service.approve(id, role, auth.getName(), body == null ? null : body.comment());

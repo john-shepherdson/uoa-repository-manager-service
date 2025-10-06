@@ -6,36 +6,11 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 @Valid
-public class UpdateDatasourceGatewayRequestDto {
-    @NotNull
-    Long id;
-    @NotNull
-    Approval.Decision decision;
-    String comment;
-
-    public UpdateDatasourceGatewayRequestDto() {}
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Approval.Decision getDecision() {
-        return decision;
-    }
-
-    public void setDecision(Approval.Decision decision) {
-        this.decision = decision;
-    }
-
-    public String getComment() {
-        return comment;
-    }
-
-    public void setComment(String comment) {
-        this.comment = comment;
-    }
+public record UpdateDatasourceGatewayRequestDto(
+        @NotNull
+        Long id,
+        @NotNull
+        Approval.Decision decision,
+        String comment
+) {
 }

@@ -37,8 +37,7 @@ public class RefreshAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth instanceof OAuth2AuthenticationToken) {
-            OAuth2AuthenticationToken oauth = (OAuth2AuthenticationToken) auth;
+        if (auth instanceof OAuth2AuthenticationToken oauth) {
             OAuth2AuthorizeRequest authRequest = OAuth2AuthorizeRequest.withClientRegistrationId(oauth.getAuthorizedClientRegistrationId())
                     .principal(oauth)
                     .attribute(HttpServletRequest.class.getName(), request)

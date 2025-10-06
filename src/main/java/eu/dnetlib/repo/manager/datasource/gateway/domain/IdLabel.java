@@ -37,6 +37,8 @@ public class IdLabel {
 
     @Override
     public String toString() {
-        return String.format("{\"id\": \"%s\", \"label\": \"%s\"}", id, label);
+        return """
+                {"id": "%s", "label": "%s"}
+                """.formatted(id, label);
     }
 }

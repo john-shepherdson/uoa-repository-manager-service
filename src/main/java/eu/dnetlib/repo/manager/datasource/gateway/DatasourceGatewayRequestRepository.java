@@ -38,7 +38,7 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
                     or r.targetGateway.label like :keyword)
                     )
             """)
-    Page<DatasourceGatewayRequest> finaAllGatewayRequests(
+    Page<DatasourceGatewayRequest> finaAllGatewayActions(
             @Param("gatewayId") String gatewayId,
             @Param("requestType") DatasourceGatewayRequest.RequestType requestType,
             @Param("status") DatasourceGatewayRequest.Status status,
@@ -58,7 +58,7 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
                     or r.targetGateway.label like :keyword)
                 )
             """)
-    Page<DatasourceGatewayRequest> finaAllGatewayActions(
+    Page<DatasourceGatewayRequest> finaAllGatewayRequests(
             @Param("gatewayId") String gatewayId,
             @Param("requestType") DatasourceGatewayRequest.RequestType requestType,
             @Param("status") DatasourceGatewayRequest.Status status,

@@ -9,7 +9,7 @@ import java.time.Instant;
 public record DatasourceGatewayRequestDto(
         Long id,
         DatasourceGatewayRequest.RequestType requestType,
-        DatasourceGatewayRequestRole performedBy,
+        DatasourceGatewayRequestRole requestedBy,
         IdLabel datasource,
         IdLabel sourceGateway,
         IdLabel targetGateway,

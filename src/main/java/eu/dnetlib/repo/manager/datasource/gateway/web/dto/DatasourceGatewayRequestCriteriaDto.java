@@ -1,4 +1,4 @@
-package eu.dnetlib.repo.manager.datasource.gateway.web;
+package eu.dnetlib.repo.manager.datasource.gateway.web.dto;
 
 import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;

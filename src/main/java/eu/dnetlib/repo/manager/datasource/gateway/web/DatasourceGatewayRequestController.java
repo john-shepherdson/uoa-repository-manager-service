@@ -7,6 +7,7 @@ import eu.dnetlib.repo.manager.datasource.gateway.application.command.UpdateGate
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.IdLabel;
 import eu.dnetlib.repo.manager.datasource.gateway.web.dto.CreateDatasourceGatewayRequestDto;
+import eu.dnetlib.repo.manager.datasource.gateway.web.dto.DatasourceGatewayRequestCriteriaDto;
 import eu.dnetlib.repo.manager.datasource.gateway.web.dto.DatasourceGatewayRequestDto;
 import eu.dnetlib.repo.manager.datasource.gateway.web.dto.UpdateDatasourceGatewayRequestDto;
 import eu.dnetlib.repo.manager.datasource.gateway.web.mapper.GatewayRequestMapper;

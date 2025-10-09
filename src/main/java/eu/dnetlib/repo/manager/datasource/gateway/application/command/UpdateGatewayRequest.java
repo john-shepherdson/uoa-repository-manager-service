@@ -8,7 +8,7 @@ public class UpdateGatewayRequest {
 
     private Long id;
     private IdLabel actor;
-    private DatasourceGatewayRequestRole role;
+    private DatasourceGatewayRequestRole performedBy;
     private Approval.Decision decision;
     private String comment;
 
@@ -31,12 +31,12 @@ public class UpdateGatewayRequest {
         this.actor = actor;
     }
 
-    public DatasourceGatewayRequestRole getRole() {
-        return role;
+    public DatasourceGatewayRequestRole getPerformedBy() {
+        return performedBy;
     }
 
-    public void setRole(DatasourceGatewayRequestRole role) {
-        this.role = role;
+    public void setPerformedBy(DatasourceGatewayRequestRole performedBy) {
+        this.performedBy = performedBy;
     }
 
     public Approval.Decision getDecision() {

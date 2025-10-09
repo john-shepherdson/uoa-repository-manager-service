@@ -14,6 +14,7 @@ import eu.dnetlib.repo.manager.datasource.gateway.web.mapper.GatewayRequestMappe
 import eu.dnetlib.repo.manager.domain.Paging;
 import eu.dnetlib.repo.manager.domain.dto.User;
 import eu.dnetlib.repo.manager.service.security.AuthorizationService;
+import org.apache.coyote.BadRequestException;
 import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -22,6 +23,8 @@ import org.springframework.data.web.SortDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
 
 @RestController
 public class DatasourceGatewayRequestController {
@@ -40,7 +43,7 @@ public class DatasourceGatewayRequestController {
 
     @PostMapping("/datasource-gateway-requests/datasources")
     @ResponseStatus(HttpStatus.CREATED)
-    public DatasourceGatewayRequestDto createDatasourceRequest(@RequestBody CreateDatasourceGatewayRequestDto request,
+    public DatasourceGatewayRequestDto createDatasourceRequest(@RequestBody @Valid CreateDatasourceGatewayRequestDto request,
                                               Authentication auth) {
         CreateGatewayRequest createGatewayRequest = requestMapper.toCreateRequest(request);
         createGatewayRequest.setRole(DatasourceGatewayRequestRole.DATASOURCE_ADMIN);
@@ -51,7 +54,7 @@ public class DatasourceGatewayRequestController {
 
     @PostMapping("/datasource-gateway-requests/gateways")
     @ResponseStatus(HttpStatus.CREATED)
-    public DatasourceGatewayRequestDto createGatewayRequest(@RequestBody CreateDatasourceGatewayRequestDto request,
+    public DatasourceGatewayRequestDto createGatewayRequest(@RequestBody @Valid CreateDatasourceGatewayRequestDto request,
                                               Authentication auth) {
         CreateGatewayRequest createGatewayRequest = requestMapper.toCreateRequest(request);
         createGatewayRequest.setRole(DatasourceGatewayRequestRole.TARGET_GATEWAY_ADMIN);
@@ -117,16 +120,14 @@ public class DatasourceGatewayRequestController {
 
     @PutMapping("/datasource-gateway-requests/{id}")
     public DatasourceGatewayRequestDto update(@PathVariable Long id,
-                                              @RequestBody UpdateDatasourceGatewayRequestDto request,
-                                              @RequestParam DatasourceGatewayRequestRole role,
-                                              Authentication auth) {
-//        var eligible = roleResolver.eligibleRoles(auth, id); // e.g., {SOURCE_GATEWAY_ADMIN, TARGET_GATEWAY_ADMIN}
-//        TransferRequestRole role = pickRole(eligible, body == null ? null : body.role());
-//        return service.approve(id, role, auth.getName(), body == null ? null : body.comment());
+                                              @RequestBody @Valid UpdateDatasourceGatewayRequestDto request,
+                                              Authentication auth) throws BadRequestException {
+        if (id != request.id()) {
+            throw new BadRequestException("Request ids don't match");
+        }
         UpdateGatewayRequest updateGatewayRequest = requestMapper.toUpdateRequest(request);
         User user = User.from(auth);
         updateGatewayRequest.setActorId(new IdLabel(user.getEmail(), user.getFullName()));
-        updateGatewayRequest.setRole(role);
         return requestMapper.toRequestDto(service.update(updateGatewayRequest));
     }
 //

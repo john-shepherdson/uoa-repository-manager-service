@@ -1,5 +1,6 @@
 package eu.dnetlib.repo.manager.datasource.gateway.web.dto;
 
+import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.Approval;
 
 import javax.validation.Valid;
@@ -11,6 +12,8 @@ public record UpdateDatasourceGatewayRequestDto(
         Long id,
         @NotNull
         Approval.Decision decision,
+        @NotNull
+        DatasourceGatewayRequestRole performedBy,
         String comment
 ) {
 }

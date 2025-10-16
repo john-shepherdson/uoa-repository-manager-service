@@ -122,7 +122,7 @@ public class DatasourceGatewayRequestController {
     public DatasourceGatewayRequestDto update(@PathVariable Long id,
                                               @RequestBody @Valid UpdateDatasourceGatewayRequestDto request,
                                               Authentication auth) throws BadRequestException {
-        if (id != request.id()) {
+        if (!id.equals(request.id())) {
             throw new BadRequestException("Request ids don't match");
         }
         UpdateGatewayRequest updateGatewayRequest = requestMapper.toUpdateRequest(request);

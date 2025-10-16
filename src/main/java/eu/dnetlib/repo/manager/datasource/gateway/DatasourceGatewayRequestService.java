@@ -9,7 +9,6 @@ import eu.dnetlib.repo.manager.datasource.gateway.domain.Approval;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.IdLabel;
 import eu.dnetlib.repo.manager.domain.DatasourceDetails;
-import eu.dnetlib.repo.manager.exception.ResourceConflictException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.RepositoryService;
 import org.slf4j.Logger;
@@ -47,7 +46,6 @@ public class DatasourceGatewayRequestService {
 
     public DatasourceGatewayRequest create(CreateGatewayRequest reqCommand) {
         try {
-            checkRequestEligibility(reqCommand);
             DatasourceDetails datasourceDetails = repositoryService.getRepositoryById(reqCommand.getDatasourceId());
 
             String primaryCommunityName = communityClient.getCommunity(datasourceDetails.getPrimaryProvideGateway())
@@ -105,18 +103,5 @@ public class DatasourceGatewayRequestService {
                                                             String keyword,
                                                             Pageable pageable) {
         return requestRepository.finaAllGatewayActions(gatewayId, requestType, status, keyword, pageable);
-    }
-
-    private void checkRequestEligibility(CreateGatewayRequest reqCommand) {
-        if (reqCommand.getRequestType() == DatasourceGatewayRequest.RequestType.PRIMARY) {
-            boolean exists = requestRepository.existsByDatasourceIdAndRequestTypeAndStatus(
-                    reqCommand.getDatasourceId(),
-                    DatasourceGatewayRequest.RequestType.PRIMARY,
-                    DatasourceGatewayRequest.Status.PENDING
-            );
-            if (exists) {
-                throw new ResourceConflictException("Another Primary Gateway Request for this datasource already exists...");
-            }
-        }
     }
 }

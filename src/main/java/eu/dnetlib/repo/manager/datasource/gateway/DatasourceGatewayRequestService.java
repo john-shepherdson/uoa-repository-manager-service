@@ -94,7 +94,7 @@ public class DatasourceGatewayRequestService {
                                                              DatasourceGatewayRequest.Status status,
                                                              String keyword,
                                                              Pageable pageable) {
-        return requestRepository.finaAllGatewayRequests(gatewayId, requestType, status, keyword, pageable);
+        return requestRepository.findAllGatewayRequests(gatewayId, requestType, status, keyword, pageable);
     }
 
     public Page<DatasourceGatewayRequest> getGatewayActions(String gatewayId,
@@ -102,6 +102,6 @@ public class DatasourceGatewayRequestService {
                                                             DatasourceGatewayRequest.Status status,
                                                             String keyword,
                                                             Pageable pageable) {
-        return requestRepository.finaAllGatewayActions(gatewayId, requestType, status, keyword, pageable);
+        return requestRepository.findAllGatewayActions(gatewayId, requestType, status, keyword, pageable);
     }
 }

@@ -26,9 +26,11 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
 
     @Query("""
             select r from DatasourceGatewayRequest r
-            where (r.sourceGateway.id = :gatewayId and r.requestedBy = 'DATASOURCE_ADMIN')
-               or (r.sourceGateway.id = :gatewayId and r.requestedBy = 'TARGET_GATEWAY_ADMIN')
-               or (r.targetGateway.id = :gatewayId and r.requestedBy = 'DATASOURCE_ADMIN')
+            where (
+                (r.sourceGateway.id = :gatewayId and r.requestedBy = 'DATASOURCE_ADMIN')
+                or (r.sourceGateway.id = :gatewayId and r.requestedBy = 'TARGET_GATEWAY_ADMIN')
+                or (r.targetGateway.id = :gatewayId and r.requestedBy = 'DATASOURCE_ADMIN')
+               )
                and (:requestType is null or r.requestType = :requestType)
                and (:status is null or r.status = :status)
                and (:keyword is null
@@ -38,7 +40,7 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
                     or r.targetGateway.label like :keyword)
                     )
             """)
-    Page<DatasourceGatewayRequest> finaAllGatewayActions(
+    Page<DatasourceGatewayRequest> findAllGatewayActions(
             @Param("gatewayId") String gatewayId,
             @Param("requestType") DatasourceGatewayRequest.RequestType requestType,
             @Param("status") DatasourceGatewayRequest.Status status,
@@ -58,7 +60,7 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
                     or r.targetGateway.label like :keyword)
                 )
             """)
-    Page<DatasourceGatewayRequest> finaAllGatewayRequests(
+    Page<DatasourceGatewayRequest> findAllGatewayRequests(
             @Param("gatewayId") String gatewayId,
             @Param("requestType") DatasourceGatewayRequest.RequestType requestType,
             @Param("status") DatasourceGatewayRequest.Status status,

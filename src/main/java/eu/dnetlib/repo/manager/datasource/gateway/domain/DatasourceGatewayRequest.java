@@ -3,7 +3,6 @@ package eu.dnetlib.repo.manager.datasource.gateway.domain;
 import com.unboundid.util.NotNull;
 import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.exception.ResourceConflictException;
-import org.hibernate.annotations.Comment;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
@@ -119,11 +118,6 @@ public class DatasourceGatewayRequest {
     @Version
     private Long version;
 
-    // flag used by the unique constraint to block concurrent active requests
-    @Comment("true while the request is PENDING; false otherwise")
-    @Column(name = "active_flag", nullable = false)
-    private boolean activeFlag = true;
-
     public enum RequestType {
         PRIMARY,
         AFFILIATED
@@ -134,7 +128,8 @@ public class DatasourceGatewayRequest {
         APPROVED,
         REJECTED,
         CANCELLED,
-        EXPIRED;
+        EXPIRED,
+        SUPERSEDED;
 
         public boolean isActive() {
             switch (this) {
@@ -160,19 +155,16 @@ public class DatasourceGatewayRequest {
         this.status = Status.PENDING;
         this.requestType = requestType;
         this.requestedBy = requestedBy;
-        syncActiveFlag();
-    }
-
-    @PrePersist
-    @PreUpdate
-    private void syncActiveFlag() {
-        this.activeFlag = this.status.isActive();
     }
 
     public void markCompleted() {
         ensureActive();
         this.status = Status.APPROVED;
-        syncActiveFlag();
+    }
+
+    public void markSuperseded() {
+        ensureActive();
+        this.status = Status.SUPERSEDED;
     }
 
     public boolean evaluateApproval(List<Optional<Approval>> approvals) {
@@ -194,7 +186,6 @@ public class DatasourceGatewayRequest {
         if (decision == Approval.Decision.REJECTED) {
             this.status = Status.REJECTED;
         }
-        syncActiveFlag();
     }
 
     private void ensureActive() {
@@ -263,7 +254,4 @@ public class DatasourceGatewayRequest {
         return version;
     }
 
-    public boolean isActiveFlag() {
-        return activeFlag;
-    }
 }

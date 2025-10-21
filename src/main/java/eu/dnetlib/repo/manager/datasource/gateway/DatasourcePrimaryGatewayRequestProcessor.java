@@ -22,13 +22,16 @@ public class DatasourcePrimaryGatewayRequestProcessor implements DatasourceGatew
     private final CommunityClient communityClient;
     private final DatasourceGatewayRequestMailer mailer;
     private final RepositoryServiceImpl repositoryService;
+    private final DatasourceGatewayRequestRepository requestRepository;
 
     public DatasourcePrimaryGatewayRequestProcessor(CommunityClient communityClient,
                                                     DatasourceGatewayRequestMailer mailer,
-                                                    RepositoryServiceImpl repositoryService) {
+                                                    RepositoryServiceImpl repositoryService,
+                                                    DatasourceGatewayRequestRepository requestRepository) {
         this.communityClient = communityClient;
         this.mailer = mailer;
         this.repositoryService = repositoryService;
+        this.requestRepository = requestRepository;
     }
 
     @Override
@@ -53,6 +56,13 @@ public class DatasourcePrimaryGatewayRequestProcessor implements DatasourceGatew
             ds.getAffiliatedProvideGateways().add(ds.getPrimaryProvideGateway());
             ds.setPrimaryProvideGateway(request.getTargetGateway().getId());
             repositoryService.updateRepository(ds, SecurityContextHolder.getContext().getAuthentication());
+
+            // Mark all PENDING PRIMARY requests as SUPERSEDED
+            var requests = requestRepository.findAllByDatasourceIdAndStatus(request.getDatasource().getId(), DatasourceGatewayRequest.Status.PENDING);
+            for (DatasourceGatewayRequest req : requests) {
+                req.markSuperseded();
+                requestRepository.save(req);
+            }
 
             // update Community
             var req = AddDatasourceToCommunity.of(ds);

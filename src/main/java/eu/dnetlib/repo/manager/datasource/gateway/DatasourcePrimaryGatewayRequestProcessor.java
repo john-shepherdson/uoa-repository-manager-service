@@ -72,6 +72,8 @@ public class DatasourcePrimaryGatewayRequestProcessor implements DatasourceGatew
             mailer.completeDatasourcePrimaryGatewayChange(null, null);
 
             request.markCompleted();
+        } else if (request.evaluateBlocked(approvals)) {
+            request.markBlocked();
         }
 
     }

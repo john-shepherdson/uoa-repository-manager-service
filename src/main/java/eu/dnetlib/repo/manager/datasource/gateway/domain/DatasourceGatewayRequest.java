@@ -12,6 +12,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import javax.persistence.*;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Entity
@@ -129,6 +130,7 @@ public class DatasourceGatewayRequest {
         REJECTED,
         CANCELLED,
         EXPIRED,
+        BLOCKED,
         SUPERSEDED;
 
         public boolean isActive() {
@@ -167,11 +169,26 @@ public class DatasourceGatewayRequest {
         this.status = Status.SUPERSEDED;
     }
 
+    public void markBlocked() {
+        ensureActive();
+        this.status = Status.BLOCKED;
+    }
+
     public boolean evaluateApproval(List<Optional<Approval>> approvals) {
         return approvals
                 .stream()
                 .map(a -> a.isPresent() && a.get().isApproved())
                 .reduce(true, Boolean::logicalAnd);
+    }
+
+    public boolean evaluateBlocked(List<Optional<Approval>> approvals) {
+        return approvals
+                .stream()
+                .map(a -> a.map(Approval::getDecision).orElse(null))
+                .filter(Objects::nonNull)
+                .filter(i -> i.equals(Approval.Decision.APPROVED) || i.equals(Approval.Decision.REJECTED))
+                .distinct()
+                .count() >= 2;
     }
 
     public void updateDecision(DatasourceGatewayRequestRole role, IdLabel decidedBy, Approval.Decision decision, String comment) {
@@ -182,9 +199,6 @@ public class DatasourceGatewayRequest {
             case SOURCE_GATEWAY_ADMIN -> this.sourceGatewayApproval = approval;
             case TARGET_GATEWAY_ADMIN -> this.targetGatewayApproval = approval;
             default -> throw new IllegalStateException("unhandled role: " + role);
-        }
-        if (decision == Approval.Decision.REJECTED) {
-            this.status = Status.REJECTED;
         }
     }
 

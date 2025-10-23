@@ -45,7 +45,7 @@ public class DatasourceAffiliatedGatewayRequestProcessor implements DatasourceGa
                 Optional.ofNullable(request.getTargetGatewayApproval())
         );
 
-        if (request.getStatus().isActive() && request.evaluateApproval(approvals)) {
+        if (request.evaluateApproval(approvals)) {
             logger.info("Affiliated Gateway Change has been approved. Adding...");
 
             // update Datasource
@@ -62,7 +62,9 @@ public class DatasourceAffiliatedGatewayRequestProcessor implements DatasourceGa
             mailer.completeDatasourceAffiliatedGateway(null, null);
 
 
-            request.markCompleted();
+            request.markApproved();
+        } else {
+            request.markRejected();
         }
 
     }

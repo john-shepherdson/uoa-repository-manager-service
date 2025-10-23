@@ -159,9 +159,14 @@ public class DatasourceGatewayRequest {
         this.requestedBy = requestedBy;
     }
 
-    public void markCompleted() {
+    public void markApproved() {
         ensureActive();
         this.status = Status.APPROVED;
+    }
+
+    public void markRejected() {
+        ensureActive();
+        this.status = Status.REJECTED;
     }
 
     public void markSuperseded() {

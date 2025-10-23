@@ -16,6 +16,8 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
 
     List<DatasourceGatewayRequest> findAllByDatasourceIdAndStatus(String datasourceId, DatasourceGatewayRequest.Status status);
 
+    boolean existsByDatasourceIdAndRequestTypeAndTargetGateway_IdAndStatus(String datasourceId, DatasourceGatewayRequest.RequestType requestType, String targetGatewayId, DatasourceGatewayRequest.Status status);
+
     boolean existsByDatasourceIdAndRequestTypeAndStatus(String datasourceId, DatasourceGatewayRequest.RequestType requestType, DatasourceGatewayRequest.Status status);
 
     List<DatasourceGatewayRequest> findAllByDatasourceIdAndRequestTypeAndStatus(String datasourceId, DatasourceGatewayRequest.RequestType requestType, DatasourceGatewayRequest.Status status);

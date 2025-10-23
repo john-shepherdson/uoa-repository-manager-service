@@ -10,6 +10,7 @@ import eu.dnetlib.repo.manager.datasource.gateway.domain.Approval;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.IdLabel;
 import eu.dnetlib.repo.manager.domain.DatasourceDetails;
+import eu.dnetlib.repo.manager.exception.ResourceConflictException;
 import eu.dnetlib.repo.manager.exception.ResourceNotFoundException;
 import eu.dnetlib.repo.manager.service.RepositoryService;
 import org.slf4j.Logger;
@@ -71,6 +72,13 @@ public class DatasourceGatewayRequestService {
             );
             request.updateDecision(reqCommand.getRole(), reqCommand.getActor(), Approval.Decision.APPROVED, reqCommand.getComment());
 
+            if (requestRepository.existsByDatasourceIdAndRequestTypeAndTargetGateway_IdAndStatus(
+                    request.getDatasource().getId(),
+                    request.getRequestType(),
+                    request.getTargetGateway().getId(),
+                    request.getStatus())) {
+                throw new ResourceConflictException("Request already exists");
+            }
             DatasourceGatewayRequest req = requestRepository.save(request);
             mailer.datasourceGatewayRequest(req);
             return req;

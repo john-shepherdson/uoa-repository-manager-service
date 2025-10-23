@@ -48,17 +48,23 @@ public class DatasourceGatewayRequestService {
         try {
             DatasourceDetails datasourceDetails = repositoryService.getRepositoryById(reqCommand.getDatasourceId());
 
-            String primaryCommunityName = communityClient.getCommunity(datasourceDetails.getPrimaryProvideGateway())
-                    .map(Community::getName)
-                    .orElse(datasourceDetails.getPrimaryProvideGateway());
+            IdLabel sourceCommunity = null;
+            IdLabel targetCommunity = null;
+            if (reqCommand.getRequestType() == DatasourceGatewayRequest.RequestType.PRIMARY) {
+                String primaryCommunityName = communityClient.getCommunity(datasourceDetails.getPrimaryProvideGateway())
+                        .map(Community::getName)
+                        .orElse(datasourceDetails.getPrimaryProvideGateway());
+                sourceCommunity = new IdLabel(primaryCommunityName, datasourceDetails.getPrimaryProvideGateway());
+            }
             String targetGatewayName = communityClient.getCommunity(reqCommand.getGatewayId())
                     .map(Community::getName)
                     .orElse(reqCommand.getGatewayId());
+            targetCommunity = new IdLabel(reqCommand.getGatewayId(), targetGatewayName);
 
             DatasourceGatewayRequest request = new DatasourceGatewayRequest(
                     new IdLabel(datasourceDetails.getId(), datasourceDetails.getEnglishname()),
-                    new IdLabel(datasourceDetails.getPrimaryProvideGateway(), primaryCommunityName),
-                    new IdLabel(reqCommand.getGatewayId(), targetGatewayName),
+                    sourceCommunity,
+                    targetCommunity,
                     reqCommand.getRequestType(),
                     reqCommand.getRole()
             );

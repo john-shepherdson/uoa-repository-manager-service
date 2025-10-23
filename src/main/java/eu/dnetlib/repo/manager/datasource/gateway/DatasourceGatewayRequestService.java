@@ -54,7 +54,7 @@ public class DatasourceGatewayRequestService {
                 String primaryCommunityName = communityClient.getCommunity(datasourceDetails.getPrimaryProvideGateway())
                         .map(Community::getName)
                         .orElse(datasourceDetails.getPrimaryProvideGateway());
-                sourceCommunity = new IdLabel(primaryCommunityName, datasourceDetails.getPrimaryProvideGateway());
+                sourceCommunity = new IdLabel(datasourceDetails.getPrimaryProvideGateway(), primaryCommunityName);
             }
             String targetGatewayName = communityClient.getCommunity(reqCommand.getGatewayId())
                     .map(Community::getName)

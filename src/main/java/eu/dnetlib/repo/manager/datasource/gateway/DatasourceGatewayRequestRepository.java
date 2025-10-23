@@ -36,10 +36,10 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
                and (:requestType is null or r.requestType = :requestType)
                and (:status is null or r.status = :status)
                and (:keyword is null
-                    or (r.datasource.id like :keyword
-                    or r.datasource.label like :keyword
-                    or r.targetGateway.id like :keyword
-                    or r.targetGateway.label like :keyword)
+                    or (LOWER(r.datasource.id) like CONCAT('%', LOWER(:keyword), '%')
+                    or LOWER(r.datasource.label) like CONCAT('%', LOWER(:keyword), '%')
+                    or LOWER(r.targetGateway.id) like CONCAT('%', LOWER(:keyword), '%')
+                    or LOWER(r.targetGateway.label) like CONCAT('%', LOWER(:keyword), '%'))
                     )
             """)
     Page<DatasourceGatewayRequest> findAllGatewayActions(
@@ -56,10 +56,10 @@ public interface DatasourceGatewayRequestRepository extends CrudRepository<Datas
                 and (:requestType is null or r.requestType = :requestType)
                 and (:status is null or r.status = :status)
                 and (:keyword is null
-                    or (r.datasource.id like :keyword
-                    or r.datasource.label like :keyword
-                    or r.targetGateway.id like :keyword
-                    or r.targetGateway.label like :keyword)
+                    or (LOWER(r.datasource.id) like CONCAT('%', LOWER(:keyword), '%')
+                    or LOWER(r.datasource.label) like CONCAT('%', LOWER(:keyword), '%')
+                    or LOWER(r.targetGateway.id) like CONCAT('%', LOWER(:keyword), '%')
+                    or LOWER(r.targetGateway.label) like CONCAT('%', LOWER(:keyword), '%'))
                 )
             """)
     Page<DatasourceGatewayRequest> findAllGatewayRequests(

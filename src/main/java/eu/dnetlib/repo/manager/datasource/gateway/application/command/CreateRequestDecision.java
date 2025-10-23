@@ -4,7 +4,7 @@ import eu.dnetlib.repo.manager.datasource.gateway.DatasourceGatewayRequestRole;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.Approval;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.IdLabel;
 
-public class UpdateGatewayRequest {
+public class CreateRequestDecision {
 
     private Long id;
     private IdLabel actor;
@@ -12,7 +12,7 @@ public class UpdateGatewayRequest {
     private Approval.Decision decision;
     private String comment;
 
-    public UpdateGatewayRequest() {
+    public CreateRequestDecision() {
     }
 
     public Long getId() {

@@ -7,7 +7,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 @Valid
-public record UpdateDatasourceGatewayRequestDto(
+public record CreateRequestDecisionDto(
         @NotNull
         Long id,
         @NotNull

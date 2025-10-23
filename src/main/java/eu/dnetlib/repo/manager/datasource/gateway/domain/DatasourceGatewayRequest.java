@@ -159,6 +159,10 @@ public class DatasourceGatewayRequest {
         this.requestedBy = requestedBy;
     }
 
+    public void updateStatus(Status status) {
+        this.status = status;
+    }
+
     public void markApproved() {
         ensureActive();
         this.status = Status.APPROVED;

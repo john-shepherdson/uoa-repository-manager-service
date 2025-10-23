@@ -1,7 +1,7 @@
 package eu.dnetlib.repo.manager.datasource.gateway;
 
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.AddDatasourceToCommunity;
-import eu.dnetlib.repo.manager.datasource.gateway.application.command.UpdateGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.application.command.CreateRequestDecision;
 import eu.dnetlib.repo.manager.datasource.gateway.application.port.CommunityClient;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
 import eu.dnetlib.repo.manager.domain.Repository;
@@ -35,7 +35,7 @@ public class DatasourcePrimaryGatewayRequestProcessor implements DatasourceGatew
     }
 
     @Override
-    public void process(DatasourceGatewayRequest request, UpdateGatewayRequest updateRequest) {
+    public void process(DatasourceGatewayRequest request, CreateRequestDecision updateRequest) {
         logger.info("Primary Gateway change request of datasource '{}' has been approved by {}\nComment: {}", request.getDatasource(), updateRequest.getActor(), updateRequest.getComment());
 
         // register approval

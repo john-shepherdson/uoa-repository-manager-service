@@ -1,7 +1,7 @@
 package eu.dnetlib.repo.manager.datasource.gateway;
 
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.AddDatasourceToCommunity;
-import eu.dnetlib.repo.manager.datasource.gateway.application.command.UpdateGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.application.command.CreateRequestDecision;
 import eu.dnetlib.repo.manager.datasource.gateway.application.port.CommunityClient;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
 import eu.dnetlib.repo.manager.domain.Repository;
@@ -32,11 +32,12 @@ public class DatasourceAffiliatedGatewayRequestProcessor implements DatasourceGa
     }
 
     @Override
-    public void process(DatasourceGatewayRequest request, UpdateGatewayRequest updateRequest) {
-        logger.info("Affiliated Gateway request of datasource '{}' has been {} by {}\nComment: {}", request.getDatasource(), updateRequest.getDecision(), updateRequest.getActor(), updateRequest.getComment());
+    public void process(DatasourceGatewayRequest request, CreateRequestDecision newDecision) {
+        logger.info("Affiliated Gateway request of datasource '{}' has been {} by {}\nComment: {}",
+                request.getDatasource(), newDecision.getDecision(), newDecision.getActor(), newDecision.getComment());
 
         // register decision
-        request.updateDecision(updateRequest.getPerformedBy(), updateRequest.getActor(), updateRequest.getDecision(), updateRequest.getComment());
+        request.updateDecision(newDecision.getPerformedBy(), newDecision.getActor(), newDecision.getDecision(), newDecision.getComment());
         mailer.datasourceAffiliatedGatewayRequestDecision(null, null);
 
         // check for request completion

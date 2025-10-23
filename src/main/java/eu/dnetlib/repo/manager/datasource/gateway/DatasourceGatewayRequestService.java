@@ -3,7 +3,8 @@ package eu.dnetlib.repo.manager.datasource.gateway;
 import eu.dnetlib.domain.functionality.Community;
 import eu.dnetlib.repo.manager.datasource.gateway.application.DatasourceGatewayRequestCriteria;
 import eu.dnetlib.repo.manager.datasource.gateway.application.command.CreateGatewayRequest;
-import eu.dnetlib.repo.manager.datasource.gateway.application.command.UpdateGatewayRequest;
+import eu.dnetlib.repo.manager.datasource.gateway.application.command.CreateRequestDecision;
+import eu.dnetlib.repo.manager.datasource.gateway.application.command.UpdateRequestStatus;
 import eu.dnetlib.repo.manager.datasource.gateway.application.port.CommunityClient;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.Approval;
 import eu.dnetlib.repo.manager.datasource.gateway.domain.DatasourceGatewayRequest;
@@ -79,7 +80,30 @@ public class DatasourceGatewayRequestService {
     }
 
     @Transactional
-    public DatasourceGatewayRequest update(UpdateGatewayRequest updateRequest) {
+    public DatasourceGatewayRequest update(DatasourceGatewayRequest updatedRequest) {
+        if(!this.requestRepository.existsById(updatedRequest.getId())) {
+            throw new ResourceNotFoundException("Request not found.");
+        }
+        return this.requestRepository.save(updatedRequest);
+    }
+
+    @Transactional
+    public DatasourceGatewayRequest updateStatus(UpdateRequestStatus updateRequest) {
+        DatasourceGatewayRequest request = this.requestRepository
+                .findById(updateRequest.id())
+                .orElseThrow(() -> new ResourceNotFoundException("Request not found."));
+        switch (updateRequest.status()) {
+            case APPROVED, REJECTED:
+                request.updateStatus(updateRequest.status());
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported update for status: " + updateRequest.status());
+        }
+        return request;
+    }
+
+    @Transactional
+    public DatasourceGatewayRequest addDecision(CreateRequestDecision updateRequest) {
         DatasourceGatewayRequest request = this.requestRepository
                 .findById(updateRequest.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Request not found."));

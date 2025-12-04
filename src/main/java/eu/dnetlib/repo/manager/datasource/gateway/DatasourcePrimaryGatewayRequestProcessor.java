@@ -60,6 +60,8 @@ public class DatasourcePrimaryGatewayRequestProcessor implements DatasourceGatew
             // Mark all PENDING PRIMARY requests as SUPERSEDED
             var requests = requestRepository.findAllByDatasourceIdAndStatus(request.getDatasource().getId(), DatasourceGatewayRequest.Status.PENDING);
             for (DatasourceGatewayRequest req : requests) {
+                if (req.getId().equals(request.getId())) // skip current request
+                    continue;
                 req.markSuperseded();
                 requestRepository.save(req);
             }

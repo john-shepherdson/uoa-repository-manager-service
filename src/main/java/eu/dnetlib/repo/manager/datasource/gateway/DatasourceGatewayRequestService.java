@@ -100,13 +100,11 @@ public class DatasourceGatewayRequestService {
         DatasourceGatewayRequest request = this.requestRepository
                 .findById(updateRequest.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Request not found."));
-        switch (updateRequest.status()) {
-            case APPROVED, REJECTED:
-                request.updateStatus(updateRequest.status());
-                break;
-            default:
-                throw new IllegalArgumentException("Unsupported update for status: " + updateRequest.status());
-        }
+
+        var strategy = strategies.stream()
+                .filter(s -> s.supports(request.getRequestType()))
+                .findFirst().orElseThrow();
+        strategy.process(request, updateRequest);
         return request;
     }
 

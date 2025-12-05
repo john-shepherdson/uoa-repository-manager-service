@@ -11,9 +11,11 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
 import java.time.Instant;
-import java.util.List;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Entity
 @Table(
@@ -183,18 +185,62 @@ public class DatasourceGatewayRequest {
         this.status = Status.BLOCKED;
     }
 
-    public boolean evaluateApproval(List<Optional<Approval>> approvals) {
-        return approvals
-                .stream()
-                .map(a -> a.isPresent() && a.get().isApproved())
-                .reduce(true, Boolean::logicalAnd);
+    // TODO: complete this method
+//    public Status evaluateStatus() {
+//        var approvals = Stream.of(
+//                        this.getOwnerApproval(),
+//                        this.getSourceGatewayApproval(),
+//                        this.getTargetGatewayApproval())
+//                .filter(Objects::nonNull)
+//                .sorted(Comparator.comparing(Approval::getDecidedAt))
+//                .collect(Collectors.toCollection(ArrayList::new));
+//
+//        DatasourceGatewayRequest.Status status = switch (this.requestType) {
+//            case PRIMARY -> {
+//                if (approvals.size() == 2 && approvals.stream().allMatch(Approval::isApproved)) {
+//                    yield Status.APPROVED;
+//                } else if (approvals.size() == 2) {
+//                    yield Status.BLOCKED;
+//                } else {
+//                    yield Status.PENDING;
+//                }
+//            }
+//            case AFFILIATED -> {
+//                if (!approvals.isEmpty() && approvals.stream().allMatch(Approval::isApproved)) {
+//                    yield Status.APPROVED;
+//                } else
+//                    yield Status.BLOCKED;
+//            }
+//            default -> Status.PENDING;
+//        };
+//        return status;
+//    }
+
+    public boolean evaluateApproval() {
+        var approvals = Stream.of(
+                        this.getOwnerApproval(),
+                        this.getSourceGatewayApproval(),
+                        this.getTargetGatewayApproval())
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(Approval::getDecidedAt))
+                .skip(1) // skip the first approval (Request Approval)
+                .toList();
+
+        return switch (this.requestType) {
+            case PRIMARY -> approvals.size() == 2 && approvals.stream().allMatch(Approval::isApproved);
+            case AFFILIATED -> !approvals.isEmpty() && approvals.stream().allMatch(Approval::isApproved);
+        };
     }
 
-    public boolean evaluateBlocked(List<Optional<Approval>> approvals) {
-        return approvals
-                .stream()
-                .map(a -> a.map(Approval::getDecision).orElse(null))
+    public boolean evaluateBlocked() {
+        return Stream.of(
+                        this.getOwnerApproval(),
+                        this.getSourceGatewayApproval(),
+                        this.getTargetGatewayApproval())
                 .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(Approval::getDecidedAt))
+                .skip(1) // skip first approval (Request Approval)
+                .map(Approval::getDecision)
                 .filter(i -> i.equals(Approval.Decision.APPROVED) || i.equals(Approval.Decision.REJECTED))
                 .distinct()
                 .count() >= 2;

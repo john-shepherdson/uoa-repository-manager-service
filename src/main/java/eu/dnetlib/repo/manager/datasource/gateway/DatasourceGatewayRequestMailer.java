@@ -29,8 +29,24 @@ public class DatasourceGatewayRequestMailer {
         logger.debug("completeDatasourcePrimaryGatewayChange");
     }
 
+    public void completeDatasourcePrimaryGatewayChangeByAdmin(Authentication authentication, String datasourceId) {
+        logger.debug("completeDatasourcePrimaryGatewayChangeByAdmin");
+    }
+
+    public void rejectedDatasourcePrimaryGatewayByAdmin(Authentication authentication, String datasourceId) {
+        logger.debug("rejectedDatasourcePrimaryGatewayByAdmin");
+    }
+
     public void completeDatasourceAffiliatedGateway(Authentication authentication, String datasourceId) {
         logger.debug("completeDatasourceAffiliatedGateway");
+    }
+
+    public void completeDatasourceAffiliatedGatewayByAdmin(Authentication authentication, String datasourceId) {
+        logger.debug("completeDatasourceAffiliatedGatewayByAdmin");
+    }
+
+    public void rejectedDatasourceAffiliatedGatewayByAdmin(Authentication authentication, String datasourceId) {
+        logger.debug("rejectedDatasourceAffiliatedGatewayByAdmin");
     }
 
     public void datasourceGatewayRequest(DatasourceGatewayRequest req) {
